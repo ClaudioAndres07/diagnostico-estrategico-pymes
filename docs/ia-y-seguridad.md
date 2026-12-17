@@ -2,6 +2,10 @@
 
 La app funciona completa sin IA. La IA es un extra del paso «Informe»: lee un resumen del diagnóstico y devuelve hasta 6 observaciones (incoherencias, factores que faltan, acciones vagas, supuestos a verificar). No calcula ni modifica nada.
 
+## Sugerir estrategias en el DAFO cruzado
+
+En cada par del DAFO cruzado hay un botón «Sugerir con IA». Envía el cruce (los dos factores con su peso), el rubro, la comuna, el campo de actividad y las estrategias ya escritas, y devuelve 3 opciones concretas. La persona elige «Usar esta» y puede editarla; nada se aplica solo y ningún puntaje cambia. La conexión de la IA se hace en una sección plegable al inicio del paso. Mismas reglas de seguridad que la revisión: sin nombres, respuesta validada y mostrada como texto, mensaje claro si falla.
+
 ## Qué se puede conectar
 
 Solo **claves de API** de tres proveedores: Anthropic (Claude), OpenAI (ChatGPT) y Google Gemini. **No** sirven las suscripciones de chat (ChatGPT Plus, Claude Pro, Gemini Advanced) ni el inicio de sesión con esas cuentas: los proveedores no permiten usarlas desde una página de terceros. La API se paga por uso, salvo Gemini, que tiene un nivel gratuito en Google AI Studio con límites.

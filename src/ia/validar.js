@@ -55,3 +55,25 @@ export function validarRevision(texto, pasosValidos = [], maximo = 6) {
   if (!out.length) throw new ErrorIA('respuesta', 'ninguna observación válida');
   return out;
 }
+
+/** Espera {estrategias:[{texto, porque}]}. Devuelve hasta `maximo` sugerencias válidas y sin repetir. */
+export function validarSugerencias(textoRespuesta, maximo = 3) {
+  const obj = extraerJSON(textoRespuesta);
+  const lista = Array.isArray(obj) ? obj : obj && Array.isArray(obj.estrategias) ? obj.estrategias : null;
+  if (!lista) throw new ErrorIA('respuesta', 'no hay lista de estrategias');
+  const vistos = new Set();
+  const out = [];
+  for (const o of lista) {
+    const item = typeof o === 'string' ? { texto: o } : o;
+    if (!item || typeof item !== 'object') continue;
+    const txt = recortar(item.texto, 240);
+    if (txt.length < 12) continue;
+    const clave = txt.toLowerCase();
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+    out.push({ texto: txt, porque: recortar(item.porque, 200) });
+    if (out.length >= maximo) break;
+  }
+  if (!out.length) throw new ErrorIA('respuesta', 'ninguna estrategia válida');
+  return out;
+}

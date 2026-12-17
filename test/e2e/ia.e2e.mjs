@@ -31,6 +31,12 @@ const RESP_OK = { candidates: [{ content: { parts: [{ text: JSON.stringify({ obs
   { titulo: '<img src=x onerror=window.__xss=1>', detalle: '<script>window.__xss=1</script>', paso: 'nada', severidad: 'baja' },
 ] }) }] }, finishReason: 'STOP' }] };
 
+const RESP_SUG = { candidates: [{ content: { parts: [{ text: JSON.stringify({ estrategias: [
+  { texto: 'Armar cajas de regalo con café y pastelería para turistas que cruzan la frontera', porque: 'Usa la calidad para llegar a los turistas.' },
+  { texto: 'Vender por encargo a agencias de turismo con entrega en el hotel', porque: 'Aprovecha el flujo de visitantes.' },
+  { texto: '<b>Abrir un puesto en el paso fronterizo</b>', porque: 'Más ambicioso.' },
+] }) }] }, finishReason: 'STOP' }] };
+
 const navegador = await chromium.launch();
 const errores = [];
 let fallos = 0;
@@ -60,6 +66,7 @@ await ctx.route(/generativelanguage\.googleapis\.com/, async (route) => {
   peticiones.push({ url: req.url(), headers: req.headers(), body: req.postData() || '' });
   if (req.method() === 'GET') return route.fulfill(json(200, { models: [{ name: 'models/gemini-test-flash', displayName: 'Gemini Test Flash', supportedGenerationMethods: ['generateContent'] }, { name: 'models/embedding-x', supportedGenerationMethods: ['embedContent'] }] }));
   const modo = globalThis.__modo || 'ok';
+  if (modo === 'ok' && (req.postData() || '').includes('Entrega 3 estrategias distintas')) return route.fulfill(json(200, RESP_SUG));
   if (modo === 'ok') return route.fulfill(json(200, RESP_OK));
   if (modo === '401') return route.fulfill(json(400, { error: { message: 'API key not valid. Please pass a valid API key.' } }));
   if (modo === '429') return route.fulfill(json(429, { error: { message: 'Rate limit per minute reached' } }));
@@ -190,6 +197,56 @@ await paso('la política de contenido bloquea scripts externos y conexiones a ot
   assert.deepEqual(r, { fetch: 'bloqueado', script: 'bloqueado' });
 });
 
+// Sugerencias de estrategia en el DAFO cruzado
+await paso('DAFO: «Sugerir con IA» sin conexión avisa y abre la sección para conectar', async () => {
+  await page.evaluate(() => { location.hash = '#dafo'; });
+  await page.waitForSelector('[data-act="iaSugerir"]');
+  await page.click('[data-act="iaSugerir"]');
+  await page.waitForSelector('.ia-sug-caja .aviso');
+  assert.match(await page.textContent('.ia-sug-caja .aviso'), /conecta una IA/i);
+  assert.equal(await page.evaluate(() => document.getElementById('ia-conectar').open), true);
+});
+
+await paso('DAFO: conectar, pedir ideas y ver 3 opciones sin HTML ejecutado', async () => {
+  await page.fill('#ia-clave', CLAVE);
+  await page.click('[data-act="iaComprobar"]');
+  await page.waitForSelector('#ia-conectar .aviso.ok');
+  await page.click('[data-act="iaSugerir"]');
+  await page.waitForSelector('.ia-sug');
+  assert.equal(await page.locator('.ia-sug').count(), 3);
+  assert.ok((await page.textContent('.ia-sug-lista')).includes('<b>Abrir un puesto'));
+  const post = peticiones.at(-1);
+  assert.ok(post.body.includes('Restaurante') && !post.body.includes('Dulce Azapa') && !post.body.includes(CLAVE));
+  assert.ok(!post.url.includes(CLAVE));
+});
+
+await paso('DAFO: «Usar esta» escribe el texto en la estrategia y la sección sigue abierta', async () => {
+  await page.click('.ia-sug [data-act="iaUsarSug"] >> nth=1');
+  await page.waitForFunction(() => [...document.querySelectorAll('textarea')].some((t) => t.value.startsWith('Vender por encargo a agencias')));
+  assert.equal(await page.locator('.ia-sug').count(), 0, 'las sugerencias deben desaparecer');
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.getElementById('ia-conectar').open), true, 'la sección debe seguir abierta');
+});
+
+await paso('DAFO: un error de la IA muestra el motivo y no toca el diagnóstico', async () => {
+  globalThis.__modo = '429';
+  const antes = await page.evaluate(() => [...document.querySelectorAll('textarea')].map((t) => t.value).join('|'));
+  await page.click('[data-act="iaSugerir"]');
+  await page.waitForSelector('.ia-sug-caja .aviso');
+  assert.match(await page.textContent('.ia-sug-caja .aviso'), /límite de uso/);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('textarea')].map((t) => t.value).join('|')), antes);
+  globalThis.__modo = 'ok';
+});
+
+await paso('DAFO: se puede cancelar una consulta en curso', async () => {
+  globalThis.__modo = 'lento';
+  await page.click('[data-act="iaSugerir"]');
+  await page.waitForSelector('[data-act="iaSugCancelar"]');
+  await page.click('[data-act="iaSugCancelar"]');
+  assert.equal(await page.locator('.ia-sug-caja:not(:empty)').count(), 0);
+  globalThis.__modo = 'ok';
+});
+
 // Variante artefacto: dentro de Claude no hay clave; se usa la IA de la plataforma.
 const ctxArt = await navegador.newContext();
 await ctxArt.addInitScript(() => {
@@ -203,6 +260,12 @@ await paso('artefacto: sin campo de clave, usa la IA de Claude', async () => {
   await art.click('#btn-ia');
   await art.waitForSelector('.ia-obs');
   assert.match(await art.textContent('.ia-obs'), /Desde Claude/);
+});
+
+await paso('artefacto: en el DAFO se sugiere sin conectar nada', async () => {
+  await art.evaluate(() => { location.hash = '#dafo'; });
+  await art.waitForSelector('[data-act="iaSugerir"]');
+  assert.equal(await art.locator('#ia-conectar').count(), 0);
 });
 
 await paso('sin errores de consola ni de política de contenido', async () => {

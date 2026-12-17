@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROVEEDORES } from '../src/ia/proveedores.js';
 import { clasificarHTTP, ErrorIA } from '../src/ia/errores.js';
-import { extraerJSON, validarRevision } from '../src/ia/validar.js';
+import { extraerJSON, validarRevision, validarSugerencias } from '../src/ia/validar.js';
 import { generar, listarModelos } from '../src/ia/cliente.js';
-import { promptRevision, datosParaIA } from '../src/ia/prompt.js';
+import { promptSugerencias, promptRevision, datosParaIA } from '../src/ia/prompt.js';
 import { proyectoEjemploCompleto } from '../src/data/ejemplo.js';
 
 const resp = (status, cuerpo) => ({ ok: status >= 200 && status < 300, status, text: async () => (typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo)) });
@@ -84,4 +84,26 @@ test('lo que se envía no incluye el nombre de la persona ni del negocio', () =>
   assert.ok(!usuario.includes(s.ficha.emprendedor));
   assert.ok(!usuario.includes(s.ficha.negocio));
   assert.ok(!JSON.stringify(datosParaIA(s)).includes('claudio'));
+});
+
+test('sugerencias: el prompt usa el cruce elegido, el rubro y no incluye nombres', () => {
+  const s = proyectoEjemploCompleto();
+  const e = s.dafo.cruzado[0];
+  const p = promptSugerencias(s, e.id);
+  assert.ok(p.usuario.includes(s.ficha.rubro));
+  assert.ok(p.usuario.includes('"fortaleza"') || p.usuario.includes('"debilidad"'));
+  assert.ok(!p.usuario.includes(s.ficha.negocio) && !p.usuario.includes(s.ficha.emprendedor));
+  assert.equal(promptSugerencias(s, 'no-existe'), null);
+  const rota = { ...s, dafo: { ...s.dafo, cruzado: [{ ...e, a: 'x' }] } };
+  assert.equal(promptSugerencias(rota, e.id), null);
+});
+
+test('sugerencias: el validador acota, quita repetidas y cortas, y exige al menos una', () => {
+  const t = JSON.stringify({ estrategias: [{ texto: 'Ofrecer cajas de regalo con café y pastelería para turistas', porque: 'Usa la calidad' }, { texto: 'ofrecer cajas de regalo con café y pastelería para turistas' }, { texto: 'corta' }, 'Abrir un punto de venta en el paso fronterizo los fines de semana', { texto: 'x'.repeat(500) }, { texto: 'Cuarta que sobra por el máximo de tres sugerencias' }] });
+  const r = validarSugerencias(t);
+  assert.equal(r.length, 3);
+  assert.equal(r[0].porque, 'Usa la calidad');
+  assert.ok(r[2].texto.length <= 240);
+  assert.throws(() => validarSugerencias('{"estrategias":[]}'), (e) => e.codigo === 'respuesta');
+  assert.throws(() => validarSugerencias('basura'), (e) => e.codigo === 'respuesta');
 });

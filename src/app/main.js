@@ -9,7 +9,7 @@ import { nuevoItemPlan, nuevaAccion } from '../engine/plan.js';
 import { diagnostico } from '../engine/diagnostico.js';
 import { proyectoEjemploCompleto } from '../data/ejemplo.js';
 import { documentoExportable } from './informe.js';
-import { iniciarIA, accionesIA, iaPostRender } from './ia-ui.js';
+import { iniciarIA, accionesIA, iaPostRender, iaAntesDeRender } from './ia-ui.js';
 import tokensCss from '../styles/tokens.css';
 import reporteCss from '../styles/report.css';
 
@@ -33,7 +33,7 @@ const $app = document.getElementById('app');
 let vista = 'inicio';
 const ctx = { puedeIA: false };
 let sampleFn = null;
-iniciarIA({ proyecto: () => activo(), sample: () => sampleFn });
+iniciarIA({ proyecto: () => activo(), sample: () => sampleFn, commit: (r) => commit(r) });
 let downloadsFn = null;
 let timerGuardar = null;
 let timerSide = null;
@@ -165,6 +165,7 @@ function restaurarFoco(f) {
 }
 
 function render({ resetScroll = false } = {}) {
+  iaAntesDeRender();
   const foco = guardarFoco();
   const y = window.scrollY;
   const s = activo();

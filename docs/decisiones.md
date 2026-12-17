@@ -26,6 +26,8 @@ Las reglas siguen el material de clases N°1 a N°3 de Estrategia Empresarial. D
 - Nombres de modelo no fijos: se cargan desde la API del proveedor.
 - Decisión de Claudio: primero la clave propia; más adelante, quizá un servidor con clave institucional.
 
+- Estrategias del DAFO: el motor propone los cruces de mayor peso y un borrador fijo; la IA (opcional) sugiere 3 estrategias por cruce adaptadas al rubro. La persona decide y los puntajes siguen siendo fórmulas.
+
 ## Pendientes conocidos
 
 - Persistencia entre dispositivos (hoy solo `localStorage` + respaldo JSON).
