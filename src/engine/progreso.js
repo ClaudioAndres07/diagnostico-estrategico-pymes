@@ -6,20 +6,20 @@ import { texto } from './util.js';
 import { objetivoTexto } from './plan.js';
 
 export const PASOS = [
-  { id: 'ficha', fase: 'Tu negocio', titulo: 'Ficha del negocio', corto: 'Ficha' },
-  { id: 'pestel', fase: 'Auditoría externa', titulo: 'Entorno general', corto: 'Entorno general' },
-  { id: 'porter', fase: 'Auditoría externa', titulo: 'Industria y competidores', corto: 'Industria' },
-  { id: 'mpc', fase: 'Auditoría externa', titulo: 'Perfil competitivo', corto: 'Competidores' },
-  { id: 'mefe', fase: 'Auditoría externa', titulo: 'Matriz de factores externos (MEFE)', corto: 'MEFE' },
-  { id: 'perfil', fase: 'Auditoría interna', titulo: 'Áreas del negocio', corto: 'Áreas' },
-  { id: 'cadena', fase: 'Auditoría interna', titulo: 'Cadena de valor', corto: 'Cadena de valor' },
-  { id: 'recursos', fase: 'Auditoría interna', titulo: 'Recursos y capacidades (VRIO)', corto: 'VRIO' },
-  { id: 'mefi', fase: 'Auditoría interna', titulo: 'Matriz de factores internos (MEFI)', corto: 'MEFI' },
-  { id: 'dafo', fase: 'Estrategias', titulo: 'DAFO cruzado', corto: 'DAFO' },
-  { id: 'came', fase: 'Estrategias', titulo: 'Matriz CAME', corto: 'CAME' },
-  { id: 'mpec', fase: 'Estrategias', titulo: 'Elegir la estrategia (MPEC)', corto: 'MPEC' },
-  { id: 'plan', fase: 'Resultado', titulo: 'Plan de acción', corto: 'Plan de acción' },
-  { id: 'informe', fase: 'Resultado', titulo: 'Informe del diagnóstico', corto: 'Informe' },
+  { id: 'ficha', min: 8, fase: 'Tu negocio', titulo: 'Ficha del negocio', corto: 'Ficha' },
+  { id: 'pestel', min: 15, fase: 'Auditoría externa', titulo: 'Entorno general', corto: 'Entorno general' },
+  { id: 'porter', min: 8, fase: 'Auditoría externa', titulo: 'Industria y competidores', corto: 'Industria' },
+  { id: 'mpc', min: 10, fase: 'Auditoría externa', titulo: 'Perfil competitivo', corto: 'Competidores' },
+  { id: 'mefe', min: 10, fase: 'Auditoría externa', titulo: 'Matriz de factores externos (MEFE)', corto: 'MEFE' },
+  { id: 'perfil', min: 10, fase: 'Auditoría interna', titulo: 'Áreas del negocio', corto: 'Áreas' },
+  { id: 'cadena', min: 12, fase: 'Auditoría interna', titulo: 'Cadena de valor', corto: 'Cadena de valor' },
+  { id: 'recursos', min: 8, fase: 'Auditoría interna', titulo: 'Recursos y capacidades (VRIO)', corto: 'VRIO' },
+  { id: 'mefi', min: 10, fase: 'Auditoría interna', titulo: 'Matriz de factores internos (MEFI)', corto: 'MEFI' },
+  { id: 'dafo', min: 15, fase: 'Estrategias', titulo: 'DAFO cruzado', corto: 'DAFO' },
+  { id: 'came', min: 10, fase: 'Estrategias', titulo: 'Matriz CAME', corto: 'CAME' },
+  { id: 'mpec', min: 12, fase: 'Estrategias', titulo: 'Elegir la estrategia (MPEC)', corto: 'MPEC' },
+  { id: 'plan', min: 12, fase: 'Resultado', titulo: 'Plan de acción', corto: 'Plan de acción' },
+  { id: 'informe', min: 3, fase: 'Resultado', titulo: 'Informe del diagnóstico', corto: 'Informe' },
 ];
 
 const T = (x) => !!texto(x);

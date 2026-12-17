@@ -57,7 +57,7 @@ export default {
     return `${ayuda('¿Cómo funciona la MPEC?', '<ol><li>Los factores y sus pesos vienen directo de la MEFE y la MEFI.</li><li>Para cada factor pregúntate: <b>¿este factor influye en la elección entre mis alternativas?</b> Si la respuesta es No, déjalo en No y no se puntúa.</li><li>Si es Sí, puntúa cada alternativa (<b>PA</b>, puntaje de atracción): 1 = sin atractivo, 2 = algo atractivo, 3 = atractivo, 4 = muy atractivo.</li><li><b>PTA = peso × PA.</b> La suma de PTA de cada columna es el puntaje total. La alternativa con más puntos es la más atractiva.</li></ol>')}
     <div class="tarjeta"><h3>Alternativas que vas a comparar</h3><p class="sub">Se recomienda comparar entre 2 y 5.</p>${selec}</div>
     <div class="tarjeta"><h3>Matriz</h3><ul class="fuerza-q">${leyenda}</ul>
-      <div class="tabla-wrap"><table class="tabla"><thead><tr><th rowspan="2">Factor</th><th rowspan="2" class="n">Peso</th><th rowspan="2" class="c">¿Afecta?</th>${cab}</tr><tr>${cab2}</tr></thead><tbody>${filas}<tr class="tot"><td colspan="3">Suma del puntaje total (SPTA)</td>${pie}</tr></tbody></table></div></div>
+      <div class="tabla-wrap fija"><table class="tabla"><thead><tr><th rowspan="2">Factor</th><th rowspan="2" class="n">Peso</th><th rowspan="2" class="c">¿Afecta?</th>${cab}</tr><tr>${cab2}</tr></thead><tbody>${filas}<tr class="tot"><td colspan="3">Suma del puntaje total (SPTA)</td>${pie}</tr></tbody></table></div></div>
     <div class="tarjeta"><h3>Resultado</h3>${live('mpec-res', resultadoMPEC(s))}</div>`;
   },
   lives: { 'mpec-res': resultadoMPEC },

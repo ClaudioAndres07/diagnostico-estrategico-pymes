@@ -21,7 +21,7 @@ export default {
       const items = s.perfil.items.filter((i) => i.area === a.clave);
       const usados = new Set(items.map((i) => i.texto));
       const filas = items
-        .map((it) => `<div class="fila"><div>${txt(`perfil.items.@${it.id}.texto`, it.texto, { ph: 'Describe la variable', aria: 'Variable interna', max: 140 })}</div>${seg(`perfil.items.@${it.id}.val`, it.val, OPC, { cls: 'sem', aria: 'Valoración de 1 a 5' })}${btnBorrar('perfil.items', it.id, 'Quitar variable')}</div>`)
+        .map((it) => `<div class="fila"><div>${txt(`perfil.items.@${it.id}.texto`, it.texto, { ph: 'Describe la variable', aria: 'Variable interna', max: 140 })}</div><div class="seg-wrap">${seg(`perfil.items.@${it.id}.val`, it.val, OPC, { cls: 'sem', aria: 'Valoración de 1 a 5' })}<span class="val-etq">${it.val ? ESCALA_PERFIL[it.val - 1] : 'Sin valorar'}</span></div>${btnBorrar('perfil.items', it.id, 'Quitar variable')}</div>`)
         .join('');
       return `<div class="tarjeta"><h3>${esc(a.nombre)}</h3>${filas || '<div class="vacio-msg">Sin variables todavía.</div>'}
         ${sugerencias(a.sugerencias.filter((t) => !usados.has(t)), 'addPerfil', { area: a.clave })}

@@ -125,3 +125,15 @@ test('clasePerfil', () => {
   assert.equal(clasePerfil(5), 'positivo');
   assert.equal(clasePerfil(null), null);
 });
+
+import { requisitos, resumenRequisitos } from '../src/engine/requisitos.js';
+import { nuevoProyecto } from '../src/engine/estado.js';
+import { proyectoEjemploCompleto } from '../src/data/ejemplo.js';
+import { PASOS } from '../src/engine/progreso.js';
+
+test('requisitos: el ejemplo completo cumple todo y un proyecto nuevo no cumple casi nada', () => {
+  const ej = requisitos(proyectoEjemploCompleto());
+  for (const p of PASOS) assert.equal(resumenRequisitos(ej[p.id]).completo, true, `paso ${p.id} del ejemplo`);
+  const vacio = requisitos(nuevoProyecto());
+  for (const p of PASOS) assert.equal(resumenRequisitos(vacio[p.id]).completo, false, `paso ${p.id} vacío`);
+});

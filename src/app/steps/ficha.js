@@ -3,7 +3,7 @@ import { COMUNAS, RUBROS, TRAMOS_VENTAS } from '../../engine/estado.js';
 
 export default {
   id: 'ficha',
-  intro: 'Cuéntanos cómo es tu negocio. Con estos datos el diagnóstico queda a tu medida. Lo único obligatorio es el nombre; el resto puedes completarlo cuando quieras.',
+  intro: 'Cuéntanos cómo es tu negocio. Con estos datos el diagnóstico queda a tu medida. Con el nombre ya puedes avanzar; las demás respuestas hacen más útil el diagnóstico.',
   render(s) {
     const f = s.ficha;
     const comp = f.competidores
