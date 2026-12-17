@@ -9,7 +9,7 @@ import { nuevoItemPlan, nuevaAccion } from '../engine/plan.js';
 import { diagnostico } from '../engine/diagnostico.js';
 import { proyectoEjemploCompleto } from '../data/ejemplo.js';
 import { documentoExportable } from './informe.js';
-import { promptRevision } from './ia.js';
+import { iniciarIA, accionesIA, iaPostRender } from './ia-ui.js';
 import tokensCss from '../styles/tokens.css';
 import reporteCss from '../styles/report.css';
 
@@ -33,6 +33,7 @@ const $app = document.getElementById('app');
 let vista = 'inicio';
 const ctx = { puedeIA: false };
 let sampleFn = null;
+iniciarIA({ proyecto: () => activo(), sample: () => sampleFn });
 let downloadsFn = null;
 let timerGuardar = null;
 let timerSide = null;
@@ -175,6 +176,7 @@ function render({ resetScroll = false } = {}) {
     $app.innerHTML = `${cabecera(s)}<div class="cuerpo"><aside class="lateral" id="lateral">${lateral(s)}</aside><main class="principal" id="principal"><div class="contenido" id="contenido">${vista === 'panel' ? panelHTML(s) : pasoHTML(s)}</div></main></div>`;
     document.title = `${vista === 'panel' ? 'Panel' : PASOS.find((p) => p.id === vista).corto} · ${s.ficha.negocio || 'Diagnóstico'}`;
     refrescarCeldas();
+    iaPostRender();
   }
   document.body.classList.remove('menu-abierto');
   if (resetScroll) window.scrollTo(0, 0);
@@ -465,30 +467,9 @@ const ACCIONES = {
       msg.textContent = 'Tu navegador no permitió copiar. Selecciona el informe con el mouse y copia con Ctrl+C.';
     }
   },
-  async pedirIA() {
-    const s = activo();
-    const caja = document.getElementById('ia-res');
-    const btn = document.getElementById('btn-ia');
-    if (!sampleFn || !caja) return;
-    btn.disabled = true;
-    caja.innerHTML = '<p class="fuente">Claude está revisando tu diagnóstico…</p>';
-    try {
-      const r = await sampleFn(promptRevision(s), {
-        cache: false,
-        onText: ({ text }) => {
-          caja.innerHTML = '<div class="copiable" id="ia-texto"></div>';
-          document.getElementById('ia-texto').textContent = text;
-        },
-      });
-      caja.innerHTML = '<div class="copiable" id="ia-texto"></div><p class="fuente">Son sugerencias para pensar. Tú conoces tu negocio mejor que nadie.</p>';
-      document.getElementById('ia-texto').textContent = r.text;
-    } catch (e) {
-      caja.innerHTML = '<div class="aviso">No se pudo obtener la revisión en este momento. Tu informe no se ve afectado.</div>';
-    } finally {
-      btn.disabled = false;
-    }
-  },
 };
+
+Object.assign(ACCIONES, accionesIA);
 
 const slug = (t) => (texto(t) || 'negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'negocio';
 

@@ -17,7 +17,7 @@ Fuera de alcance por ahora: BCG, IE, PEYEA y Gran Estrategia (no están en el ma
 ## Principios
 
 - **Motor determinista.** Todos los cálculos (pesos, ponderados, totales, rankings, derivación de factores) viven en `src/engine/` como funciones puras, sin IA y sin dependencias del navegador. Tienen pruebas con los ejemplos del material del ramo.
-- **IA opcional.** Solo existe un botón de «segunda opinión» en el informe, que aparece únicamente si la plataforma ofrece la capacidad `sample`. Nada del cálculo depende de eso.
+- **IA opcional.** Hay una «segunda opinión» en el informe. Dentro de Claude usa la IA de la plataforma. En la página web pública la persona pega su propia clave de API (Anthropic, OpenAI o Google Gemini). Nada del cálculo depende de eso: la IA solo comenta, no cambia ningún número. Ver `docs/ia-y-seguridad.md`.
 - **El usuario ingresa importancias (1 a 10), no pesos.** El motor las convierte en pesos que suman exactamente 1,00 (método del mayor resto), de modo que las tablas cuadran como a mano.
 
 ## Estructura
@@ -25,21 +25,23 @@ Fuera de alcance por ahora: BCG, IE, PEYEA y Gran Estrategia (no están en el ma
 ```
 src/engine/   motor de cálculo y derivaciones (puro, con pruebas)
 src/app/      interfaz (HTML por plantillas, sin framework) y pasos
+src/ia/       IA opcional con clave propia: proveedores, cliente, errores, validador, prompt (puro, con pruebas)
 src/data/     caso de demostración ficticio (Dulce Azapa)
 src/styles/   tokens de diseño (tema claro y oscuro), app y reporte
-scripts/      build.mjs: empaqueta todo en dist/index.html
-test/         pruebas del motor (node:test)
+scripts/      build.mjs: empaqueta todo (dist/index.html y dist/web/index.html)
+test/         pruebas del motor y de la IA (node:test); test/e2e/ pruebas de navegador
 ```
 
 ## Uso
 
 ```bash
 npm install
-npm test          # pruebas del motor
-npm run build     # genera dist/index.html (un solo archivo)
+npm test          # pruebas del motor y de la capa de IA
+npm run build     # genera dist/index.html (artefacto) y dist/web/index.html (página pública)
+node test/e2e/ia.e2e.mjs   # prueba de navegador con las 3 APIs simuladas (requiere Playwright)
 ```
 
-`dist/index.html` se publica tal cual como artefacto de Claude. Los datos se guardan en `localStorage` del navegador; el paso «Informe» permite descargar un respaldo JSON y «Inicio» permite cargarlo.
+`dist/index.html` se publica como artefacto de Claude. `dist/web/index.html` es la versión para una página pública: lleva una política de contenido estricta que solo permite conectarse a las tres APIs de IA. Los datos se guardan en `localStorage` del navegador; el paso «Informe» permite descargar un respaldo JSON y «Inicio» permite cargarlo.
 
 ## Decisiones de método
 

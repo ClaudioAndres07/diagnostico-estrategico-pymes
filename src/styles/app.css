@@ -212,3 +212,28 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
   .fila > :last-child { grid-row: 1; grid-column: 2; }
   .val-etq { text-align: left; }
 }
+
+/* Segunda opinión con IA */
+.ia-provs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.ia-prov { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; font-weight: 600; }
+.ia-prov[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.ia-prov small { font-weight: 500; font-size: 12px; color: var(--ink-2); }
+.ia-est.ok { color: var(--good); }
+.ia-est.error { color: var(--bad); }
+.ia-clave label, .ia-modelo { display: block; font-size: 13px; color: var(--ink-2); margin: 10px 0 4px; }
+.ia-clave-fila { display: flex; gap: 8px; flex-wrap: wrap; }
+.ia-clave-fila input { flex: 1; min-width: 200px; min-height: 44px; }
+.ia-modelo select { display: block; margin-top: 4px; min-height: 44px; max-width: 100%; }
+.ia-recordar { display: flex; gap: 8px; align-items: center; margin: 12px 0 4px; font-size: 14px; min-height: 32px; }
+.ia-envio { margin-top: 12px; }
+.ia-envio summary { cursor: pointer; font-size: 14px; color: var(--accent); padding: 6px 0; }
+.ia-envio pre { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.ia-lista { display: grid; gap: 10px; }
+.ia-obs { border: 1px solid var(--line); border-left-width: 3px; border-radius: var(--radius); padding: 10px 12px; background: var(--surface); }
+.ia-obs h4 { margin: 0; font-size: 15px; }
+.ia-obs p { margin: 6px 0 8px; font-size: 14px; }
+.ia-obs-cab { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.etq.sev-alta { background: var(--bad-soft); color: var(--bad); }
+.etq.sev-media { background: var(--warn-soft); color: var(--warn); }
+.etq.sev-baja { background: var(--surface-2); color: var(--ink-2); }
+@media (max-width: 640px) { .ia-provs { grid-template-columns: 1fr; } }
