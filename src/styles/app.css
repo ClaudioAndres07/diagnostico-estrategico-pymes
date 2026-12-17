@@ -237,3 +237,11 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .etq.sev-media { background: var(--warn-soft); color: var(--warn); }
 .etq.sev-baja { background: var(--surface-2); color: var(--ink-2); }
 @media (max-width: 640px) { .ia-provs { grid-template-columns: 1fr; } }
+.ia-conectar > summary { cursor: pointer; padding: 4px 0; min-height: 32px; }
+.ia-conectar[open] > summary { margin-bottom: 8px; }
+.ia-sug-caja:empty { display: none; }
+.ia-sug-caja { margin-top: 10px; }
+.ia-sug-lista { display: grid; gap: 8px; }
+.ia-sug { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 10px 12px; background: var(--accent-soft); }
+.ia-sug p { margin: 0 0 6px; }
+.ia-sug-texto { font-size: 15px; }

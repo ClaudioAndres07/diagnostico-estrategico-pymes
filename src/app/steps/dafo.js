@@ -1,6 +1,7 @@
 import { ayuda, aviso, btnBorrar, esc, area, sel, chip } from '../dom.js';
 import { CUADRANTES, NIVELES_ESTRATEGIA, etiquetaFactor, factoresDAFO, siguienteCombinacion } from '../../engine/derivar.js';
 import { fmt } from '../../engine/util.js';
+import { iaConexionBloque, iaDisponible, iaSugCaja } from '../ia-ui.js';
 
 function dafoCuadros(f) {
   const li = (arr) => (arr.length ? arr.map((x) => `<li>${esc(x.texto)} <span class="fuente">(${fmt(x.peso)})</span></li>`).join('') : '<li class="fuente">Sin factores</li>');
@@ -35,7 +36,7 @@ export default {
             <div class="par"><label>${q.int === 'F' ? 'Fortaleza' : 'Debilidad'}${sel(`dafo.cruzado.@${e.id}.a`, e.a, opI, { vacio: 'Elige…' })}</label><label>${q.ext === 'O' ? 'Oportunidad' : 'Amenaza'}${sel(`dafo.cruzado.@${e.id}.b`, e.b, opE, { vacio: 'Elige…' })}</label></div>
             ${rota ? '<div class="aviso">Uno de los factores ya no está en la MEFE o la MEFI. Elige otro.</div>' : ''}
             <label class="campo"><span>Tu estrategia</span>${area(`dafo.cruzado.@${e.id}.texto`, e.texto, { rows: 2, ph: q.pregunta })}</label>
-            <div class="acciones"><button type="button" class="btn sec mini" data-act="promover" data-id="${e.id}" ${yaEs || !e.texto.trim() ? 'disabled' : ''}>${yaEs ? 'Ya es una alternativa' : 'Usar como alternativa a comparar'}</button><span style="flex:1"></span>${btnBorrar('dafo.cruzado', e.id, 'Quitar estrategia')}</div></div>`;
+            <div class="acciones"><button type="button" class="btn sec mini" data-act="promover" data-id="${e.id}" ${yaEs || !e.texto.trim() ? 'disabled' : ''}>${yaEs ? 'Ya es una alternativa' : 'Usar como alternativa a comparar'}</button>${iaDisponible() && !rota ? `<button type="button" class="btn sec mini" data-act="iaSugerir" data-id="${e.id}">✨ Sugerir con IA</button>` : ''}<span style="flex:1"></span>${btnBorrar('dafo.cruzado', e.id, 'Quitar estrategia')}</div>${iaSugCaja(e.id)}</div>`;
         })
         .join('');
       const falta = !opI.length || !opE.length ? `<div class="aviso">Necesitas al menos un factor de cada lado. Revisa la ${!opI.length ? (q.int === 'F' ? 'MEFI (fortalezas)' : 'MEFI (debilidades)') : (q.ext === 'O' ? 'MEFE (oportunidades)' : 'MEFE (amenazas)')}.</div>` : '';
@@ -51,6 +52,7 @@ export default {
       .join('');
     return `${ayuda('¿Qué es el DAFO cruzado?', '<p>El DAFO muestra tu situación: <b>D</b>ebilidades y <b>F</b>ortalezas (internas), <b>A</b>menazas y <b>O</b>portunidades (externas). Al cruzarlas aparecen cuatro tipos de estrategia:</p><ul><li><b>Ofensivas (F+O):</b> uso una fortaleza para aprovechar una oportunidad.</li><li><b>Defensivas (F+A):</b> uso una fortaleza para reducir una amenaza.</li><li><b>De reordenación (D+O):</b> corrijo una debilidad para aprovechar una oportunidad.</li><li><b>De supervivencia (D+A):</b> trabajo una debilidad para que una amenaza me afecte menos.</li></ul><p>Entre paréntesis ves el peso de cada factor (de la MEFE o la MEFI). La herramienta sugiere cruzar los más pesados, pero la estrategia la redactas tú.</p>')}
     <div class="tarjeta"><h3>Tu DAFO</h3>${dafoCuadros(f)}</div>
+    ${iaConexionBloque()}
     ${cuads}
     <div class="tarjeta"><h3>Alternativas de estrategia a comparar</h3>
       <p class="sub">De todas las ideas, elige entre 2 y 5 alternativas serias. En el paso MPEC las comparamos con números. También puedes escribir una propia.</p>

@@ -5,8 +5,8 @@ import { esc } from './dom.js';
 import { LISTA, PROVEEDORES } from '../ia/proveedores.js';
 import { listarModelos, generar } from '../ia/cliente.js';
 import { ErrorIA } from '../ia/errores.js';
-import { promptRevision } from '../ia/prompt.js';
-import { validarRevision } from '../ia/validar.js';
+import { promptRevision, promptSugerencias } from '../ia/prompt.js';
+import { validarRevision, validarSugerencias } from '../ia/validar.js';
 import { PASOS } from '../engine/progreso.js';
 
 const LLAVE_RECORDAR = 'dep.ia.v1';
@@ -24,9 +24,11 @@ const est = {
   ctl: null,
   resultado: null, // {observaciones}
   fallo: null, // ErrorIA
+  conAbierta: false, // el bloque plegable del DAFO
+  sug: {}, // id del cruce del DAFO -> {cargando, items, fallo, aviso, ctl}
 };
 
-let dep = { proyecto: () => null, sample: () => null };
+let dep = { proyecto: () => null, sample: () => null, commit: () => {} };
 
 /** En el artefacto de Claude la red está cerrada: allí solo funciona la IA propia de la plataforma. */
 export const enArtefacto = () => !!(typeof window !== 'undefined' && window.claude && window.claude.use);
@@ -82,6 +84,7 @@ export function iniciarIA(opciones) {
   document.addEventListener('toggle', (e) => {
     const el = e.target;
     if (el && el.id === 'ia-envio' && el.open) pintarEnvio();
+    if (el && el.id === 'ia-conectar') est.conAbierta = el.open;
   }, true);
 }
 
@@ -133,9 +136,12 @@ function cuerpoClaude() {
 }
 
 /** HTML interno de la tarjeta (sin el contenedor, para poder repintarlo). */
-export function iaInterior() {
+export function iaInterior(modo = 'revision') {
   const dentro = enArtefacto();
-  const listo = dentro ? !!dep.sample() : estadoDe(est.prov) === 'ok' && !!est.modelo[est.prov];
+  const listo = iaListo();
+  if (modo === 'conexion') {
+    return `<p class="sub">La IA es opcional. Si conectas una, puedes pedir ideas de estrategia para cada cruce del DAFO. Tú decides si usas o editas cada una, y ningún puntaje cambia.</p>${cuerpoBYOK()}`;
+  }
   return `<h3>Segunda opinión con IA <span class="fuente">(opcional)</span></h3>
     <p class="sub">Los cálculos no usan inteligencia artificial: el informe sale igual con o sin esto. La IA solo comenta tu diagnóstico, no cambia ningún número.</p>
     ${dentro ? cuerpoClaude() : cuerpoBYOK()}
@@ -153,8 +159,28 @@ export function iaInterior() {
 
 export function iaTarjeta() {
   if (enArtefacto() && !dep.sample()) return '';
-  return `<div class="tarjeta" id="ia-card">${iaInterior()}</div>`;
+  return `<div class="tarjeta" id="ia-card" data-modo="revision">${iaInterior('revision')}</div>`;
 }
+
+/** Conexión de la IA dentro del paso DAFO (plegable). Dentro de Claude no hace falta conectar nada. */
+export function iaConexionBloque() {
+  if (enArtefacto()) return '';
+  const e = estadoDe(est.prov);
+  return `<details class="tarjeta ia-conectar" id="ia-conectar" ${est.conAbierta ? 'open' : ''}><summary><b>Conectar una IA</b> <span class="fuente">(opcional) · ${e === 'ok' ? 'conectada ✓' : 'sin conectar'}</span></summary><div id="ia-card" data-modo="conexion">${iaInterior('conexion')}</div></details>`;
+}
+
+/** ¿Hay una IA lista para responder? */
+export function iaListo() {
+  return enArtefacto() ? !!dep.sample() : estadoDe(est.prov) === 'ok' && !!est.modelo[est.prov];
+}
+
+/** ¿Se puede ofrecer el botón de sugerencias? Dentro de Claude solo cuando la plataforma ofrece la IA. */
+export function iaDisponible() {
+  return enArtefacto() ? !!dep.sample() : true;
+}
+
+/** Marcador donde se pintan las sugerencias de un cruce. */
+export const iaSugCaja = (id) => `<div class="ia-sug-caja" data-sug="${esc(id)}" aria-live="polite"></div>`;
 
 /* ------------------------------------------------------------------ */
 /* Pintado                                                             */
@@ -165,7 +191,9 @@ function repintar() {
   if (!c) return;
   const abierto = document.getElementById('ia-envio')?.open;
   const foco = document.activeElement && document.activeElement.id;
-  c.innerHTML = iaInterior();
+  c.innerHTML = iaInterior(c.dataset.modo || 'revision');
+  const res = document.querySelector('#ia-conectar > summary .fuente');
+  if (res) res.textContent = `(opcional) · ${estadoDe(est.prov) === 'ok' ? 'conectada ✓' : 'sin conectar'}`;
   if (abierto) {
     const d = document.getElementById('ia-envio');
     d.open = true;
@@ -245,8 +273,15 @@ function pintarResultado() {
   caja.append(lista, nota);
 }
 
+/** Antes de dibujar de nuevo el paso: recuerda si la sección plegable estaba abierta. */
+export function iaAntesDeRender() {
+  const d = document.getElementById('ia-conectar');
+  if (d) est.conAbierta = d.open;
+}
+
 export function iaPostRender() {
   pintarResultado();
+  document.querySelectorAll('[data-sug]').forEach((c) => pintarSug(c.dataset.sug));
   if (document.getElementById('ia-envio')?.open) pintarEnvio();
 }
 
@@ -255,7 +290,10 @@ export function iaPostRender() {
 /* ------------------------------------------------------------------ */
 
 async function consultar(s, signal) {
-  const { sistema, usuario } = promptRevision(s);
+  return consultarIA(promptRevision(s), signal, 4000);
+}
+
+async function consultarIA({ sistema, usuario }, signal, maxTokens = 4000) {
   if (enArtefacto()) {
     const f = dep.sample();
     if (!f) throw new ErrorIA('desconocido');
@@ -267,10 +305,122 @@ async function consultar(s, signal) {
     }
     return r.text;
   }
-  return generar(est.prov, { clave: est.clave[est.prov], modelo: est.modelo[est.prov], sistema, usuario, maxTokens: 4000 }, { signal, tiempoMs: 90000 });
+  return generar(est.prov, { clave: est.clave[est.prov], modelo: est.modelo[est.prov], sistema, usuario, maxTokens }, { signal, tiempoMs: 90000 });
+}
+
+function pintarSug(id) {
+  const caja = document.querySelector(`[data-sug="${CSS.escape(id)}"]`);
+  if (!caja) return;
+  caja.textContent = '';
+  const x = est.sug[id];
+  if (!x) return;
+  const nota = (clase, texto) => {
+    const d = document.createElement('div');
+    d.className = clase;
+    d.textContent = texto;
+    return d;
+  };
+  if (x.cargando) {
+    const p = document.createElement('p');
+    p.className = 'fuente';
+    p.textContent = 'La IA está pensando estrategias para este cruce… ';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn sec mini';
+    b.dataset.act = 'iaSugCancelar';
+    b.dataset.id = id;
+    b.textContent = 'Cancelar';
+    p.append(b);
+    caja.append(p);
+    return;
+  }
+  if (x.aviso) {
+    caja.append(nota('aviso', x.aviso));
+    return;
+  }
+  if (x.fallo) {
+    const d = nota('aviso', `La IA no respondió (${x.fallo.corto}). Tu diagnóstico sigue igual. ${x.fallo.mensaje} ${x.fallo.accion}`.trim());
+    caja.append(d);
+    return;
+  }
+  const lista = document.createElement('div');
+  lista.className = 'ia-sug-lista';
+  (x.items || []).forEach((it, i) => {
+    const art = document.createElement('article');
+    art.className = 'ia-sug';
+    const p = document.createElement('p');
+    p.className = 'ia-sug-texto';
+    p.textContent = it.texto;
+    art.append(p);
+    if (it.porque) {
+      const q = document.createElement('p');
+      q.className = 'fuente';
+      q.textContent = it.porque;
+      art.append(q);
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn sec mini';
+    b.dataset.act = 'iaUsarSug';
+    b.dataset.id = id;
+    b.dataset.i = String(i);
+    b.textContent = 'Usar esta (podrás editarla)';
+    art.append(b);
+    lista.append(art);
+  });
+  caja.append(lista, nota('fuente', 'Ideas generadas por una IA, que puede equivocarse. Revísalas con lo que sabes de tu negocio.'));
 }
 
 export const accionesIA = {
+  async iaSugerir(el) {
+    const id = el.dataset.id;
+    const s = dep.proyecto();
+    if (!s) return;
+    if (!iaListo()) {
+      est.sug[id] = { aviso: 'Primero conecta una IA en la sección «Conectar una IA», al comienzo de este paso.' };
+      const d = document.getElementById('ia-conectar');
+      if (d) {
+        est.conAbierta = true;
+        d.open = true;
+        d.scrollIntoView({ block: 'center' });
+      }
+      pintarSug(id);
+      return;
+    }
+    const prompt = promptSugerencias(s, id);
+    if (!prompt) {
+      est.sug[id] = { aviso: 'Elige primero los dos factores del cruce.' };
+      pintarSug(id);
+      return;
+    }
+    const ctl = new AbortController();
+    est.sug[id] = { cargando: true, ctl };
+    pintarSug(id);
+    try {
+      const txt = await consultarIA(prompt, ctl.signal, 3000);
+      if (ctl.signal.aborted) throw new ErrorIA('cancelada');
+      if (est.sug[id]?.ctl === ctl) est.sug[id] = { items: validarSugerencias(txt) };
+    } catch (e) {
+      const er = e instanceof ErrorIA ? e : new ErrorIA('desconocido');
+      if (est.sug[id]?.ctl === ctl) est.sug[id] = er.codigo === 'cancelada' ? null : { fallo: er };
+    }
+    pintarSug(id);
+  },
+  iaSugCancelar(el) {
+    const id = el.dataset.id;
+    est.sug[id]?.ctl?.abort();
+    est.sug[id] = null;
+    pintarSug(id);
+  },
+  iaUsarSug(el) {
+    const id = el.dataset.id;
+    const it = est.sug[id]?.items?.[Number(el.dataset.i)];
+    const e = dep.proyecto()?.dafo.cruzado.find((x) => x.id === id);
+    if (!it || !e) return;
+    e.texto = it.texto;
+    est.sug[id] = null;
+    dep.commit(true);
+  },
   iaProv(el) {
     est.prov = el.dataset.p;
     if (est.recordar) escribirRecordada();

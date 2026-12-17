@@ -2,6 +2,7 @@
 import { diagnostico, resumenEjecutivo } from '../engine/diagnostico.js';
 import { objetivoTexto } from '../engine/plan.js';
 import { texto } from '../engine/util.js';
+import { CUADRANTES, etiquetaFactor } from '../engine/derivar.js';
 
 export const SISTEMA = `Eres un consultor en estrategia empresarial que revisa el diagnóstico de una pyme de la Región de Arica y Parinacota, hecho con el modelo de Fred David (MEFE, MEFI, MPC, DAFO, CAME, MPEC). Hablas en español de Chile, claro y directo, para un emprendedor sin formación en estrategia.
 Reglas: no inventes datos del negocio; si algo no se puede juzgar con lo recibido, dilo; no repitas el informe; no modifiques ni recalcules los puntajes, que ya están calculados. Responde SOLO con un objeto JSON, sin texto antes ni después.`;
@@ -46,6 +47,39 @@ Formato exacto de la respuesta:
 {"observaciones":[{"titulo":"frase corta","detalle":"explicación en 1 a 3 frases","paso":"uno de: ${PASOS}","severidad":"alta|media|baja"}]}
 
 Datos del diagnóstico (JSON):
+${JSON.stringify(datos, null, 1)}`,
+    datos,
+  };
+}
+
+const SISTEMA_SUGERIR = `Eres un consultor en estrategia empresarial que ayuda a una pyme de la Región de Arica y Parinacota a formular estrategias con el modelo de Fred David (DAFO cruzado). Hablas en español de Chile, claro y concreto, para un emprendedor sin formación en estrategia.
+Reglas: propón estrategias que se puedan hacer en la práctica en ese rubro y en esa zona; usa solo lo que dicen los datos recibidos y no inventes cifras, clientes, precios ni hechos del negocio; no repitas las estrategias que ya existen; cada estrategia empieza con un verbo en infinitivo y debe usar de verdad los dos factores cruzados. Responde SOLO con un objeto JSON, sin texto antes ni después.`;
+
+/** Qué se envía para pedir estrategias de UN cruce del DAFO (fortaleza/debilidad con oportunidad/amenaza). */
+export function promptSugerencias(s, entradaId) {
+  const e = s.dafo.cruzado.find((x) => x.id === entradaId);
+  if (!e) return null;
+  const q = CUADRANTES.find((c) => c.clave === e.cuad);
+  const a = etiquetaFactor(s, e.a);
+  const b = etiquetaFactor(s, e.b);
+  if (!q || !a || !b) return null;
+  const f = s.ficha;
+  const datos = anonimizar(s, {
+    negocio: { rubro: f.rubro, comuna: f.comuna, descripcion: f.descripcion, campoDeActividad: f.abell },
+    tipoDeEstrategia: `${q.nombre} (${q.sub})`,
+    factorInterno: { tipo: q.int === 'F' ? 'fortaleza' : 'debilidad', texto: a.texto, peso: Number(a.peso.toFixed(2)) },
+    factorExterno: { tipo: q.ext === 'O' ? 'oportunidad' : 'amenaza', texto: b.texto, peso: Number(b.peso.toFixed(2)) },
+    estrategiasQueYaExisten: s.dafo.cruzado.map((x) => x.texto).filter(texto).slice(0, 12),
+  });
+  return {
+    sistema: SISTEMA_SUGERIR,
+    usuario: `${q.pregunta}
+Entrega 3 estrategias distintas entre sí para este cruce, de lo más simple a lo más ambicioso. Cada una: máximo 220 caracteres, concreta y aplicable a ese rubro. Agrega en "porque" una frase corta que explique cómo usa los dos factores.
+
+Formato exacto de la respuesta:
+{"estrategias":[{"texto":"Verbo en infinitivo + qué hacer","porque":"frase corta"}]}
+
+Datos (JSON):
 ${JSON.stringify(datos, null, 1)}`,
     datos,
   };
