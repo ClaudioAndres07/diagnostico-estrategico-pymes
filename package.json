@@ -1,0 +1,15 @@
+{
+  "name": "diagnostico-estrategico-pymes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Diagnóstico estratégico para pymes (modelo de Fred David) con motor de cálculo determinista.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

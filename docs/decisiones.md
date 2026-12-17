@@ -1,0 +1,27 @@
+# Decisiones de método
+
+Las reglas siguen el material de clases N°1 a N°3 de Estrategia Empresarial. Donde el material no fija una regla, se anota aquí.
+
+| Tema | Regla aplicada | Fuente |
+|---|---|---|
+| Pesos | Importancia 1-10 normalizada para sumar 1,00 (2 decimales, mayor resto) | Decisión de diseño (el material pide suma 1,0) |
+| MEFE / MEFI | Ponderado = peso × calificación; total entre 1 y 4; promedio 2,50 | Material N°1 y N°2 |
+| MEFE calificación | 4 responde muy bien, 3 sobre el promedio, 2 en el promedio, 1 mal | Escala estándar de Fred David (la imagen del material no es legible en texto) |
+| MEFI calificación | 4 fortaleza mayor, 3 menor, 2 debilidad menor, 1 mayor; una fortaleza solo 3 o 4 y una debilidad solo 1 o 2 | Material N°2 |
+| Cantidad de factores | Aviso suave si hay menos de 10 o más de 20 | Material N°1 y N°2 |
+| Perfil estratégico | Escala 1-5; 4-5 positivo, 3 equilibrado, 1-2 negativo | Material N°1 y N°2 (los umbrales de 4-5 y 1-2 son de la app) |
+| Porter | Peso %, riesgo 0-10, atractividad = 10 − riesgo; baja 0-3,33, media 3,34-6,66, alta 6,67-10 | Material N°1 |
+| Porter a MEFE | Riesgo ≤ 3,33 se ofrece como oportunidad, ≥ 6,67 como amenaza | Material N°1 (variables de bajo riesgo = oportunidades) |
+| MPC | Rating 1-4; peso × rating; fortalezas del competidor = amenazas, debilidades = oportunidades | Material N°1 |
+| VRIO | Después del primer «No» no se evalúa lo siguiente (se muestra «-») | Explicación del profesor en clase |
+| VRIO a MEFI | Sostenible = fortaleza mayor (4); temporal o sin explotar = fortaleza menor (3); desventaja = debilidad menor (2) | Decisión de diseño |
+| Cadena de valor | Superior = ventaja, equivalente = paridad, inferior = desventaja | Material N°2 |
+| DAFO cruzado | FO ofensivas, FA defensivas, DO reordenación, DA supervivencia | Material N°3 |
+| MPEC | PA 1-4 solo en factores que afectan la elección; PTA = peso × PA; SPTA suma por alternativa; pesos idénticos a MEFE y MEFI | Material N°3 |
+| Plan de acción | Objetivo: verbo en infinitivo + para qué + cómo; meta cuantificada; responsable y plazo | Material N°2 y N°3 |
+
+## Pendientes conocidos
+
+- Persistencia entre dispositivos (hoy solo `localStorage` + respaldo JSON).
+- Revisión de las frases de las sugerencias regionales con datos locales verificados.
+- Validar con el profesor la escala de calificación de la MEFE y si pide matrices adicionales.

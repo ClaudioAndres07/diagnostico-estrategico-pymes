@@ -1,0 +1,85 @@
+/* Estilos del informe y de las tablas de resultados. Se usan en la app y en el HTML exportado. */
+.r-doc { font-family: var(--font-body); color: var(--ink); line-height: 1.55; font-size: 15px; }
+.r-doc h1 { font-family: var(--font-display); font-size: 28px; line-height: 1.2; margin: 0 0 4px; text-wrap: balance; }
+.r-doc h2 { font-family: var(--font-display); font-size: 20px; margin: 34px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); text-wrap: balance; }
+.r-doc h3 { font-size: 15px; margin: 22px 0 8px; font-weight: 600; }
+.r-doc p { margin: 0 0 10px; max-width: 72ch; }
+.r-doc .r-meta { color: var(--ink-2); margin: 0 0 18px; }
+.r-doc ul { margin: 0 0 12px; padding-left: 20px; }
+.r-doc li { margin: 3px 0; max-width: 72ch; }
+.r-doc .r-lectura { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 0 var(--radius) var(--radius) 0; max-width: 72ch; }
+.r-doc .r-aviso { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 8px 12px; border-radius: 0 var(--radius) var(--radius) 0; max-width: 72ch; }
+.r-doc .r-resumen li { margin: 6px 0; }
+.r-wrap { overflow-x: auto; margin: 6px 0 14px; }
+.r-doc table, .tabla { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.r-doc th, .r-doc td, .tabla th, .tabla td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+.r-doc th, .tabla th { background: var(--surface-2); font-weight: 600; }
+.r-doc td.n, .r-doc th.n, .tabla td.n, .tabla th.n { text-align: right; white-space: nowrap; }
+.r-doc td.c, .r-doc th.c, .tabla td.c, .tabla th.c { text-align: center; }
+.r-doc tr.tot td, .tabla tr.tot td { font-weight: 600; background: var(--surface-2); }
+.r-doc tr.sub td, .tabla tr.sub td { color: var(--ink-2); font-style: italic; }
+.chip { display: inline-block; font-size: 12px; line-height: 1; padding: 3px 7px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.mid { background: var(--surface-2); color: var(--ink-2); }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+
+/* Perfil estratégico: filas con puntos sobre una escala 1-5 */
+.perfil { margin: 8px 0 14px; font-size: 13px; }
+.perfil .p-head, .perfil .p-fila { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 12px; align-items: center; }
+.perfil .p-head { color: var(--ink-2); font-size: 12px; margin-bottom: 4px; }
+.perfil .p-escala { display: flex; justify-content: space-between; }
+.perfil .p-escala span { width: 20%; text-align: center; }
+.perfil .p-grupo { margin: 10px 0 2px; font-weight: 600; color: var(--ink-2); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.perfil .p-fila { min-height: 28px; border-top: 1px dashed var(--line); }
+.perfil .p-nombre { padding: 2px 0; overflow-wrap: anywhere; }
+.perfil .p-pista { position: relative; height: 28px; background:
+  linear-gradient(to right, transparent calc(10% - .5px), var(--line) calc(10% - .5px), var(--line) calc(10% + .5px), transparent calc(10% + .5px),
+  transparent calc(30% - .5px), var(--line) calc(30% - .5px), var(--line) calc(30% + .5px), transparent calc(30% + .5px),
+  transparent calc(50% - .5px), var(--line) calc(50% - .5px), var(--line) calc(50% + .5px), transparent calc(50% + .5px),
+  transparent calc(70% - .5px), var(--line) calc(70% - .5px), var(--line) calc(70% + .5px), transparent calc(70% + .5px),
+  transparent calc(90% - .5px), var(--line) calc(90% - .5px), var(--line) calc(90% + .5px), transparent calc(90% + .5px)); }
+.perfil .p-punto { position: absolute; top: 6px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--mid); background: var(--mid); }
+.perfil .p-punto.positivo { background: var(--good); box-shadow: 0 0 0 1px var(--good); }
+.perfil .p-punto.negativo { background: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.perfil .p-punto.vacio { display: none; }
+
+/* Barras de puntaje */
+.barras { display: grid; gap: 8px; margin: 8px 0 14px; font-size: 14px; }
+.barras .b-fila { display: grid; grid-template-columns: minmax(110px, 30%) 1fr 52px; gap: 10px; align-items: center; }
+.barras .b-nombre { overflow-wrap: anywhere; }
+.barras .b-pista { position: relative; height: 18px; background: var(--surface-2); border-radius: 4px; }
+.barras .b-relleno { position: absolute; inset: 0 auto 0 0; background: var(--mid); border-radius: 4px; }
+.barras .b-fila.yo .b-relleno { background: var(--accent); }
+.barras .b-fila.mejor .b-nombre { font-weight: 600; }
+.barras .b-ref { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .55; }
+.barras .b-valor { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.barras-nota { font-size: 12px; color: var(--ink-2); margin-top: -8px; }
+
+/* Medidor: de 1 a 4 con marca del promedio 2,5; y de 0 a 10 para atractividad */
+.medidor { margin: 10px 0 16px; max-width: 560px; }
+.medidor .m-pista { position: relative; height: 14px; border-radius: 7px; background: linear-gradient(to right, var(--bad-soft) 0 var(--corte-1, 33%), var(--warn-soft) var(--corte-1, 33%) var(--corte-2, 66%), var(--good-soft) var(--corte-2, 66%) 100%); border: 1px solid var(--line); }
+.medidor .m-marca { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; background: var(--ink); border-radius: 2px; }
+.medidor .m-ref { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink-2); }
+.medidor .m-ejes { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-top: 6px; position: relative; }
+.medidor .m-valor { font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+.medidor .m-valor small { font-size: 13px; font-weight: 500; color: var(--ink-2); margin-left: 8px; }
+
+.cuadros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.cuadros .q { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; background: var(--surface); }
+.cuadros .q h4 { margin: 0 0 6px; font-size: 14px; }
+.cuadros .q ul { margin: 0; padding-left: 18px; }
+.cuadros .q li { font-size: 13px; margin: 2px 0; }
+.cuadros .q.F h4, .cuadros .q.O h4 { color: var(--good); }
+.cuadros .q.D h4, .cuadros .q.A h4 { color: var(--bad); }
+@media (max-width: 640px) {
+  .cuadros { grid-template-columns: 1fr; }
+  .perfil .p-head, .perfil .p-fila { grid-template-columns: 1fr; gap: 2px; }
+  .barras .b-fila { grid-template-columns: 1fr 52px; }
+  .barras .b-fila .b-nombre { grid-column: 1 / -1; }
+}
+@media print {
+  .r-doc h2 { break-after: avoid; }
+  .r-doc table { break-inside: avoid; }
+}

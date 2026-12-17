@@ -1,0 +1,569 @@
+import { esc } from './dom.js';
+import { cargar, datos, guardar, almacenOk, toJSONProyecto, desdeJSON } from './store.js';
+import { nuevoProyecto, leer, escribir, quitarDeLista, empresasMPC } from '../engine/estado.js';
+import { uid, texto } from '../engine/util.js';
+import { PASOS, progreso, estrategiasMPEC } from '../engine/progreso.js';
+import { candidatosMEFE, candidatosMEFI, siguienteCombinacion, factoresDAFO, etiquetaFactor, borradorEstrategia } from '../engine/derivar.js';
+import { nuevoItemPlan, nuevaAccion } from '../engine/plan.js';
+import { diagnostico } from '../engine/diagnostico.js';
+import { proyectoEjemploCompleto } from '../data/ejemplo.js';
+import { documentoExportable } from './informe.js';
+import { promptRevision } from './ia.js';
+import tokensCss from '../styles/tokens.css';
+import reporteCss from '../styles/report.css';
+
+import ficha from './steps/ficha.js';
+import pestel from './steps/pestel.js';
+import porter from './steps/porter.js';
+import mpc from './steps/mpc.js';
+import { mefe, mefi } from './steps/matriz.js';
+import perfil from './steps/perfil.js';
+import cadena from './steps/cadena.js';
+import recursos from './steps/recursos.js';
+import dafo from './steps/dafo.js';
+import came from './steps/came.js';
+import mpec from './steps/mpec.js';
+import plan from './steps/plan.js';
+import informe from './steps/informe.js';
+
+const MODULOS = Object.fromEntries([ficha, pestel, porter, mpc, mefe, perfil, cadena, recursos, mefi, dafo, came, mpec, plan, informe].map((m) => [m.id, m]));
+
+const $app = document.getElementById('app');
+let vista = 'inicio';
+const ctx = { puedeIA: false };
+let sampleFn = null;
+let downloadsFn = null;
+let timerGuardar = null;
+let timerSide = null;
+
+/* ------------------------------------------------------------------ */
+/* Estado activo                                                       */
+/* ------------------------------------------------------------------ */
+
+const store = () => datos();
+const activo = () => store().proyectos[store().activo] || null;
+
+function tocar() {
+  const p = activo();
+  if (p) p.actualizado = new Date().toISOString();
+  const g = document.getElementById('guardado');
+  if (g) g.textContent = 'Guardando…';
+  clearTimeout(timerGuardar);
+  timerGuardar = setTimeout(() => {
+    const ok = guardar();
+    const g2 = document.getElementById('guardado');
+    if (g2) g2.textContent = ok ? 'Guardado en este navegador' : 'No se pudo guardar. Descarga un respaldo.';
+  }, 350);
+}
+
+/* ------------------------------------------------------------------ */
+/* Dibujo                                                              */
+/* ------------------------------------------------------------------ */
+
+function estadoPunto(e) {
+  return `<span class="punto ${e}" aria-hidden="true"></span>`;
+}
+
+function lateral(s) {
+  const pr = progreso(s);
+  let fase = '';
+  const items = PASOS.map((p) => {
+    const cab = p.fase !== fase ? `<h2>${esc(p.fase)}</h2>` : '';
+    fase = p.fase;
+    const e = pr[p.id].estado;
+    return `${cab}<button type="button" class="paso" data-go="${p.id}" ${vista === p.id ? 'aria-current="step"' : ''}>${estadoPunto(e)}<span>${esc(p.corto)}<small>${esc(pr[p.id].detalle)}</small></span></button>`;
+  }).join('');
+  return `<nav aria-label="Pasos del diagnóstico">${items}</nav>`;
+}
+
+function cabecera(s) {
+  return `<header class="top">
+    ${s ? '<button type="button" class="btn sec mini menu-btn" data-act="menu" aria-label="Abrir lista de pasos">☰ Pasos</button>' : ''}
+    <button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button>
+    <span class="proyecto">${s ? esc(s.ficha.negocio || 'Negocio sin nombre') : ''}</span>
+    <span class="guardado" id="guardado" role="status">${almacenOk() ? '' : 'Sin guardado automático'}</span>
+  </header>`;
+}
+
+function pieNav(id) {
+  const i = PASOS.findIndex((p) => p.id === id);
+  const ant = PASOS[i - 1];
+  const sig = PASOS[i + 1];
+  return `<div class="pie-nav">${ant ? `<button type="button" class="btn sec" data-go="${ant.id}">← ${esc(ant.corto)}</button>` : '<span></span>'}${sig ? `<button type="button" class="btn" data-go="${sig.id}">${esc(sig.corto)} →</button>` : '<button type="button" class="btn sec" data-go="inicio">Volver al inicio</button>'}</div>`;
+}
+
+function pasoHTML(s) {
+  const p = PASOS.find((x) => x.id === vista);
+  const m = MODULOS[vista];
+  return `<p class="fase">${esc(p.fase)} · paso ${PASOS.indexOf(p) + 1} de ${PASOS.length}</p><h1 class="pagina-titulo">${esc(p.titulo)}</h1><p class="intro">${esc(m.intro)}</p>${m.render(s, ctx)}${pieNav(vista)}`;
+}
+
+function guardarFoco() {
+  const a = document.activeElement;
+  if (!a || !a.dataset || !a.dataset.fid) return null;
+  return { fid: a.dataset.fid, ini: a.selectionStart, fin: a.selectionEnd };
+}
+
+function restaurarFoco(f) {
+  if (!f) return;
+  const el = $app.querySelector(`[data-fid="${CSS.escape(f.fid)}"]`);
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  try {
+    if (f.ini !== null && f.ini !== undefined && el.setSelectionRange) el.setSelectionRange(f.ini, f.fin);
+  } catch {
+    /* algunos tipos de input no admiten selección */
+  }
+}
+
+function render({ resetScroll = false } = {}) {
+  const foco = guardarFoco();
+  const y = window.scrollY;
+  const s = activo();
+  if (vista !== 'inicio' && !s) vista = 'inicio';
+  if (vista === 'inicio') {
+    $app.innerHTML = `${cabecera(null)}<main class="principal"><div class="contenido">${inicioHTML()}</div></main>`;
+    document.title = 'Diagnóstico estratégico para pymes';
+  } else {
+    $app.innerHTML = `${cabecera(s)}<div class="cuerpo"><aside class="lateral" id="lateral">${lateral(s)}</aside><main class="principal" id="principal"><div class="contenido" id="contenido">${pasoHTML(s)}</div></main></div>`;
+    document.title = `${PASOS.find((p) => p.id === vista).corto} · ${s.ficha.negocio || 'Diagnóstico'}`;
+    refrescarCeldas();
+  }
+  document.body.classList.remove('menu-abierto');
+  if (resetScroll) window.scrollTo(0, 0);
+  else {
+    window.scrollTo(0, y);
+    restaurarFoco(foco);
+  }
+}
+
+function refrescarCeldas() {
+  const s = activo();
+  const m = MODULOS[vista];
+  if (!s || !m || !m.cells) return;
+  const mapa = m.cells(s);
+  $app.querySelectorAll('[data-cell]').forEach((el) => {
+    const v = mapa[el.dataset.cell];
+    if (v !== undefined && el.textContent !== v) el.textContent = v;
+  });
+}
+
+function refrescarLive() {
+  const s = activo();
+  const m = MODULOS[vista];
+  if (!s || !m) return;
+  if (m.lives) {
+    $app.querySelectorAll('[data-live]').forEach((el) => {
+      const fn = m.lives[el.dataset.live];
+      if (!fn) return;
+      const html = fn(s);
+      if (el.innerHTML !== html) el.innerHTML = html;
+    });
+  }
+  refrescarCeldas();
+  clearTimeout(timerSide);
+  timerSide = setTimeout(() => {
+    const l = document.getElementById('lateral');
+    if (l && activo()) l.innerHTML = lateral(activo());
+    const pn = document.querySelector('.top .proyecto');
+    if (pn && activo()) pn.textContent = activo().ficha.negocio || 'Negocio sin nombre';
+  }, 250);
+}
+
+function commit(full) {
+  tocar();
+  if (full) render();
+  else refrescarLive();
+}
+
+function ir(id) {
+  vista = id;
+  try {
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  } catch {
+    /* algunos marcos no permiten cambiar la dirección */
+  }
+  render({ resetScroll: true });
+}
+
+/* ------------------------------------------------------------------ */
+/* Inicio                                                              */
+/* ------------------------------------------------------------------ */
+
+function inicioHTML() {
+  const ps = Object.values(store().proyectos).sort((a, b) => (b.actualizado || '').localeCompare(a.actualizado || ''));
+  const lista = ps
+    .map((p) => {
+      const pr = progreso(p);
+      const hechos = Object.values(pr).filter((x) => x.estado === 'completo').length;
+      const pct = Math.round((hechos / PASOS.length) * 100);
+      const f = new Date(p.actualizado).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+      return `<div class="proy" id="proy-${p.id}"><div class="info"><b>${esc(p.ficha.negocio || 'Negocio sin nombre')}</b>${p.ejemplo ? '<span class="etiqueta-ejemplo">EJEMPLO</span>' : ''}<div class="meta">${esc([p.ficha.rubro, p.ficha.comuna].filter(Boolean).join(' · '))}${p.ficha.rubro || p.ficha.comuna ? ' · ' : ''}Editado ${esc(f)}</div><div class="barra-avance" aria-label="${pct}% completo"><i style="width:${pct}%"></i></div><div class="meta">${hechos} de ${PASOS.length} pasos completos</div></div>
+      <button type="button" class="btn" data-act="abrir" data-id="${p.id}">Abrir</button><button type="button" class="btn peligro mini" data-act="pedirBorrar" data-id="${p.id}">Eliminar</button></div>`;
+    })
+    .join('');
+  return `<div class="hero"><h1>Diagnóstico estratégico para tu negocio</h1>
+    <p>Una guía paso a paso para entender dónde está parado tu negocio y qué estrategia conviene seguir. Sigue el método de Fred David que se enseña en Estrategia Empresarial. No necesitas saber de estrategia: la herramienta te explica cada paso y hace los cálculos por ti.</p></div>
+    <div class="fases" aria-label="Fases del diagnóstico"><div><b>1. Tu negocio</b>Ficha y campo de actividad</div><div><b>2. Auditoría externa</b>Entorno, industria, competidores y MEFE</div><div><b>3. Auditoría interna</b>Áreas, cadena de valor, VRIO y MEFI</div><div><b>4. Estrategias</b>DAFO, CAME y MPEC</div><div><b>5. Resultado</b>Plan de acción e informe</div></div>
+    <div class="acciones"><button type="button" class="btn" data-act="nuevo">Empezar un diagnóstico nuevo</button><button type="button" class="btn sec" data-act="ejemplo">Ver un ejemplo completo</button><label class="btn sec" style="cursor:pointer">Cargar un respaldo<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
+    <div id="msg-inicio" role="status" class="fuente" style="margin-top:8px"></div>
+    ${ps.length ? `<h2 style="font-family:var(--font-display);font-size:20px;margin:26px 0 0">Tus diagnósticos</h2><div class="proy-lista">${lista}</div>` : ''}
+    ${almacenOk() ? '<p class="fuente">Tus diagnósticos se guardan en este navegador. Para llevarlos a otro equipo, descarga el respaldo desde el paso «Informe».</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Descarga un respaldo desde el paso «Informe» para no perder tu trabajo.</div>'}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Acciones                                                            */
+/* ------------------------------------------------------------------ */
+
+function valorDe(v) {
+  if (v === 'true') return true;
+  if (v === 'false') return false;
+  if (v !== '' && /^-?\d+(\.\d+)?$/.test(v)) return Number(v);
+  return v;
+}
+
+function agregarCandidatos(s, k, lista) {
+  for (const c of lista) {
+    s[k].items.push({ id: uid(), tipo: c.tipo, texto: c.texto, imp: c.imp, cal: c.cal ?? null, origen: c.origen });
+  }
+}
+
+const ACCIONES = {
+  menu() {
+    document.body.classList.toggle('menu-abierto');
+  },
+  set(el) {
+    const s = activo();
+    const ruta = el.dataset.ruta;
+    const nuevo = valorDe(el.dataset.val);
+    if (ruta.startsWith('mpec.afectaSel.')) {
+      s.mpec.afecta[ruta.slice('mpec.afectaSel.'.length)] = nuevo === 'si';
+      return commit(true);
+    }
+    const actual = leer(s, ruta);
+    const quitar = !el.dataset.sinquitar && actual === nuevo;
+    escribir(s, ruta, quitar ? null : nuevo);
+    commit(true);
+  },
+  del(el) {
+    const s = activo();
+    const lista = leer(s, el.dataset.lista);
+    if (Array.isArray(lista)) quitarDeLista(lista, el.dataset.id);
+    commit(true);
+  },
+  addCompetidor() {
+    const s = activo();
+    if (s.ficha.competidores.length < 3) s.ficha.competidores.push({ id: uid(), nombre: '' });
+    commit(true);
+  },
+  addPestel(el) {
+    activo().pestel.items.push({ id: uid(), dim: el.dataset.dim, texto: el.dataset.texto || '', val: null });
+    commit(true);
+  },
+  addPerfil(el) {
+    activo().perfil.items.push({ id: uid(), area: el.dataset.area, texto: el.dataset.texto || '', val: null });
+    commit(true);
+  },
+  addMpc(el) {
+    activo().mpc.factores.push({ id: uid(), texto: el.dataset.texto || '', imp: 5, ratings: {} });
+    commit(true);
+  },
+  addVrio() {
+    activo().vrio.items.push({ id: uid(), tipo: '', texto: '', v: null, r: null, i: null, o: null });
+    commit(true);
+  },
+  addFactor(el) {
+    activo()[el.dataset.k].items.push({ id: uid(), tipo: el.dataset.tipo, texto: '', imp: 5, cal: null, origen: null });
+    commit(true);
+  },
+  addCand(el) {
+    const s = activo();
+    const k = el.dataset.k;
+    const lista = (k === 'mefe' ? candidatosMEFE(s) : candidatosMEFI(s)).filter((c) => c.origen === el.dataset.origen);
+    agregarCandidatos(s, k, lista);
+    commit(true);
+  },
+  addCandTodos(el) {
+    const s = activo();
+    const k = el.dataset.k;
+    agregarCandidatos(s, k, k === 'mefe' ? candidatosMEFE(s) : candidatosMEFI(s));
+    commit(true);
+  },
+  addCruzado(el) {
+    const s = activo();
+    const p = siguienteCombinacion(s, el.dataset.cuad);
+    if (!p) return;
+    const a = etiquetaFactor(s, p.a);
+    const b = etiquetaFactor(s, p.b);
+    s.dafo.cruzado.push({ id: uid(), cuad: el.dataset.cuad, a: p.a, b: p.b, texto: borradorEstrategia(el.dataset.cuad, a, b) });
+    commit(true);
+  },
+  addEstrategia() {
+    activo().estrategias.push({ id: uid(), nombre: '', nivel: '', origen: 'manual' });
+    commit(true);
+  },
+  promover(el) {
+    const s = activo();
+    const e = s.dafo.cruzado.find((x) => x.id === el.dataset.id);
+    if (!e || !texto(e.texto)) return;
+    const id = uid();
+    s.estrategias.push({ id, nombre: e.texto.replace(/[.\s]+$/, ''), nivel: '', origen: e.cuad });
+    e.est = id;
+    commit(true);
+  },
+  addPlan(el) {
+    activo().plan.items.push(nuevoItemPlan(el.dataset.id));
+    commit(true);
+  },
+  addAccion(el) {
+    const p = activo().plan.items.find((x) => x.id === el.dataset.plan);
+    if (p) p.acciones.push(nuevaAccion());
+    commit(true);
+  },
+  addAccionCame(el) {
+    const p = activo().plan.items.find((x) => x.id === el.dataset.plan);
+    if (!p) return;
+    const vacia = p.acciones.find((a) => !texto(a.texto));
+    if (vacia) vacia.texto = el.dataset.texto;
+    else p.acciones.push({ ...nuevaAccion(), texto: el.dataset.texto });
+    commit(true);
+  },
+  elegir(el) {
+    const s = activo();
+    const d = diagnostico(s);
+    const actuales = new Set(d.elegidas.map((e) => e.id));
+    if (el.checked) actuales.add(el.dataset.id);
+    else actuales.delete(el.dataset.id);
+    s.mpec.elegidas = [...actuales];
+    commit(true);
+  },
+  selEst(el) {
+    const s = activo();
+    const actuales = new Set(estrategiasMPEC(s).map((e) => e.id));
+    if (el.checked) actuales.add(el.dataset.id);
+    else actuales.delete(el.dataset.id);
+    s.mpec.seleccion = s.estrategias.filter((e) => actuales.has(e.id)).map((e) => e.id);
+    commit(true);
+  },
+  /* inicio */
+  nuevo() {
+    const p = nuevoProyecto();
+    store().proyectos[p.id] = p;
+    store().activo = p.id;
+    tocar();
+    ir('ficha');
+  },
+  ejemplo() {
+    const p = proyectoEjemploCompleto();
+    store().proyectos[p.id] = p;
+    store().activo = p.id;
+    tocar();
+    ir('informe');
+  },
+  abrir(el) {
+    store().activo = el.dataset.id;
+    tocar();
+    const s = activo();
+    const pr = progreso(s);
+    const sig = PASOS.find((p) => pr[p.id].estado !== 'completo' && p.id !== 'informe') || PASOS[PASOS.length - 1];
+    ir(sig.id);
+  },
+  pedirBorrar(el) {
+    const caja = document.getElementById('proy-' + el.dataset.id);
+    if (!caja || caja.querySelector('.confirmar')) return;
+    caja.insertAdjacentHTML('beforeend', `<div class="confirmar" role="alertdialog" aria-label="Confirmar eliminación">Se eliminará este diagnóstico de este navegador y no se puede deshacer. Si quieres conservarlo, primero descarga un respaldo.<div class="acciones"><button type="button" class="btn peligro mini" data-act="borrar" data-id="${el.dataset.id}">Sí, eliminar</button><button type="button" class="btn sec mini" data-act="cancelarBorrar">Cancelar</button></div></div>`);
+  },
+  cancelarBorrar(el) {
+    el.closest('.confirmar')?.remove();
+  },
+  borrar(el) {
+    delete store().proyectos[el.dataset.id];
+    if (store().activo === el.dataset.id) store().activo = null;
+    tocar();
+    render();
+  },
+  /* informe */
+  async descargarInforme() {
+    const s = activo();
+    const html = documentoExportable(s, tokensCss, reporteCss);
+    await guardarArchivo(`diagnostico-${slug(s.ficha.negocio)}.html`, html, 'Informe en HTML');
+  },
+  async descargarRespaldo() {
+    const s = activo();
+    await guardarArchivo(`respaldo-${slug(s.ficha.negocio)}.json`, toJSONProyecto(s), 'Respaldo');
+  },
+  async copiarInforme() {
+    const el = document.getElementById('informe-doc');
+    const msg = document.getElementById('msg-export');
+    try {
+      await navigator.clipboard.writeText(el.innerText);
+      msg.textContent = 'Texto del informe copiado.';
+    } catch {
+      msg.textContent = 'Tu navegador no permitió copiar. Selecciona el informe con el mouse y copia con Ctrl+C.';
+    }
+  },
+  async pedirIA() {
+    const s = activo();
+    const caja = document.getElementById('ia-res');
+    const btn = document.getElementById('btn-ia');
+    if (!sampleFn || !caja) return;
+    btn.disabled = true;
+    caja.innerHTML = '<p class="fuente">Claude está revisando tu diagnóstico…</p>';
+    try {
+      const r = await sampleFn(promptRevision(s), {
+        cache: false,
+        onText: ({ text }) => {
+          caja.innerHTML = '<div class="copiable" id="ia-texto"></div>';
+          document.getElementById('ia-texto').textContent = text;
+        },
+      });
+      caja.innerHTML = '<div class="copiable" id="ia-texto"></div><p class="fuente">Son sugerencias para pensar. Tú conoces tu negocio mejor que nadie.</p>';
+      document.getElementById('ia-texto').textContent = r.text;
+    } catch (e) {
+      caja.innerHTML = '<div class="aviso">No se pudo obtener la revisión en este momento. Tu informe no se ve afectado.</div>';
+    } finally {
+      btn.disabled = false;
+    }
+  },
+};
+
+const slug = (t) => (texto(t) || 'negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'negocio';
+
+async function guardarArchivo(nombre, contenido, etiqueta) {
+  const msg = document.getElementById('msg-export');
+  if (downloadsFn) {
+    try {
+      const r = await downloadsFn.save({ filename: nombre, data: contenido });
+      msg.textContent = r.status === 'saved' ? `${etiqueta} guardado.` : `${etiqueta} enviado.`;
+      return;
+    } catch (e) {
+      if (e && e.code === 'declined') {
+        msg.textContent = 'Cancelaste la descarga.';
+        return;
+      }
+    }
+  }
+  msg.innerHTML = '';
+  const aviso = document.createElement('div');
+  aviso.className = 'aviso';
+  aviso.textContent = 'Tu navegador no permite descargar desde esta página. Copia el contenido de abajo y pégalo en un archivo de texto con la extensión indicada: ' + nombre;
+  const ta = document.createElement('textarea');
+  ta.rows = 8;
+  ta.readOnly = true;
+  ta.value = contenido;
+  msg.append(aviso, ta);
+}
+
+/* ------------------------------------------------------------------ */
+/* Eventos                                                             */
+/* ------------------------------------------------------------------ */
+
+function fijarDesdeCampo(el) {
+  const s = activo();
+  if (!s) return;
+  let v = el.value;
+  if (el.dataset.num) v = v === '' ? null : Number(v);
+  if (el.dataset.b.startsWith('came.')) {
+    s.came[el.dataset.b.slice(5)] = v;
+    return;
+  }
+  escribir(s, el.dataset.b, v);
+}
+
+$app.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!el.dataset || !el.dataset.b || el.tagName === 'SELECT') return;
+  fijarDesdeCampo(el);
+  commit(false);
+});
+
+$app.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.type === 'checkbox' && el.dataset.act && ACCIONES[el.dataset.act]) {
+    ACCIONES[el.dataset.act](el);
+    return;
+  }
+  if (el.id === 'archivo-respaldo') {
+    importar(el.files && el.files[0]);
+    return;
+  }
+  if (el.tagName === 'SELECT' && el.dataset.b) {
+    fijarDesdeCampo(el);
+    commit(!!el.dataset.r);
+  }
+});
+
+$app.addEventListener('click', (e) => {
+  if (document.body.classList.contains('menu-abierto') && !e.target.closest('.lateral') && !e.target.closest('[data-act="menu"]')) document.body.classList.remove('menu-abierto');
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    ir(go.dataset.go);
+    return;
+  }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.type === 'checkbox') return;
+  const fn = ACCIONES[b.dataset.act];
+  if (fn) fn(b);
+});
+
+async function importar(archivo) {
+  const msg = document.getElementById('msg-inicio');
+  if (!archivo) return;
+  try {
+    const p = desdeJSON(await archivo.text());
+    if (store().proyectos[p.id]) p.id = uid();
+    store().proyectos[p.id] = p;
+    store().activo = p.id;
+    tocar();
+    ir('ficha');
+  } catch (err) {
+    if (msg) msg.textContent = 'No se pudo cargar el archivo: ' + (err.message || 'formato no válido') + '.';
+  }
+}
+
+window.addEventListener('pagehide', () => {
+  clearTimeout(timerGuardar);
+  guardar();
+});
+
+window.addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (h && h !== vista && (h === 'inicio' || MODULOS[h])) {
+    vista = h;
+    render({ resetScroll: true });
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Arranque                                                            */
+/* ------------------------------------------------------------------ */
+
+function arrancar(hot) {
+  cargar(hot && hot.store);
+  const h = location.hash.slice(1);
+  if (h && MODULOS[h] && activo()) vista = h;
+  render();
+  try {
+    window.claude?.hot?.snapshot?.(() => ({ store: datos() }));
+  } catch {
+    /* sin vista previa en caliente */
+  }
+  // Funciones opcionales: se activan solo si la plataforma las ofrece.
+  Promise.resolve(window.claude?.use?.('downloads'))
+    .then((d) => {
+      downloadsFn = d || null;
+    })
+    .catch(() => {});
+  Promise.resolve(window.claude?.use?.('sample'))
+    .then((f) => {
+      if (f) {
+        sampleFn = f;
+        ctx.puedeIA = true;
+        if (vista === 'informe') render();
+      }
+    })
+    .catch(() => {});
+}
+
+if (window.claude?.hot?.ready) window.claude.hot.ready(arrancar);
+else arrancar(window.claude?.hot?.data ?? {});
