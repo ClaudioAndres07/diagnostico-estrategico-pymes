@@ -20,8 +20,16 @@ Las reglas siguen el material de clases N°1 a N°3 de Estrategia Empresarial. D
 | MPEC | PA 1-4 solo en factores que afectan la elección; PTA = peso × PA; SPTA suma por alternativa; pesos idénticos a MEFE y MEFI | Material N°3 |
 | Plan de acción | Objetivo: verbo en infinitivo + para qué + cómo; meta cuantificada; responsable y plazo | Material N°2 y N°3 |
 
+## IA opcional (17 dic)
+
+- La app pública funciona completa sin IA; la IA es un extra con clave propia (Anthropic, OpenAI, Gemini). Detalle y seguridad en `docs/ia-y-seguridad.md`.
+- Nombres de modelo no fijos: se cargan desde la API del proveedor.
+- Decisión de Claudio: primero la clave propia; más adelante, quizá un servidor con clave institucional.
+
 ## Pendientes conocidos
 
 - Persistencia entre dispositivos (hoy solo `localStorage` + respaldo JSON).
 - Revisión de las frases de las sugerencias regionales con datos locales verificados.
 - Validar con el profesor la escala de calificación de la MEFE y si pide matrices adicionales.
+- Confirmar OpenAI con una clave real (la prueba de CORS quedó parcial).
+- Decidir dónde se publica la página web y abrir el PR a la rama principal.

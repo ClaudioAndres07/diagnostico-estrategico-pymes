@@ -3,12 +3,13 @@ import { cargar, datos, guardar, almacenOk, toJSONProyecto, desdeJSON } from './
 import { nuevoProyecto, leer, escribir, quitarDeLista, empresasMPC } from '../engine/estado.js';
 import { uid, texto } from '../engine/util.js';
 import { PASOS, progreso, estrategiasMPEC } from '../engine/progreso.js';
+import { requisitos, resumenRequisitos } from '../engine/requisitos.js';
 import { candidatosMEFE, candidatosMEFI, siguienteCombinacion, factoresDAFO, etiquetaFactor, borradorEstrategia } from '../engine/derivar.js';
 import { nuevoItemPlan, nuevaAccion } from '../engine/plan.js';
 import { diagnostico } from '../engine/diagnostico.js';
 import { proyectoEjemploCompleto } from '../data/ejemplo.js';
 import { documentoExportable } from './informe.js';
-import { promptRevision } from './ia.js';
+import { iniciarIA, accionesIA, iaPostRender } from './ia-ui.js';
 import tokensCss from '../styles/tokens.css';
 import reporteCss from '../styles/report.css';
 
@@ -32,6 +33,7 @@ const $app = document.getElementById('app');
 let vista = 'inicio';
 const ctx = { puedeIA: false };
 let sampleFn = null;
+iniciarIA({ proyecto: () => activo(), sample: () => sampleFn });
 let downloadsFn = null;
 let timerGuardar = null;
 let timerSide = null;
@@ -64,6 +66,12 @@ function estadoPunto(e) {
   return `<span class="punto ${e}" aria-hidden="true"></span>`;
 }
 
+const FASES = [...new Set(PASOS.map((p) => p.fase))];
+
+function pctGlobal(pr) {
+  return Math.round((PASOS.filter((p) => pr[p.id].estado === 'completo').length / PASOS.length) * 100);
+}
+
 function lateral(s) {
   const pr = progreso(s);
   let fase = '';
@@ -73,7 +81,7 @@ function lateral(s) {
     const e = pr[p.id].estado;
     return `${cab}<button type="button" class="paso" data-go="${p.id}" ${vista === p.id ? 'aria-current="step"' : ''}>${estadoPunto(e)}<span>${esc(p.corto)}<small>${esc(pr[p.id].detalle)}</small></span></button>`;
   }).join('');
-  return `<nav aria-label="Pasos del diagnóstico">${items}</nav>`;
+  return `<nav aria-label="Pasos del diagnóstico"><button type="button" class="paso panel-link" data-go="panel" ${vista === 'panel' ? 'aria-current="step"' : ''}><span>Panel del diagnóstico</span><span class="pct">${pctGlobal(pr)}%</span></button>${items}</nav>`;
 }
 
 function cabecera(s) {
@@ -82,20 +90,60 @@ function cabecera(s) {
     <button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button>
     <span class="proyecto">${s ? esc(s.ficha.negocio || 'Negocio sin nombre') : ''}</span>
     <span class="guardado" id="guardado" role="status">${almacenOk() ? '' : 'Sin guardado automático'}</span>
-  </header>`;
+  </header>${s ? `<div class="avance-global" id="avance-global" role="progressbar" aria-label="Avance del diagnóstico" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pctGlobal(progreso(s))}"><i style="width:${pctGlobal(progreso(s))}%"></i></div>` : ''}`;
 }
 
-function pieNav(id) {
+function fasesBarra(pr) {
+  const actual = PASOS.find((p) => p.id === vista)?.fase;
+  return `<div class="fases-barra" aria-label="Fases del diagnóstico">${FASES.map((f) => {
+    const ps = PASOS.filter((p) => p.fase === f);
+    const hechos = ps.filter((p) => pr[p.id].estado === 'completo').length;
+    return `<div class="${f === actual ? 'act' : ''}"><i><b style="width:${(hechos / ps.length) * 100}%"></b></i><span>${esc(f)}</span></div>`;
+  }).join('')}</div>`;
+}
+
+function reqsHTML(s) {
+  const lista = requisitos(s)[vista] || [];
+  const r = resumenRequisitos(lista);
+  return `<div class="reqs ${r.completo ? 'completo' : ''}" id="reqs"><div class="rq-t">${r.completo ? 'Paso completo' : 'Para completar este paso'} <small>${r.ok} de ${r.total}</small></div><ul>${lista.map((x) => `<li class="${x.ok ? 'ok' : ''}">${esc(x.texto)}</li>`).join('')}</ul></div>`;
+}
+
+function barraEstado(s) {
+  const r = resumenRequisitos(requisitos(s)[vista] || []);
+  return r.completo ? '<b>Paso completo.</b> Puedes seguir.' : `Faltan <b>${r.total - r.ok}</b> requisito(s) en este paso. Puedes avanzar y volver cuando quieras.`;
+}
+
+function barraAccion(s, id) {
   const i = PASOS.findIndex((p) => p.id === id);
-  const ant = PASOS[i - 1];
+  const ant = PASOS[i - 1] || { id: 'panel', corto: 'Panel' };
   const sig = PASOS[i + 1];
-  return `<div class="pie-nav">${ant ? `<button type="button" class="btn sec" data-go="${ant.id}">← ${esc(ant.corto)}</button>` : '<span></span>'}${sig ? `<button type="button" class="btn" data-go="${sig.id}">${esc(sig.corto)} →</button>` : '<button type="button" class="btn sec" data-go="inicio">Volver al inicio</button>'}</div>`;
+  const completo = resumenRequisitos(requisitos(s)[id] || []).completo;
+  return `<div class="barra-accion"><button type="button" class="btn sec" data-go="${ant.id}">← ${esc(ant.corto)}</button><div class="estado" id="barra-estado">${barraEstado(s)}</div>${sig ? `<button type="button" class="btn ${completo ? '' : 'sec'}" id="btn-sig" data-go="${sig.id}">${esc(sig.corto)} →</button>` : '<button type="button" class="btn" data-go="panel">Volver al panel</button>'}</div>`;
 }
 
 function pasoHTML(s) {
   const p = PASOS.find((x) => x.id === vista);
   const m = MODULOS[vista];
-  return `<p class="fase">${esc(p.fase)} · paso ${PASOS.indexOf(p) + 1} de ${PASOS.length}</p><h1 class="pagina-titulo">${esc(p.titulo)}</h1><p class="intro">${esc(m.intro)}</p>${m.render(s, ctx)}${pieNav(vista)}`;
+  const pr = progreso(s);
+  return `<p class="fase">${esc(p.fase)} · paso ${PASOS.indexOf(p) + 1} de ${PASOS.length}</p><h1 class="pagina-titulo">${esc(p.titulo)}</h1>${fasesBarra(pr)}<div class="meta-paso"><span>Tiempo estimado: unos ${p.min} min</span><span>Se guarda solo mientras escribes</span></div><p class="intro">${esc(m.intro)}</p>${reqsHTML(s)}${m.render(s, ctx)}${barraAccion(s, vista)}`;
+}
+
+function panelHTML(s) {
+  const pr = progreso(s);
+  const sig = PASOS.find((p) => pr[p.id].estado !== 'completo' && p.id !== 'informe');
+  const faltan = PASOS.filter((p) => pr[p.id].estado !== 'completo' && p.id !== 'informe');
+  const mins = faltan.reduce((a, p) => a + p.min, 0);
+  const cta = sig
+    ? `<div class="cta-continuar"><div class="tx"><small>${faltan.length === PASOS.length - 1 ? 'Empieza por aquí' : 'Sigue donde te quedaste'}</small><b>${esc(sig.titulo)}</b><small>Quedan ${faltan.length} paso(s), unos ${mins} min en total</small></div><button type="button" class="btn" data-go="${sig.id}">Continuar →</button></div>`
+    : '<div class="cta-continuar"><div class="tx"><small>Terminaste todos los pasos</small><b>Tu informe está listo</b></div><button type="button" class="btn" data-go="informe">Ver el informe →</button></div>';
+  const fases = FASES.map((f) => {
+    const ps = PASOS.filter((p) => p.fase === f);
+    const hechos = ps.filter((p) => pr[p.id].estado === 'completo').length;
+    return `<section class="fase-card"><header><h3>${esc(f)}</h3><span>${hechos} de ${ps.length}</span></header>${ps
+      .map((p) => `<button type="button" class="tarea" data-go="${p.id}">${estadoPunto(pr[p.id].estado)}<span class="nom">${esc(p.titulo)}<small>${esc(pr[p.id].detalle)}</small></span><span class="min">≈ ${p.min} min</span><span class="flecha" aria-hidden="true">→</span></button>`)
+      .join('')}</section>`;
+  }).join('');
+  return `<p class="fase">Panel</p><h1 class="pagina-titulo">${esc(s.ficha.negocio || 'Tu diagnóstico')}</h1><p class="intro">Aquí ves todo el recorrido. Puedes hacer los pasos en el orden que quieras, aunque el orden sugerido es el que va de arriba hacia abajo.</p>${cta}${fases}`;
 }
 
 function guardarFoco() {
@@ -125,9 +173,10 @@ function render({ resetScroll = false } = {}) {
     $app.innerHTML = `${cabecera(null)}<main class="principal"><div class="contenido">${inicioHTML()}</div></main>`;
     document.title = 'Diagnóstico estratégico para pymes';
   } else {
-    $app.innerHTML = `${cabecera(s)}<div class="cuerpo"><aside class="lateral" id="lateral">${lateral(s)}</aside><main class="principal" id="principal"><div class="contenido" id="contenido">${pasoHTML(s)}</div></main></div>`;
-    document.title = `${PASOS.find((p) => p.id === vista).corto} · ${s.ficha.negocio || 'Diagnóstico'}`;
+    $app.innerHTML = `${cabecera(s)}<div class="cuerpo"><aside class="lateral" id="lateral">${lateral(s)}</aside><main class="principal" id="principal"><div class="contenido" id="contenido">${vista === 'panel' ? panelHTML(s) : pasoHTML(s)}</div></main></div>`;
+    document.title = `${vista === 'panel' ? 'Panel' : PASOS.find((p) => p.id === vista).corto} · ${s.ficha.negocio || 'Diagnóstico'}`;
     refrescarCeldas();
+    iaPostRender();
   }
   document.body.classList.remove('menu-abierto');
   if (resetScroll) window.scrollTo(0, 0);
@@ -162,9 +211,28 @@ function refrescarLive() {
   }
   refrescarCeldas();
   clearTimeout(timerSide);
+  const rq = document.getElementById('reqs');
+  if (rq) {
+    const nuevo = document.createElement('div');
+    nuevo.innerHTML = reqsHTML(s);
+    rq.className = nuevo.firstChild.className;
+    rq.innerHTML = nuevo.firstChild.innerHTML;
+    const be = document.getElementById('barra-estado');
+    if (be) be.innerHTML = barraEstado(s);
+    const bs = document.getElementById('btn-sig');
+    if (bs) bs.className = 'btn ' + (resumenRequisitos(requisitos(s)[vista] || []).completo ? '' : 'sec');
+  }
   timerSide = setTimeout(() => {
     const l = document.getElementById('lateral');
     if (l && activo()) l.innerHTML = lateral(activo());
+    const ag = document.getElementById('avance-global');
+    if (ag && activo()) {
+      const pc = pctGlobal(progreso(activo()));
+      ag.firstChild.style.width = pc + '%';
+      ag.setAttribute('aria-valuenow', pc);
+    }
+    const fb = document.querySelector('.fases-barra');
+    if (fb && activo()) fb.outerHTML = fasesBarra(progreso(activo()));
     const pn = document.querySelector('.top .proyecto');
     if (pn && activo()) pn.textContent = activo().ficha.negocio || 'Negocio sin nombre';
   }, 250);
@@ -358,15 +426,12 @@ const ACCIONES = {
     store().proyectos[p.id] = p;
     store().activo = p.id;
     tocar();
-    ir('informe');
+    ir('panel');
   },
   abrir(el) {
     store().activo = el.dataset.id;
     tocar();
-    const s = activo();
-    const pr = progreso(s);
-    const sig = PASOS.find((p) => pr[p.id].estado !== 'completo' && p.id !== 'informe') || PASOS[PASOS.length - 1];
-    ir(sig.id);
+    ir('panel');
   },
   pedirBorrar(el) {
     const caja = document.getElementById('proy-' + el.dataset.id);
@@ -402,30 +467,9 @@ const ACCIONES = {
       msg.textContent = 'Tu navegador no permitió copiar. Selecciona el informe con el mouse y copia con Ctrl+C.';
     }
   },
-  async pedirIA() {
-    const s = activo();
-    const caja = document.getElementById('ia-res');
-    const btn = document.getElementById('btn-ia');
-    if (!sampleFn || !caja) return;
-    btn.disabled = true;
-    caja.innerHTML = '<p class="fuente">Claude está revisando tu diagnóstico…</p>';
-    try {
-      const r = await sampleFn(promptRevision(s), {
-        cache: false,
-        onText: ({ text }) => {
-          caja.innerHTML = '<div class="copiable" id="ia-texto"></div>';
-          document.getElementById('ia-texto').textContent = text;
-        },
-      });
-      caja.innerHTML = '<div class="copiable" id="ia-texto"></div><p class="fuente">Son sugerencias para pensar. Tú conoces tu negocio mejor que nadie.</p>';
-      document.getElementById('ia-texto').textContent = r.text;
-    } catch (e) {
-      caja.innerHTML = '<div class="aviso">No se pudo obtener la revisión en este momento. Tu informe no se ve afectado.</div>';
-    } finally {
-      btn.disabled = false;
-    }
-  },
 };
+
+Object.assign(ACCIONES, accionesIA);
 
 const slug = (t) => (texto(t) || 'negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'negocio';
 
@@ -528,7 +572,7 @@ window.addEventListener('pagehide', () => {
 
 window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
-  if (h && h !== vista && (h === 'inicio' || MODULOS[h])) {
+  if (h && h !== vista && (h === 'inicio' || h === 'panel' || MODULOS[h])) {
     vista = h;
     render({ resetScroll: true });
   }
@@ -541,7 +585,7 @@ window.addEventListener('hashchange', () => {
 function arrancar(hot) {
   cargar(hot && hot.store);
   const h = location.hash.slice(1);
-  if (h && MODULOS[h] && activo()) vista = h;
+  if (h && (MODULOS[h] || h === 'panel') && activo()) vista = h;
   render();
   try {
     window.claude?.hot?.snapshot?.(() => ({ store: datos() }));

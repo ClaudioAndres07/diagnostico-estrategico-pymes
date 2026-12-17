@@ -1,15 +1,16 @@
-/* Paleta: azul pacífico profundo como acento, neutros fríos, colores semánticos aparte del acento.
-   Estructura: barra lateral de pasos + contenido de lectura de 880px. */
+/* Paleta «mar y desierto»: azul pacífico como único acento, neutros de arena fría,
+   verde, rojo y ámbar reservados para significar bien, mal y atención.
+   Estructura: panel de avance, pasos con requisitos visibles y barra de acción fija. */
 :root {
-  --bg: #f2f5f6;
+  --bg: #f4f3ef;
   --surface: #ffffff;
-  --surface-2: #e9eef0;
-  --ink: #132128;
-  --ink-2: #4b5d66;
-  --line: #d2dce0;
-  --accent: #0a5a6e;
+  --surface-2: #ecebe5;
+  --ink: #15232c;
+  --ink-2: #55636b;
+  --line: #dad8cf;
+  --accent: #14589b;
   --accent-ink: #ffffff;
-  --accent-soft: #d8ecf1;
+  --accent-soft: #dde9f5;
   --good: #1b7a4b;
   --good-soft: #dcf0e5;
   --bad: #b23a22;
@@ -19,20 +20,20 @@
   --mid: #6b7b84;
   --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
-  --radius: 8px;
+  --radius: 10px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0e171c;
-    --surface: #152229;
-    --surface-2: #1d2d35;
-    --ink: #e5edf0;
-    --ink-2: #9db0b8;
-    --line: #2b3f48;
-    --accent: #5cc0d4;
-    --accent-ink: #06222a;
-    --accent-soft: #17383f;
+    --bg: #0f1a21;
+    --surface: #16242d;
+    --surface-2: #1e2f3a;
+    --ink: #e7eef2;
+    --ink-2: #9fb2bd;
+    --line: #2c4250;
+    --accent: #79b4ef;
+    --accent-ink: #07203a;
+    --accent-soft: #17314a;
     --good: #5fd39b;
     --good-soft: #17352a;
     --bad: #ff8d74;
@@ -44,15 +45,15 @@
   }
 }
 :root[data-theme='dark'] {
-  --bg: #0e171c;
-  --surface: #152229;
-  --surface-2: #1d2d35;
-  --ink: #e5edf0;
-  --ink-2: #9db0b8;
-  --line: #2b3f48;
-  --accent: #5cc0d4;
-  --accent-ink: #06222a;
-  --accent-soft: #17383f;
+  --bg: #0f1a21;
+  --surface: #16242d;
+  --surface-2: #1e2f3a;
+  --ink: #e7eef2;
+  --ink-2: #9fb2bd;
+  --line: #2c4250;
+  --accent: #79b4ef;
+  --accent-ink: #07203a;
+  --accent-soft: #17314a;
   --good: #5fd39b;
   --good-soft: #17352a;
   --bad: #ff8d74;

@@ -24,7 +24,7 @@ export default {
       const usados = new Set(items.map((i) => i.texto));
       const filas = items
         .map(
-          (it) => `<div class="fila"><div>${txt(`pestel.items.@${it.id}.texto`, it.texto, { ph: 'Describe el factor', aria: 'Factor del entorno', max: 140 })}</div>${seg(`pestel.items.@${it.id}.val`, it.val, OPC, { cls: 'sem', aria: 'Valoración de 1 a 5' })}${btnBorrar('pestel.items', it.id, 'Quitar factor')}</div>`,
+          (it) => `<div class="fila"><div>${txt(`pestel.items.@${it.id}.texto`, it.texto, { ph: 'Describe el factor', aria: 'Factor del entorno', max: 140 })}</div><div class="seg-wrap">${seg(`pestel.items.@${it.id}.val`, it.val, OPC, { cls: 'sem', aria: 'Valoración de 1 a 5' })}<span class="val-etq">${it.val ? ESCALA_PERFIL[it.val - 1] : 'Sin valorar'}</span></div>${btnBorrar('pestel.items', it.id, 'Quitar factor')}</div>`,
         )
         .join('');
       return `<div class="tarjeta"><h3>${esc(d.nombre)}</h3><p class="sub">${esc(d.pregunta)}</p>

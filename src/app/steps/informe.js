@@ -1,10 +1,11 @@
 import { aviso, esc } from '../dom.js';
 import { informeHTML } from '../informe.js';
 import { diagnostico } from '../../engine/diagnostico.js';
+import { iaTarjeta } from '../ia-ui.js';
 
 export default {
   id: 'informe',
-  intro: 'Este informe se arma solo con lo que completaste. Puedes descargarlo, copiarlo o pedirle una segunda opinión a Claude.',
+  intro: 'Este informe se arma solo con lo que completaste. Puedes descargarlo, copiarlo o pedirle una segunda opinión a una IA (opcional).',
   render(s, ctx) {
     const d = diagnostico(s);
     if (d.progreso.informe.estado === 'vacio') {
@@ -20,10 +21,7 @@ export default {
       <p class="sub" style="margin-top:10px">El informe en HTML se abre en cualquier navegador y puedes pegarlo en Word. El respaldo guarda tus datos para volver a cargarlos en Inicio.</p>
       <div id="msg-export" role="status" class="fuente"></div>
     </div>
-    ${ctx.puedeIA ? `<div class="tarjeta"><h3>Segunda opinión de Claude <span class="fuente">(opcional)</span></h3>
-      <p class="sub">Los cálculos no usan inteligencia artificial: el informe de abajo sale igual con o sin esto. Si quieres, Claude puede revisar tu diagnóstico y señalar incoherencias o vacíos. Se enviará un resumen de lo que escribiste.</p>
-      <div class="acciones"><button type="button" class="btn sec" data-act="pedirIA" id="btn-ia">Pedir comentarios</button></div>
-      <div id="ia-res" style="margin-top:12px"></div></div>` : ''}
+    ${iaTarjeta()}
     <div class="tarjeta" style="padding:20px"><div id="informe-doc">${informeHTML(s, d)}</div></div>`;
   },
 };
