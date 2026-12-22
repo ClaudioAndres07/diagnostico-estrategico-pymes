@@ -51,7 +51,7 @@ function paso(k) {
         )
         .join('');
       const candHtml = cands.length
-        ? `<div class="tarjeta"><h3>Factores que salieron de tus análisis</h3><p class="sub">Agrégalos con un clic. Puedes editar el texto, la importancia y la calificación después.</p>
+        ? `<div class="tarjeta"><h3>Factores que salieron de tus análisis</h3><p class="sub">Agrégalos con un clic y después ponles importancia y calificación. Sin eso no suman.</p>
           ${cands.map((x) => `<div class="cand"><span class="etq ${x.tipo}">${esc(c.nombres[x.tipo])}</span><div class="tx">${esc(x.texto)}<div class="fuente">${esc(x.fuente)}</div></div><button type="button" class="btn sec mini" data-act="addCand" data-k="${k}" data-origen="${esc(x.origen)}">Agregar</button></div>`).join('')}
           <div class="acciones"><button type="button" class="btn mini" data-act="addCandTodos" data-k="${k}">Agregar los ${cands.length}</button></div></div>`
         : '';
