@@ -65,3 +65,5 @@ Ver `docs/decisiones.md`.
 El recorrido agrupa los 14 pasos en cinco etapas, cada una con un tema por pantalla (orden y reglas en `src/engine/etapas.js`, pantallas en `src/app/etapas/`, armado y acciones en `src/app/etapa.js`). La vista de pasos y sus tablas sigue disponible y escribe los mismos datos.
 
 El inicio de un diagnóstico es el panel «Tu diagnóstico» (`src/app/panel.js`). El tema es claro por defecto; la persona puede elegir oscuro y se recuerda en el navegador (`src/app/tema.js`, clave `dep.tema`).
+
+El informe (`src/app/steps/informe.js`) tiene tres niveles: un resumen de una pantalla (resultado, qué hacer primero y lo más importante), el detalle de cada etapa plegado y el informe técnico completo para descargar, imprimir o copiar.

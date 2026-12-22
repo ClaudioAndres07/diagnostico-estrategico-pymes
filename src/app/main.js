@@ -8,7 +8,7 @@ import { candidatosMEFE, candidatosMEFI, siguienteCombinacion, factoresDAFO, eti
 import { nuevoItemPlan, nuevaAccion } from '../engine/plan.js';
 import { diagnostico } from '../engine/diagnostico.js';
 import { proyectoEjemploCompleto } from '../data/ejemplo.js';
-import { documentoExportable } from './informe.js';
+import { documentoExportable, informeHTML } from './informe.js';
 import { iniciarIA, accionesIA, iaPostRender, iaAntesDeRender } from './ia-ui.js';
 import { montarGuia, accionesGuia, guiaHTML, guiaPostRender, guiaRefrescar, guiaTarjetaPanel } from './guia.js';
 import { iniciarGuia } from '../engine/guiado.js';
@@ -211,6 +211,15 @@ function render({ resetScroll = false } = {}) {
   } else if (vista === 'panel') {
     $app.innerHTML = panelHTMLEtapas(s);
     document.title = `Tu diagnóstico · ${s.ficha.negocio || 'Diagnóstico'}`;
+  } else if (vista === 'informe') {
+    // Los apartados que la persona abrió siguen abiertos si la pantalla se vuelve a dibujar.
+    const abiertos = [...$app.querySelectorAll('.informe details[open]')].map((x) => x.className + (x.dataset.etapa || ''));
+    $app.innerHTML = MODULOS.informe.render(s);
+    $app.querySelectorAll('.informe details').forEach((x) => {
+      if (abiertos.includes(x.className + (x.dataset.etapa || ''))) x.open = true;
+    });
+    document.title = `Informe · ${s.ficha.negocio || 'Diagnóstico'}`;
+    iaPostRender();
   } else if (vista === 'inicio') {
     $app.innerHTML = `<main>${inicioHTML()}</main>`;
     document.title = 'Diagnóstico estratégico para pymes';
@@ -499,14 +508,35 @@ const ACCIONES = {
     await guardarArchivo(`respaldo-${slug(s.ficha.negocio)}.json`, toJSONProyecto(s), 'Respaldo');
   },
   async copiarInforme() {
-    const el = document.getElementById('informe-doc');
     const msg = document.getElementById('msg-export');
+    // Se arma aparte para copiarlo completo aunque el informe técnico esté plegado.
+    const caja = document.createElement('div');
+    caja.className = 'fuera-de-vista';
+    caja.innerHTML = informeHTML(activo());
+    document.body.append(caja);
+    const texto = caja.innerText;
+    caja.remove();
     try {
-      await navigator.clipboard.writeText(el.innerText);
+      await navigator.clipboard.writeText(texto);
       msg.textContent = 'Texto del informe copiado.';
     } catch {
-      msg.textContent = 'Tu navegador no permitió copiar. Selecciona el informe con el mouse y copia con Ctrl+C.';
+      msg.textContent = 'Tu navegador no permitió copiar. Abre «Verlo en pantalla», selecciona el texto y cópialo.';
     }
+  },
+  imprimirInforme() {
+    document.getElementById('impresion')?.remove();
+    const caja = document.createElement('div');
+    caja.id = 'impresion';
+    caja.innerHTML = informeHTML(activo());
+    document.body.append(caja);
+    // En papel siempre con colores claros, aunque la pantalla esté en oscuro.
+    const tema = document.documentElement.dataset.tema;
+    delete document.documentElement.dataset.tema;
+    window.addEventListener('afterprint', () => {
+      caja.remove();
+      if (tema) document.documentElement.dataset.tema = tema;
+    }, { once: true });
+    window.print();
   },
 };
 
