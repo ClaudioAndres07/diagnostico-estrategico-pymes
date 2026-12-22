@@ -1,6 +1,6 @@
 // Pantallas de «Lo de afuera»: un tema por pantalla, tarjetas y respuestas en palabras.
 import { esc } from './dom.js';
-import { medidor14 } from './charts.js';
+import { anillo14 } from './charts.js';
 import { PREGUNTAS as PREGUNTAS_FUERZA } from './steps/porter.js';
 import { SUG as SUG_CLAVES } from './steps/mpc.js';
 import { DIMENSIONES, empresasMPC } from '../engine/estado.js';
@@ -153,7 +153,7 @@ function cuerpoRepaso(s) {
   return `<h1 class="guia-q">Así se ve lo de afuera</h1>
     ${faltan ? `<div class="aviso">${faltan} factor(es) sin responder no suman en el puntaje.</div>` : ''}
     ${listos.length && listos.length < 6 ? `<div class="aviso">Con menos de 6 factores, toma el puntaje solo como referencia.</div>` : ''}
-    <section class="guia-med"><h2>Tu entorno</h2><p class="fuente">MEFE: oportunidades y amenazas</p>${listos.length ? `${medidor14(m.total, 'Tu entorno')}<div class="r-lectura">${esc(lectura.texto)}</div>` : '<p class="vacio-msg">Elige y califica factores para ver el puntaje.</p>'}</section>
+    <section class="guia-med"><h2>Tu entorno</h2><p class="fuente">MEFE: oportunidades y amenazas</p>${listos.length ? `${anillo14(m.total, 'Tu entorno')}<p class="an-nota">La raya marca el promedio: 2,50</p><div class="r-lectura">${esc(lectura.texto)}</div>` : '<p class="vacio-msg">Elige y califica factores para ver el puntaje.</p>'}</section>
     ${pendientes.length ? `<section class="faltan"><h2>Para dejar esta etapa lista falta</h2><ul>${pendientes.map((x) => `<li><button type="button" class="guia-link" data-act="etapaSaltar" data-a="${x.ir}">${esc(x.nombre)}: ${esc(x.texto.charAt(0).toLowerCase() + x.texto.slice(1))}</button></li>`).join('')}</ul></section>` : ''}
     ${bloque('Oportunidades que más pesan', lista(top('O')), 'elegir')}
     ${bloque('Amenazas que más pesan', lista(top('A')), 'elegir')}

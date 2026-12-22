@@ -1,6 +1,7 @@
 // Panel «Tu diagnóstico»: qué sigue, cuánto llevas, tu resultado y las cinco etapas en tarjetas.
 import { esc } from './dom.js';
 import { selectorTema } from './tema.js';
+import { anillo14 } from './charts.js';
 import { matrizFactores } from '../engine/matrices.js';
 import { PASOS, progreso } from '../engine/progreso.js';
 import { ETAPAS, estadoEtapa, minutosAfuera } from '../engine/etapas.js';
@@ -20,7 +21,6 @@ const icono = (id) =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[id]}</svg>`;
 
 const enLista = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`);
-const num = (x) => x.toFixed(2).replace('.', ',');
 
 function datosEtapas(s) {
   const pr = progreso(s);
@@ -62,10 +62,11 @@ function heroe(s, lista, actual) {
 function puntaje(items, tipos, titulo, etapa) {
   const m = matrizFactores(items, tipos);
   const listos = m.filas.filter((f) => !f.incompleta).length;
+  const nota = !listos ? `falta la etapa ${etapa}` : m.total > 2.5 ? 'sobre el promedio' : m.total < 2.5 ? 'bajo el promedio' : 'en el promedio';
   return {
     listos,
     total: m.total,
-    html: `<div class="p-arco"><b>${titulo}</b><strong>${listos ? num(m.total) : '—'}</strong><small>${listos ? 'de 4 · promedio 2,5' : `falta la etapa ${etapa}`}</small></div>`,
+    html: `<div class="p-arco"><b>${titulo}</b>${anillo14(listos ? m.total : null, titulo)}<small>${nota}</small></div>`,
   };
 }
 
@@ -77,7 +78,7 @@ function resultado(s) {
     ? 'Aquí aparecen tus dos puntajes a medida que avanzas.'
     : hay.some((x) => x.listos < 6)
       ? 'Con menos de 6 factores, toma el puntaje solo como referencia.'
-      : [fuera.listos ? `Tu entorno: ${fuera.total >= 2.5 ? 'sobre' : 'bajo'} el promedio.` : '', dentro.listos ? `Por dentro: ${dentro.total >= 2.5 ? 'sobre' : 'bajo'} el promedio.` : ''].join(' ');
+      : 'La raya de cada círculo marca el promedio: 2,50.';
   return `<section class="p-resultado"><h2>Tu resultado hasta ahora</h2><div class="p-arcos">${fuera.html}${dentro.html}</div><p>${lectura.trim()}</p></section>`;
 }
 

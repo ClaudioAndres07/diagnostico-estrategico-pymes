@@ -44,6 +44,18 @@ export function medidor14(valor, etiqueta) {
   <div class="m-ejes"><span>1 débil</span><span>2,5</span><span>4 fuerte</span></div></div>`;
 }
 
+/** Anillo del 1 al 4 con el puntaje al centro. La raya de abajo marca el promedio 2,5. */
+export function anillo14(valor, etiqueta) {
+  const hay = esNum(valor);
+  const pct = hay ? Math.max(0, Math.min(100, ((valor - 1) / 3) * 100)) : 0;
+  const arco = pct
+    ? `<circle class="an-arco" cx="100" cy="100" r="84" pathLength="100" stroke-dasharray="${pct.toFixed(1)} 100" transform="rotate(-90 100 100)"/>`
+    : '';
+  return `<div class="anillo" role="img" aria-label="${esc(etiqueta)}: ${hay ? `${fmt(valor)} de 4` : 'sin puntaje'}">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="an-pista" cx="100" cy="100" r="84"/>${arco}<line class="an-prom" x1="100" y1="170" x2="100" y2="198"/></svg>
+  <div class="an-centro"><strong>${hay ? fmt(valor) : '—'}</strong>${hay ? '<span>de 4</span>' : ''}</div></div>`;
+}
+
 /** Medidor 0 a 10 de atractividad con tramos baja, media y alta. */
 export function medidor10(valor) {
   if (!esNum(valor)) return '';

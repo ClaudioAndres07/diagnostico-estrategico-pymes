@@ -86,13 +86,21 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .guia-acciones { background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-top: 0; }
 .guia-acciones .btn { min-height: 54px; }
 .guia-res { gap: 14px; margin-top: 16px; align-items: stretch; }
-.guia-med { border: 0; border-radius: 999px 999px 28px 28px; background: var(--salvia); color: var(--noche); padding: 44px 20px 22px; text-align: center;
-  --ink: #101b29; --ink-2: #41505f; --line: #b9c3b0; --surface-2: #ffffff; --accent: #101b29; --accent-soft: #ffffff; --good: #1b7a4b; --bad: #b23a22; --warn: #7c5200; }
-.guia-med + .guia-med { background: var(--celeste); --line: #8ea9c4; }
+.guia-med { border: 1px solid var(--line); border-radius: 28px; background: var(--surface); padding: 22px 18px 18px; text-align: center; }
 .guia-med h2 { font-size: 22px; }
-.guia-med .m-valor { font-family: var(--font-display); font-size: 76px; line-height: 1; letter-spacing: -0.05em; font-weight: 600; margin: 16px 0; }
-.guia-med .m-valor small { display: block; font-family: var(--font-body); font-size: 13px; letter-spacing: 0; font-weight: 500; margin-top: 4px; }
 .guia-med .r-lectura { background: var(--surface-2); border: 0; border-radius: 16px; padding: 12px 14px; margin-top: 14px; text-align: left; font-size: 14px; }
+
+/* Anillo de resultado */
+.anillo { position: relative; width: 196px; max-width: 100%; aspect-ratio: 1; margin: 16px auto 8px; }
+.anillo svg { display: block; width: 100%; height: 100%; }
+.anillo circle { fill: none; stroke-width: 18; }
+.an-pista { stroke: var(--p-pista); }
+.an-arco { stroke: var(--p-marca); stroke-linecap: round; }
+.an-prom { stroke: var(--coral, #ff6a45); stroke-width: 5; stroke-linecap: round; }
+.an-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.an-centro strong { font-family: var(--font-display); font-size: 52px; line-height: 1; letter-spacing: -0.045em; font-weight: 600; }
+.an-centro span { font-size: 13px; color: var(--ink-2); }
+.an-nota { margin: 0; font-size: 12px; color: var(--ink-2); }
 
 @media (max-width: 760px) {
   .bloques { grid-template-columns: 1fr; }
@@ -106,7 +114,6 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
   .pagina-titulo { font-size: 30px; }
   .guia-q { font-size: 29px; }
   .guia-factor { font-size: 25px; }
-  .guia-med { border-radius: 90px 90px 28px 28px; }
 }
 
 /* Portada: efectos. Sin «.animada» (movimiento reducido) todo se ve completo y quieto.
@@ -192,7 +199,6 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 
 /* Encabezados en celular */
 .guia-top .marca, .top .marca, .portada-barra .marca, .portada-barra nav button, .top .menu-btn, .guia-top .btn { white-space: nowrap; }
-.guia-med .m-valor { font-variant-numeric: normal; }
 @media (max-width: 640px) {
   .top .guardado, .guia-top .guardado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .guia-top { justify-content: space-between; }
@@ -247,9 +253,11 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .p-resultado h2 { margin: 0; font-size: 18px; }
 .p-resultado p { margin: 0; font-size: 14px; color: var(--ink-2); }
 .p-arcos { display: flex; gap: 10px; }
-.p-arco { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 8px 14px; border-radius: 999px 999px 20px 20px; background: var(--p-tinte); }
-.p-arco b { font-size: 13px; }
-.p-arco strong { font-family: var(--font-display); font-size: 40px; line-height: 1.1; letter-spacing: -0.02em; }
+.p-arco { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.p-arco b { font-size: 14px; }
+.p-arco .anillo { width: 120px; margin: 10px auto 6px; }
+.p-arco .an-centro strong { font-size: 30px; }
+.p-arco .an-centro span { font-size: 12px; }
 .p-arco small { font-size: 12px; color: var(--ink-2); }
 .p-etapas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 40px 14px; margin-top: 26px; }
 .etapa { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; padding: 40px 14px 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); font: inherit; text-align: center; cursor: pointer; }

@@ -101,7 +101,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await page.click('.guia-op:has-text("Sobre el promedio")');
     await page.waitForFunction((a) => document.querySelector('.etapa-card').dataset.pantalla !== a, antes);
     while ((await pantalla()) !== 'repaso') await sig();
-    assert.equal(await page.locator('.medidor').count(), 1);
+    assert.equal(await page.locator('.anillo').count(), 1);
     await sinDesborde();
   });
 

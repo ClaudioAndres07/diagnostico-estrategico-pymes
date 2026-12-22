@@ -1,6 +1,6 @@
 // Modo guiado: una pregunta por pantalla, con avance visible. Usa el mismo estado que la vista experta.
 import { esc, txt, area } from './dom.js';
-import { medidor14 } from './charts.js';
+import { anillo14 } from './charts.js';
 import { lecturaMEFE, lecturaMEFI } from '../engine/matrices.js';
 import { COMUNAS, RUBROS } from '../engine/estado.js';
 import {
@@ -91,7 +91,7 @@ function cuerpoFactor(s, p) {
 
 function medidorRes(titulo, sub, m, lectura) {
   const hay = m.filas.some((f) => !f.incompleta);
-  return `<section class="guia-med"><h2>${esc(titulo)}</h2><p class="fuente">${esc(sub)}</p>${hay ? `${medidor14(m.total, titulo)}${lectura ? `<div class="r-lectura">${esc(lectura.texto)}</div>` : ''}` : '<p class="vacio-msg">Sin respuestas completas para calcular.</p>'}</section>`;
+  return `<section class="guia-med"><h2>${esc(titulo)}</h2><p class="fuente">${esc(sub)}</p>${hay ? `${anillo14(m.total, titulo)}<p class="an-nota">La raya marca el promedio: 2,50</p>${lectura ? `<div class="r-lectura">${esc(lectura.texto)}</div>` : ''}` : '<p class="vacio-msg">Sin respuestas completas para calcular.</p>'}</section>`;
 }
 
 function cuerpoResultado(s) {

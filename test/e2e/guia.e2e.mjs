@@ -113,7 +113,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     const t = await page.textContent('.guia-card');
     assert.match(t, /1 factor\(es\) quedaron sin responder/);
     assert.match(t, /orientativo/);
-    assert.equal(await page.locator('.medidor').count(), 2);
+    assert.equal(await page.locator('.anillo').count(), 2);
   });
 
   await paso(`${nombre}: volver atrás y la vista experta muestran las mismas respuestas`, async () => {
