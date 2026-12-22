@@ -12,6 +12,7 @@ import { documentoExportable } from './informe.js';
 import { iniciarIA, accionesIA, iaPostRender, iaAntesDeRender } from './ia-ui.js';
 import { montarGuia, accionesGuia, guiaHTML, guiaPostRender, guiaRefrescar, guiaTarjetaPanel } from './guia.js';
 import { iniciarGuia } from '../engine/guiado.js';
+import { portadaHTML, portadaPostRender, accionesPortada } from './portada.js';
 import tokensCss from '../styles/tokens.css';
 import reporteCss from '../styles/report.css';
 
@@ -193,7 +194,7 @@ function render({ resetScroll = false } = {}) {
     document.title = `Modo guiado · ${s.ficha.negocio || 'Diagnóstico'}`;
     guiaPostRender();
   } else if (vista === 'inicio') {
-    $app.innerHTML = `${cabecera(null)}<main class="principal"><div class="contenido">${inicioHTML()}</div></main>`;
+    $app.innerHTML = `<main>${inicioHTML()}</main>`;
     document.title = 'Diagnóstico estratégico para pymes';
   } else {
     $app.innerHTML = `${cabecera(s)}<div class="cuerpo"><aside class="lateral" id="lateral">${lateral(s)}</aside><main class="principal" id="principal"><div class="contenido" id="contenido">${vista === 'panel' ? panelHTML(s) : pasoHTML(s)}</div></main></div>`;
@@ -207,6 +208,7 @@ function render({ resetScroll = false } = {}) {
     window.scrollTo(0, y);
     restaurarFoco(foco);
   }
+  if (vista === 'inicio') portadaPostRender();
 }
 
 function refrescarCeldas() {
@@ -294,13 +296,7 @@ function inicioHTML() {
       <button type="button" class="btn" data-act="abrir" data-id="${p.id}">Abrir</button><button type="button" class="btn peligro mini" data-act="pedirBorrar" data-id="${p.id}">Eliminar</button></div>`;
     })
     .join('');
-  return `<div class="hero"><h1>Diagnóstico estratégico para tu negocio</h1>
-    <p>Una guía paso a paso para entender dónde está parado tu negocio y qué estrategia conviene seguir. Sigue el método de Fred David que se enseña en Estrategia Empresarial. No necesitas saber de estrategia: la herramienta te explica cada paso y hace los cálculos por ti.</p></div>
-    <div class="fases" aria-label="Fases del diagnóstico"><div><b>1. Tu negocio</b>Ficha y campo de actividad</div><div><b>2. Auditoría externa</b>Entorno, industria, competidores y MEFE</div><div><b>3. Auditoría interna</b>Áreas, cadena de valor, VRIO y MEFI</div><div><b>4. Estrategias</b>DAFO, CAME y MPEC</div><div><b>5. Resultado</b>Plan de acción e informe</div></div>
-    <div class="acciones"><button type="button" class="btn" data-act="guiaIniciar">Empezar paso a paso (≈ 10 min)</button><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><button type="button" class="btn sec" data-act="ejemplo">Ver un ejemplo completo</button><label class="btn sec" style="cursor:pointer">Cargar un respaldo<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
-    <div id="msg-inicio" role="status" class="fuente" style="margin-top:8px"></div>
-    ${ps.length ? `<h2 style="font-family:var(--font-display);font-size:20px;margin:26px 0 0">Tus diagnósticos</h2><div class="proy-lista">${lista}</div>` : ''}
-    ${almacenOk() ? '<p class="fuente">Tus diagnósticos se guardan en este navegador. Para llevarlos a otro equipo, descarga el respaldo desde el paso «Informe».</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Descarga un respaldo desde el paso «Informe» para no perder tu trabajo.</div>'}`;
+  return portadaHTML({ lista, cantidad: ps.length, almacen: almacenOk() });
 }
 
 /* ------------------------------------------------------------------ */
@@ -446,7 +442,7 @@ const ACCIONES = {
     ir('ficha');
   },
   ejemplo() {
-    const p = proyectoEjemploCompleto();
+    const p = Object.values(store().proyectos).find((x) => x.ejemplo) || proyectoEjemploCompleto();
     store().proyectos[p.id] = p;
     store().activo = p.id;
     tocar();
@@ -494,7 +490,7 @@ const ACCIONES = {
   },
 };
 
-Object.assign(ACCIONES, accionesIA, accionesGuia);
+Object.assign(ACCIONES, accionesIA, accionesGuia, accionesPortada);
 
 const slug = (t) => (texto(t) || 'negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'negocio';
 
