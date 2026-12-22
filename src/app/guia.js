@@ -132,7 +132,7 @@ export function guiaHTML(s) {
   else if (p.tipo === 'factor') cuerpo = cuerpoFactor(s, p);
   else cuerpo = cuerpoResultado(s);
   const puede = puedeAvanzar(s, p);
-  return `<header class="guia-top"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="guiaExperto">Ver etapas</button></header>
+  return `<header class="guia-top"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="guiaExperto">Vista experta</button></header>
     <div class="guia-prog"><div class="guia-prog-t"><span class="guia-seccion">${esc(p.bloque)}</span><span>${av.enResultado ? 'Listo' : `Pregunta ${av.n} de ${av.total} · quedan ≈ ${av.minutos} min`}</span></div>
       <div class="guia-barra" role="progressbar" aria-label="Avance del recorrido guiado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>
     <main class="guia-main"><div class="guia-card" data-pantalla="${esc(p.id)}">${cuerpo}</div></main>
