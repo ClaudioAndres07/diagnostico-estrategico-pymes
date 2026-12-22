@@ -30,7 +30,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
         <nav aria-label="Secciones">${cantidad ? `<button type="button" data-act="bajar" data-a="mis">Mis diagnósticos (${cantidad})</button>` : ''}<button type="button" class="solo-ancho" data-act="bajar" data-a="como">Cómo funciona</button><button type="button" class="solo-ancho" data-act="bajar" data-a="recibes">Qué recibes</button></nav>
       </div>
       <h1>Entiende dónde está parado tu negocio.</h1>
-      <p><span class="caos">Muchas dudas y poco tiempo para pensarlas.</span><span class="orden">Ordenadas, una pregunta a la vez.</span></p>
+      <p><span class="caos">Muchas dudas y poco tiempo para pensarlas.</span><span class="orden">Responde preguntas sencillas y descubre qué hacer primero.</span></p>
       ${botones()}
       <p class="nota">Para pymes. Sin cuentas ni conocimientos de estrategia.</p>
       ${escenaPortada()}
