@@ -5,9 +5,9 @@ import { escenaPortada, escenasPorQue } from './ilustraciones.js';
 import { iniciarPintura, completarPintura, detenerPintura } from './pintar.js';
 
 const PREGUNTAS = [
-  { q: '¿Qué podría quitarte clientes este año?', r: 'Tu entorno.', d: 'Oportunidades y amenazas: lo que pasa afuera y no controlas, pero puedes anticipar.' },
-  { q: '¿En qué eres mejor que otros, y en qué no?', r: 'Tu negocio por dentro.', d: 'Fortalezas y debilidades, con un puntaje que permite compararlas.' },
-  { q: 'Si solo pudieras hacer una cosa, ¿cuál sería?', r: 'Tu estrategia.', d: 'Alternativas comparadas con el mismo criterio, para elegir con fundamento.' },
+  { q: '¿Qué podría quitarte clientes este año?', r: 'Te enteras cuando ya se fueron.', d: 'Abre un local al lado, suben los costos o cambian las costumbres, y no alcanzaste a prepararte.' },
+  { q: '¿En qué eres mejor que otros, y en qué no?', r: 'Trabajas todo el día y no sabes qué falla.', d: 'Mientras atiendes lo urgente, lo que te hace perder ventas sigue igual.' },
+  { q: 'Si solo pudieras hacer una cosa, ¿cuál sería?', r: 'Muchas ideas, poca plata y poco tiempo.', d: 'Si eliges al ojo, puedes gastar meses en lo que no era.' },
 ];
 
 const SECCIONES = [
@@ -29,10 +29,10 @@ export function portadaHTML({ lista, cantidad, almacen }) {
         <span class="marca">Diagnóstico estratégico</span>
         <nav aria-label="Secciones">${cantidad ? `<button type="button" data-act="bajar" data-a="mis">Mis diagnósticos (${cantidad})</button>` : ''}<button type="button" class="solo-ancho" data-act="bajar" data-a="como">Cómo funciona</button><button type="button" class="solo-ancho" data-act="bajar" data-a="recibes">Qué recibes</button></nav>
       </div>
-      <h1>Entiende dónde está parado tu negocio.</h1>
-      <p><span class="caos">Muchas dudas y poco tiempo para pensarlas.</span><span class="orden">Ordenadas, una pregunta a la vez.</span></p>
+      <h1>Deja de improvisar. Dale rumbo a tu negocio.</h1>
+      <p><span class="caos">Muchas dudas y poco tiempo para pensarlas.</span><span class="orden">Responde preguntas sencillas y descubre qué hacer primero.</span></p>
       ${botones()}
-      <p class="nota">Para pymes. Sin cuentas ni conocimientos de estrategia.</p>
+      <p class="nota">Proyecto académico para pymes. Sin cuentas ni conocimientos de estrategia.</p>
       ${escenaPortada()}
     </section>
   </div>
@@ -79,6 +79,23 @@ export function portadaHTML({ lista, cantidad, almacen }) {
   </section>
 
   <footer class="pie-portada">
+    <section class="sobre" aria-labelledby="sobre-t">
+      <h2 id="sobre-t">Sobre este proyecto</h2>
+      <p>Proyecto de tesis de Ingeniería en Administración de Empresas, Universidad de Tarapacá. Desarrollado por Claudio Andrés Mena Chamorro.</p>
+      <div class="sobre-dos">
+        <div><h3>Alcances</h3><ul>
+          <li>Sigue el modelo de dirección estratégica de Fred David, desde el análisis externo e interno hasta un plan de acción y un informe.</li>
+          <li>Está pensado para pymes, con ideas de respuesta para Arica y Parinacota.</li>
+          <li>Funciona completo sin inteligencia artificial. Conectar una es opcional y requiere tu propia clave.</li>
+        </ul></div>
+        <div><h3>Limitaciones</h3><ul>
+          <li>Los resultados dependen de lo que respondas. La herramienta no verifica esos datos.</li>
+          <li>Es una orientación. No reemplaza una asesoría profesional ni un estudio de mercado.</li>
+          <li>Es un prototipo y todavía no se ha validado con empresarios ni con expertos.</li>
+          <li>Llega hasta el plan de acción. No acompaña su ejecución ni su control.</li>
+        </ul></div>
+      </div>
+    </section>
     <div class="acciones"><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><label class="btn sec" style="cursor:pointer">Cargar un respaldo<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
     ${almacen ? '<p class="fuente">Tus respuestas se guardan en este navegador y solo salen de él si tú conectas una IA. Para llevarlas a otro equipo, descarga el respaldo desde el paso «Informe».</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Descarga un respaldo desde el paso «Informe» para no perder tu trabajo.</div>'}
   </footer>

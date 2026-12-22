@@ -118,7 +118,7 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .heroe-capa * { pointer-events: none; }
 .portada h1, .portada p { flex: none; }
 .portada .portada-barra { width: 100%; }
-.portada .escena { flex: 1; min-height: 170px; margin-top: 12px; }
+.portada .escena { flex: 1 1 0; height: 0; min-height: 170px; margin-top: 12px; }
 .escena .orden { display: none; }
 /* Las dos frases ocupan el mismo lugar, así la copia ordenada calza exacto con la de abajo. */
 .portada p:not(.nota) { display: grid; }
@@ -186,7 +186,11 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 @media (max-height: 620px) {
   .portada .escena { min-height: 220px; }
 }
-@media (prefers-reduced-motion: reduce) { .vuela { animation: none !important; } }
+.animada .respira { animation: respirar 4.2s ease-in-out infinite; }
+.animada .parpadea { animation: parpadear 5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes respirar { 50% { transform: translateY(-2.5px); } }
+@keyframes parpadear { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) { .vuela, .respira, .parpadea { animation: none !important; } }
 
 /* Encabezados en celular */
 .guia-top .marca, .top .marca, .portada-barra .marca, .portada-barra nav button, .top .menu-btn, .guia-top .btn { white-space: nowrap; }
@@ -200,3 +204,13 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 }
 :root[data-theme='dark'] .cta-continuar:not(.guia-cta) { background: var(--noche-2); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .cta-continuar:not(.guia-cta) { background: var(--noche-2); } }
+
+/* Sobre el proyecto */
+.sobre { border-top: 1px solid var(--line); padding-top: 28px; margin-bottom: 28px; text-align: left; }
+.sobre h2 { font-size: 26px; margin: 0 0 8px; }
+.sobre h3 { font-size: 17px; margin: 18px 0 6px; }
+.sobre p { margin: 0; max-width: 70ch; }
+.sobre ul { margin: 0; padding-left: 18px; color: var(--ink-2); }
+.sobre li { margin-bottom: 6px; }
+.sobre-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+@media (max-width: 700px) { .sobre-dos { grid-template-columns: 1fr; } }
