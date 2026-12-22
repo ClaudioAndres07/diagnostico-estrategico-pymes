@@ -341,7 +341,8 @@ function valorDe(v) {
 
 function agregarCandidatos(s, k, lista) {
   for (const c of lista) {
-    s[k].items.push({ id: uid(), tipo: c.tipo, texto: c.texto, imp: c.imp, cal: c.cal ?? null, origen: c.origen });
+    // Igual que en la vista por etapas: la importancia y la calificación las pone la persona.
+    s[k].items.push({ id: uid(), tipo: c.tipo, texto: c.texto, imp: null, cal: null, origen: c.origen });
   }
 }
 
@@ -382,7 +383,7 @@ const ACCIONES = {
     commit(true);
   },
   addMpc(el) {
-    activo().mpc.factores.push({ id: uid(), texto: el.dataset.texto || '', imp: 5, ratings: {} });
+    activo().mpc.factores.push({ id: uid(), texto: el.dataset.texto || '', imp: 6, ratings: {} });
     commit(true);
   },
   addVrio() {
@@ -390,7 +391,7 @@ const ACCIONES = {
     commit(true);
   },
   addFactor(el) {
-    activo()[el.dataset.k].items.push({ id: uid(), tipo: el.dataset.tipo, texto: '', imp: 5, cal: null, origen: null });
+    activo()[el.dataset.k].items.push({ id: uid(), tipo: el.dataset.tipo, texto: '', imp: null, cal: null, origen: null });
     commit(true);
   },
   addCand(el) {
