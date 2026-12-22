@@ -133,7 +133,7 @@ export function guiaHTML(s) {
   else cuerpo = cuerpoResultado(s);
   const puede = puedeAvanzar(s, p);
   return `<header class="guia-top"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="guiaExperto">Vista experta</button></header>
-    <div class="guia-prog"><div class="guia-prog-t"><span>${esc(p.bloque)}</span><span>${av.enResultado ? 'Listo' : `Pregunta ${av.n} de ${av.total} · quedan ≈ ${av.minutos} min`}</span></div>
+    <div class="guia-prog"><div class="guia-prog-t"><span class="guia-seccion">${esc(p.bloque)}</span><span>${av.enResultado ? 'Listo' : `Pregunta ${av.n} de ${av.total} · quedan ≈ ${av.minutos} min`}</span></div>
       <div class="guia-barra" role="progressbar" aria-label="Avance del recorrido guiado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>
     <main class="guia-main"><div class="guia-card" data-pantalla="${esc(p.id)}">${cuerpo}</div></main>
     <div class="guia-acciones"><button type="button" class="btn sec" data-act="guiaAtras" ${primera ? 'disabled' : ''}>← Atrás</button>${p.tipo === 'resultado' ? '' : `<button type="button" class="btn" id="guia-sig" data-act="guiaSiguiente" ${puede ? '' : 'disabled'}>${esc(etiquetaSiguiente(s, p))}</button>`}</div>`;
@@ -268,6 +268,7 @@ export const accionesGuia = {
 
 /** Tarjeta del panel para volver al recorrido guiado. */
 export function guiaTarjetaPanel(s) {
+  if (s.ejemplo) return ''; // la demo ya viene completa
   const av = avance(s);
   const terminado = s.ui?.fin;
   return `<div class="cta-continuar guia-cta"><div class="tx"><small>Modo guiado</small><b>${terminado ? 'Revisa tu primer resultado' : 'Responde de a una pregunta'}</b><small>${terminado ? 'Un resumen en una pantalla, con tus respuestas.' : `Vas en la pregunta ${av.n} de ${av.total}, quedan unos ${av.minutos} min.`}</small></div><button type="button" class="btn" data-act="guiaReanudar">${terminado ? 'Ver resultado →' : 'Continuar →'}</button></div>`;

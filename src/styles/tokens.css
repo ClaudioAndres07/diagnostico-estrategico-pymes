@@ -1,65 +1,74 @@
-/* Paleta «mar y desierto»: azul pacífico como único acento, neutros de arena fría,
-   verde, rojo y ámbar reservados para significar bien, mal y atención.
-   Estructura: panel de avance, pasos con requisitos visibles y barra de acción fija. */
+/* Paleta «noche y manteca»: azul noche como tinta y botón principal, papel casi blanco,
+   salvia, celeste y amarillo manteca para los bloques grandes. Verde, rojo y ámbar quedan
+   reservados para significar bien, mal y atención. */
 :root {
-  --bg: #f4f3ef;
+  --noche: #101b29;
+  --noche-2: #1c2a3b;
+  --papel: #fafbfa;
+  --manteca: #faf39f;
+  --salvia: #e9ede0;
+  --celeste: #c3d6ea;
+  --pizarra: #5a718c;
+
+  --bg: #fafbfa;
   --surface: #ffffff;
-  --surface-2: #ecebe5;
-  --ink: #15232c;
-  --ink-2: #55636b;
-  --line: #dad8cf;
-  --accent: #14589b;
-  --accent-ink: #ffffff;
-  --accent-soft: #dde9f5;
+  --surface-2: #eef1e7;
+  --ink: #101b29;
+  --ink-2: #51606f;
+  --line: #dde2d8;
+  --accent: #101b29;
+  --accent-ink: #fafbfa;
+  --accent-soft: #e2ecf6;
   --good: #1b7a4b;
   --good-soft: #dcf0e5;
   --bad: #b23a22;
   --bad-soft: #f8e2dc;
-  --warn: #8a5a00;
-  --warn-soft: #f6ead0;
-  --mid: #6b7b84;
-  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
-  --radius: 10px;
+  --warn: #7c5200;
+  --warn-soft: #f8eecb;
+  --mid: #6e7f91;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Schibsted Grotesk', 'Inter', system-ui, sans-serif;
+  --radius: 20px;
+  --radius-campo: 14px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0f1a21;
-    --surface: #16242d;
-    --surface-2: #1e2f3a;
-    --ink: #e7eef2;
-    --ink-2: #9fb2bd;
-    --line: #2c4250;
-    --accent: #79b4ef;
-    --accent-ink: #07203a;
-    --accent-soft: #17314a;
+    --bg: #101b29;
+    --surface: #172435;
+    --surface-2: #1f2e42;
+    --ink: #f3f5f2;
+    --ink-2: #a9b9ca;
+    --line: #2d4058;
+    --accent: #faf39f;
+    --accent-ink: #101b29;
+    --accent-soft: #2a3a50;
     --good: #5fd39b;
     --good-soft: #17352a;
     --bad: #ff8d74;
     --bad-soft: #3e211b;
     --warn: #e6b455;
     --warn-soft: #3a2f14;
-    --mid: #8a9ba3;
+    --mid: #8a9cb0;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #0f1a21;
-  --surface: #16242d;
-  --surface-2: #1e2f3a;
-  --ink: #e7eef2;
-  --ink-2: #9fb2bd;
-  --line: #2c4250;
-  --accent: #79b4ef;
-  --accent-ink: #07203a;
-  --accent-soft: #17314a;
+  --bg: #101b29;
+  --surface: #172435;
+  --surface-2: #1f2e42;
+  --ink: #f3f5f2;
+  --ink-2: #a9b9ca;
+  --line: #2d4058;
+  --accent: #faf39f;
+  --accent-ink: #101b29;
+  --accent-soft: #2a3a50;
   --good: #5fd39b;
   --good-soft: #17352a;
   --bad: #ff8d74;
   --bad-soft: #3e211b;
   --warn: #e6b455;
   --warn-soft: #3a2f14;
-  --mid: #8a9ba3;
+  --mid: #8a9cb0;
   color-scheme: dark;
 }

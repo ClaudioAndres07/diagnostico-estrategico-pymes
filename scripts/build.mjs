@@ -22,13 +22,13 @@ const resultado = await build({
 });
 const js = resultado.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 
-const css = ['tokens', 'report', 'app'].map((n) => readFileSync(r(`src/styles/${n}.css`), 'utf8')).join('\n');
+const css = ['tokens', 'report', 'app', 'tema'].map((n) => readFileSync(r(`src/styles/${n}.css`), 'utf8')).join('\n');
 const meta = 'Herramienta guiada para hacer el diagnóstico estratégico de una pyme: describe el negocio, analiza el entorno y la competencia, evalúa fortalezas y debilidades, cruza el DAFO, compara estrategias y arma un plan de acción con informe. Se usa paso a paso con formularios, tablas y gráficos simples, en un estilo sobrio.';
 const descripcion = 'Diagnóstico estratégico para pymes: guía paso a paso con el modelo de Fred David (MEFE, MEFI, DAFO, MPEC), informe y plan de acción. Funciona sin IA y sin cuentas.';
 
 const fuentes = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">`;
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">`;
 
 function pagina({ cabeza }) {
   return `<!DOCTYPE html>

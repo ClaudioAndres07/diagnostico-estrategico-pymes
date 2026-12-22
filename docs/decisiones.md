@@ -36,6 +36,13 @@ Las reglas siguen el material de clases N°1 a N°3 de Estrategia Empresarial. D
 - Máximo 5 factores por tipo en la ruta rápida, por lo que el resultado puede ser orientativo (el ramo recomienda 10 a 20 en total); la pantalla final lo avisa.
 - Pendiente de las siguientes entregas: resultado en una mirada, chequeos de consistencia, firmeza de la MPEC, mapa de cobertura y guiado del resto.
 
+## Estética y portada (22 dic)
+
+- Claudio pidió tomar como referencia de estilo rebarbizops.com. Se toman ideas generales (azul noche, papel, salvia, celeste y amarillo; letras grandes; botones en píldora; efectos al bajar). No se copian su marca, textos, tipografía comercial ni dibujos.
+- Dibujos originales con motivos de una pyme. Claudio aprobó ese enfoque.
+- Tipografías libres: Schibsted Grotesk (títulos) e Inter (texto).
+- Los colores verde, rojo y ámbar siguen reservados para significar bien, mal y atención.
+
 ## Pendientes conocidos
 
 - Persistencia entre dispositivos (hoy solo `localStorage` + respaldo JSON).

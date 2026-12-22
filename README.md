@@ -14,6 +14,10 @@ Flujo de 14 pasos en 5 fases, con la terminología del ramo:
 
 Fuera de alcance por ahora: BCG, IE, PEYEA y Gran Estrategia (no están en el material de clases N°1 a N°3).
 
+## Portada
+
+La página parte con una portada que explica para qué sirve, con «Comenzar mi diagnóstico» y «Ver una demo» (negocio de ejemplo). Los dibujos (`src/app/ilustraciones.js`) son originales. Los efectos al bajar se apagan si el equipo pide reducir movimiento.
+
 ## Dos formas de usarlo
 
 - **Paso a paso (modo guiado):** una pregunta por pantalla. Ruta rápida: ficha corta, hasta 5 factores de cada tipo (oportunidades, amenazas, fortalezas y debilidades), importancia en 3 niveles y calificación. Termina en un primer resultado con la MEFE y la MEFI. El tiempo (unos 10 minutos) es una estimación, aún no medida con personas.
@@ -47,6 +51,7 @@ npm test          # pruebas del motor y de la capa de IA
 npm run build     # genera dist/index.html (artefacto) y dist/web/index.html (página pública)
 node test/e2e/ia.e2e.mjs   # prueba de navegador con las 3 APIs simuladas (requiere Playwright)
 node test/e2e/guia.e2e.mjs # recorrido guiado en celular y escritorio
+node test/e2e/portada.e2e.mjs # portada, efectos y demo
 ```
 
 `dist/index.html` se publica como artefacto de Claude. `dist/web/index.html` es la versión para una página pública: lleva una política de contenido estricta que solo permite conectarse a las tres APIs de IA. Los datos se guardan en `localStorage` del navegador; el paso «Informe» permite descargar un respaldo JSON y «Inicio» permite cargarlo.

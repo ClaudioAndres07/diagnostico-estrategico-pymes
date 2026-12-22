@@ -1,0 +1,150 @@
+// Portada: explica para qué sirve la herramienta y lleva a empezar o a ver la demo.
+// Los efectos al bajar son propios: la escena pasa del desorden al orden, las preguntas de «Por qué»
+// quedan fijas mientras se avanza y una píldora indica la sección. Con «reducir movimiento» todo queda quieto.
+import { escenaPortada, escenasPorQue } from './ilustraciones.js';
+
+const PREGUNTAS = [
+  { q: '¿Qué podría quitarte clientes este año?', r: 'Tu entorno.', d: 'Oportunidades y amenazas: lo que pasa afuera y no controlas, pero puedes anticipar.' },
+  { q: '¿En qué eres mejor que otros, y en qué no?', r: 'Tu negocio por dentro.', d: 'Fortalezas y debilidades, con un puntaje que permite compararlas.' },
+  { q: 'Si solo pudieras hacer una cosa, ¿cuál sería?', r: 'Tu estrategia.', d: 'Alternativas comparadas con el mismo criterio, para elegir con fundamento.' },
+];
+
+const SECCIONES = [
+  ['por-que', 'Por qué'],
+  ['como', 'Cómo funciona'],
+  ['recibes', 'Qué recibes'],
+  ['empezar', 'Empezar'],
+];
+
+const botones = () => `<div class="acciones"><button type="button" class="btn manteca grande" data-act="guiaIniciar">Comenzar mi diagnóstico</button><button type="button" class="btn sec grande" data-act="ejemplo">Ver una demo</button></div>`;
+
+/** `lista` es el HTML de los diagnósticos guardados (vacío si no hay). */
+export function portadaHTML({ lista, cantidad, almacen }) {
+  const escenas = escenasPorQue();
+  return `<div class="pagina-portada">
+  <div class="heroe-pista" id="heroe-pista">
+    <section class="portada heroe" id="heroe">
+      <div class="portada-barra">
+        <span class="marca">Diagnóstico estratégico</span>
+        <nav aria-label="Secciones">${cantidad ? `<button type="button" data-act="bajar" data-a="mis">Mis diagnósticos (${cantidad})</button>` : ''}<button type="button" class="solo-ancho" data-act="bajar" data-a="como">Cómo funciona</button><button type="button" class="solo-ancho" data-act="bajar" data-a="recibes">Qué recibes</button></nav>
+      </div>
+      <h1>Entiende dónde está parado tu negocio.</h1>
+      <p><span class="caos">Muchas dudas y poco tiempo para pensarlas.</span><span class="orden">Ordenadas, una pregunta a la vez.</span></p>
+      ${botones()}
+      <p class="nota">Para pymes. Sin cuentas ni conocimientos de estrategia.</p>
+      ${escenaPortada()}
+    </section>
+  </div>
+  <div class="franjas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="msg-inicio" role="status" class="fuente seccion-msg"></div>
+  ${cantidad ? `<section class="seccion" id="mis"><h2>Tus diagnósticos</h2><div class="proy-lista">${lista}</div></section>` : ''}
+
+  <section class="porque" id="por-que" data-seccion="por-que">
+    <div class="porque-fijo">
+      <div class="porque-texto">
+        ${PREGUNTAS.map((p, i) => `<article class="porque-item${i ? '' : ' act'}" data-i="${i}"><p class="porque-q">${p.q}</p><h2>${p.r}</h2><p>${p.d}</p></article>`).join('')}
+      </div>
+      <div class="porque-arco">${escenas.map((e, i) => `<div class="porque-dib${i ? '' : ' act'}" data-i="${i}">${e}</div>`).join('')}</div>
+    </div>
+  </section>
+
+  <section class="seccion revelar" id="como" data-seccion="como">
+    <h2>Se responde de a poco. El análisis se arma solo.</h2>
+    <p>No hay que saber qué es una matriz. La herramienta pregunta en palabras simples y hace los cálculos.</p>
+    <div class="bloques">
+      <article class="bloque salvia"><b class="num">01</b><h3>Responde</h3><p>Una pregunta por pantalla, con ideas de tu rubro para elegir. Puedes saltar y volver.</p></article>
+      <article class="bloque celeste"><b class="num">02</b><h3>Mira tu resultado</h3><p>Dos puntajes, uno de tu entorno y otro de tu negocio, con su lectura en palabras simples.</p></article>
+      <article class="bloque manteca"><b class="num">03</b><h3>Decide y planifica</h3><p>En el diagnóstico completo cruzas lo que encontraste, comparas estrategias y armas un plan.</p></article>
+    </div>
+  </section>
+
+  <section class="seccion revelar" id="recibes" data-seccion="recibes">
+    <h2>Lo que te llevas</h2>
+    <p>Sigue el modelo de dirección estratégica de Fred David.</p>
+    <ul class="recibes">
+      <li><b>Primer resultado</b><span>Matrices MEFE y MEFI: cuánto aprovechas tu entorno y qué tan fuerte estás por dentro.</span></li>
+      <li><b>Estrategias posibles</b><span>Cruces DAFO y CAME a partir de tus propias respuestas.</span></li>
+      <li><b>Prioridad</b><span>La matriz MPEC compara las estrategias y muestra cuál conviene primero.</span></li>
+      <li><b>Plan e informe</b><span>Acciones con responsable y plazo, en un informe que puedes descargar.</span></li>
+    </ul>
+  </section>
+
+  <section class="seccion revelar" id="empezar" data-seccion="empezar">
+    <div class="cierre">
+      <h2>Parte por lo que ya sabes de tu negocio.</h2>
+      <p>La ruta rápida toma unos 10 minutos. Si prefieres mirar antes, la demo muestra un negocio de ejemplo ya completo.</p>
+      ${botones()}
+    </div>
+  </section>
+
+  <footer class="pie-portada">
+    <div class="acciones"><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><label class="btn sec" style="cursor:pointer">Cargar un respaldo<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
+    ${almacen ? '<p class="fuente">Tus respuestas se guardan en este navegador y solo salen de él si tú conectas una IA. Para llevarlas a otro equipo, descarga el respaldo desde el paso «Informe».</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Descarga un respaldo desde el paso «Informe» para no perder tu trabajo.</div>'}
+  </footer>
+
+  <div class="dock" id="dock" hidden><span id="dock-n">01</span><span id="dock-t">Por qué</span><button type="button" class="btn manteca mini" data-act="guiaIniciar">Comenzar</button></div>
+</div>`;
+}
+
+const quieto = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function actualizar() {
+  const heroe = document.getElementById('heroe');
+  if (!heroe) return;
+  const pista = document.getElementById('heroe-pista');
+  const alto = window.innerHeight;
+  // En pantallas angostas el dibujo se acerca a la dueña para que se entienda.
+  heroe.querySelector('.escena').setAttribute('viewBox', window.innerWidth < 600 ? '206 52 492 348' : '0 0 900 400');
+  // Pasado un tercio del recorrido fijo, la escena se ordena.
+  const recorrido = Math.max(1, pista.offsetHeight - heroe.offsetHeight);
+  heroe.classList.toggle('en-orden', -pista.getBoundingClientRect().top > recorrido * 0.3);
+
+  const porque = document.getElementById('por-que');
+  const caja = porque.getBoundingClientRect();
+  const avance = Math.min(0.999, Math.max(0, -caja.top / Math.max(1, caja.height - alto)));
+  const i = Math.floor(avance * PREGUNTAS.length);
+  porque.querySelectorAll('[data-i]').forEach((el) => el.classList.toggle('act', Number(el.dataset.i) === i));
+
+  let actual = -1;
+  SECCIONES.forEach(([id], n) => {
+    if (document.getElementById(id).getBoundingClientRect().top < alto * 0.6) actual = n;
+  });
+  const dock = document.getElementById('dock');
+  // En la última sección ya están los botones grandes a la vista.
+  dock.hidden = actual < 0 || actual === SECCIONES.length - 1;
+  if (actual >= 0) {
+    document.getElementById('dock-n').textContent = '0' + (actual + 1);
+    document.getElementById('dock-t').textContent = SECCIONES[actual][1];
+  }
+
+  document.querySelectorAll('.revelar:not(.visto)').forEach((el) => {
+    if (el.getBoundingClientRect().top < alto * 0.88) el.classList.add('visto');
+  });
+}
+
+let pendiente = false;
+function alMover() {
+  if (pendiente) return;
+  pendiente = true;
+  requestAnimationFrame(() => {
+    pendiente = false;
+    actualizar();
+  });
+}
+
+let escuchando = false;
+export function portadaPostRender() {
+  if (!escuchando) {
+    window.addEventListener('scroll', alMover, { passive: true });
+    window.addEventListener('resize', alMover, { passive: true });
+    escuchando = true;
+  }
+  document.querySelector('.pagina-portada')?.classList.toggle('animada', !quieto());
+  actualizar();
+}
+
+export const accionesPortada = {
+  bajar(el) {
+    document.getElementById(el.dataset.a)?.scrollIntoView({ behavior: quieto() ? 'auto' : 'smooth', block: 'start' });
+  },
+};
