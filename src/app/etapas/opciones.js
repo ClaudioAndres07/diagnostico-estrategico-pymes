@@ -1,0 +1,109 @@
+// Etapa «Tus opciones»: cruzar lo de adentro con lo de afuera, anotar acciones y decidir.
+import { area, btnBorrar, esc, sel } from '../dom.js';
+import { iaConexionBloque, iaDisponible, iaSugCaja } from '../ia-ui.js';
+import { resultadoMPEC } from '../steps/mpec.js';
+import { CUADRANTES, GRUPOS_CAME, NIVELES_ESTRATEGIA, etiquetaFactor, factoresDAFO, siguienteCombinacion } from '../../engine/derivar.js';
+import { ATRACCION } from '../../engine/matrices.js';
+import { estrategiasMPEC } from '../../engine/progreso.js';
+import { alternativas, factoresDecision, hayCruce } from '../../engine/etapas.js';
+import { ayudaQ, bloque, bloqueado, chip, eyebrow, faltan, fila, lista, partes, porQue, propio, titulo } from './comun.js';
+
+const TIPO = { F: 'fortaleza', D: 'debilidad', O: 'oportunidad', A: 'amenaza' };
+
+const intro = (s) => `${titulo('Tus opciones')}${ayudaQ('Con lo que respondiste armamos ideas, y después eliges cuál conviene.')}
+  ${partes([['Ideas', 'Cruzar lo que tienes con lo que pasa afuera.'], ['Acciones', 'Qué hacer con cada punto importante.'], ['Cuál conviene', 'Comparar tus ideas con números.']])}
+  ${hayCruce(s) ? '' : bloqueado('Para armar ideas primero necesitas tus puntos fuertes y débiles, y las oportunidades y amenazas.', ['adentro', 'afuera'])}`;
+
+function cuerpoCruce(s, p) {
+  const q = CUADRANTES.find((x) => x.clave === p.clave);
+  const f = factoresDAFO(s);
+  const falta = !f[q.int].length ? q.int : !f[q.ext].length ? q.ext : null;
+  const entradas = s.dafo.cruzado.filter((x) => x.cuad === q.clave);
+  const tarjetas = entradas
+    .map((e) => {
+      const rota = !etiquetaFactor(s, e.a) || !etiquetaFactor(s, e.b);
+      const yaEs = s.estrategias.some((x) => x.id === e.est);
+      return `<div class="ficha-f">
+        <div class="campos">
+          <label class="campo"><span>Tu ${TIPO[q.int]}</span>${sel(`dafo.cruzado.@${e.id}.a`, e.a, f[q.int].map((x) => [x.id, x.texto]), { vacio: 'Elige…', render: true })}</label>
+          <label class="campo"><span>La ${TIPO[q.ext]}</span>${sel(`dafo.cruzado.@${e.id}.b`, e.b, f[q.ext].map((x) => [x.id, x.texto]), { vacio: 'Elige…', render: true })}</label>
+          <label class="campo"><span>Tu idea</span>${area(`dafo.cruzado.@${e.id}.texto`, e.texto, { rows: 3, ph: 'Escribe la idea con tus palabras' })}</label>
+        </div>
+        ${rota ? '<div class="aviso">Uno de estos puntos ya no está en tu lista. Elige otro.</div>' : ''}
+        <div class="acciones">
+          <button type="button" class="btn ${yaEs ? '' : 'sec'} mini" aria-pressed="${yaEs}" data-act="etapaComparar" data-id="${e.id}">${yaEs ? '✓ La voy a comparar' : 'Comparar esta idea'}</button>
+          ${iaDisponible() && !rota ? `<button type="button" class="btn sec mini" data-act="iaSugerir" data-id="${e.id}">✨ Sugerir con IA</button>` : ''}
+          <span style="flex:1"></span>${btnBorrar('dafo.cruzado', e.id, 'Quitar idea')}
+        </div>${iaSugCaja(e.id)}</div>`;
+    })
+    .join('');
+  const sug = !falta && siguienteCombinacion(s, q.clave);
+  return `${eyebrow(p, q.sub.replace('+', 'con'))}${titulo(q.pregunta)}
+    ${falta ? `<div class="aviso">Todavía no tienes ninguna ${TIPO[falta]} en tu lista, así que este cruce se puede saltar.</div>` : ayudaQ('Te proponemos combinar lo que más pesa. La idea la decides tú.')}
+    ${falta ? '' : iaConexionBloque()}
+    ${tarjetas}
+    ${sug ? `<div class="acciones"><button type="button" class="btn ${entradas.length ? 'sec' : ''}" data-act="addCruzado" data-cuad="${q.clave}">${entradas.length ? '+ Otra combinación' : 'Proponme una combinación'}</button></div>` : ''}`;
+}
+
+function cuerpoLista(s) {
+  const comparadas = estrategiasMPEC(s).map((e) => e.id);
+  const tarjetas = s.estrategias
+    .map(
+      (e) => `<div class="ficha-f"><div class="campos">
+        <label class="campo"><span>Idea</span>${area(`estrategias.@${e.id}.nombre`, e.nombre, { rows: 2 })}</label>
+        <label class="campo"><span>Nivel (opcional)</span>${sel(`estrategias.@${e.id}.nivel`, e.nivel, NIVELES_ESTRATEGIA.map((n) => [n.v, n.t.split(' (')[0]]), { vacio: 'Elige…' })}</label></div>
+        <div class="acciones"><label class="ia-recordar"><input type="checkbox" data-act="selEst" data-id="${e.id}" ${comparadas.includes(e.id) ? 'checked' : ''}> Comparar</label><span style="flex:1"></span>${btnBorrar('estrategias', e.id, 'Quitar idea')}</div></div>`,
+    )
+    .join('');
+  return `${titulo('¿Qué ideas quieres comparar?')}${ayudaQ('Deja entre 2 y 5 que de verdad podrías hacer.')}
+    ${tarjetas || '<div class="vacio-msg">Todavía no marcas ninguna. Vuelve a los cruces y toca «Comparar esta idea», o escribe una aquí.</div>'}
+    ${propio('etapaPropioEstrategia', '', 'Agregar', '¿Tienes otra idea? Escríbela')}`;
+}
+
+function cuerpoCame(s, p) {
+  const g = GRUPOS_CAME.find((x) => x.clave === p.clave);
+  const items = factoresDAFO(s)[g.clave];
+  const campoDe = (x) => `<div class="ficha-f"><div class="ficha-t"><b>${esc(x.texto)}</b></div>${area(`came.${x.id}`, s.came[x.id] || '', { rows: 2, ph: '¿Qué vas a hacer?', aria: `${g.verbo}: ${x.texto}` })}</div>`;
+  return `${eyebrow(p, g.nombre)}${titulo(g.pregunta)}${ayudaQ('Escribe una acción concreta. No hace falta llenar todas.')}
+    ${items.slice(0, 3).map(campoDe).join('')}
+    ${items.length > 3 ? `<details class="por-que"><summary>Ver los demás (${items.length - 3})</summary>${items.slice(3).map(campoDe).join('')}</details>` : ''}
+    ${porQue('<p>Es la matriz CAME: corregir debilidades, afrontar amenazas, mantener fortalezas y explotar oportunidades. Estas acciones te sirven después para el plan.</p>')}`;
+}
+
+function cuerpoInfluye(s) {
+  const todos = factoresDecision(s);
+  const n = todos.filter((f) => s.mpec.afecta[f.clave] === true).length;
+  const grupo = (tipo, nombre) => {
+    const del = todos.filter((f) => f.tipo === tipo);
+    return del.length
+      ? `<h2 class="grupo"><span class="etq ${tipo}">${nombre}</span></h2><div class="guia-chips">${del.map((f) => chip(f.texto, s.mpec.afecta[f.clave] === true, 'etapaAfecta', `data-clave="${f.clave}"`)).join('')}</div>`
+      : '';
+  };
+  return `${titulo('¿Qué influye en cuál idea te conviene?')}${ayudaQ('Marca solo lo que cambia la decisión. Después comparas tus ideas en esos puntos.')}
+    <p class="guia-cuenta" role="status">Marcaste ${n}</p>
+    ${grupo('O', 'Oportunidades')}${grupo('A', 'Amenazas')}${grupo('F', 'Fortalezas')}${grupo('D', 'Debilidades')}
+    ${porQue('<p>Es la matriz MPEC. Cada punto pesa lo mismo que en lo de afuera y lo de adentro, y la idea que suma más es la más atractiva.</p>')}`;
+}
+
+function cuerpoMpec(s, p) {
+  const f = factoresDecision(s).find((x) => x.clave === p.clave);
+  return `${eyebrow(p, `Cuál conviene · ${TIPO[f.tipo]}`)}${titulo(f.texto, true)}${ayudaQ('Mirando este punto, ¿qué tan atractiva es cada idea?')}
+    ${estrategiasMPEC(s)
+      .map((e) => `<div class="ficha-f"><div class="ficha-t"><b>${esc(e.nombre)}</b></div>${fila(ATRACCION.map((a) => [a.v, a.t]), s.mpec.pa[f.clave]?.[e.id] ?? null, 'etapaPA', `data-clave="${f.clave}" data-e="${e.id}"`, e.nombre)}</div>`)
+      .join('')}`;
+}
+
+function cuerpoRepaso(s) {
+  const res = resultadoMPEC(s);
+  const acciones = Object.values(s.came).filter((t) => t.trim()).length;
+  return `${titulo('Así quedan tus opciones')}
+    ${faltan(s, 'opciones', [['Ideas', 'dafo', ['cruce', 'lista'], 'cruce:FO'], ['Acciones', 'came', ['came'], 'lista'], ['Cuál conviene', 'mpec', ['influye', 'mpec'], 'lista']])}
+    ${res ? `<section class="guia-med decision"><h2>Cuál conviene</h2>${res}</section>` : '<div class="aviso">Marca al menos 2 ideas para compararlas.</div>'}
+    ${bloque('Tus ideas', lista(alternativas(s).map((e) => e.nombre)), 'lista')}
+    ${bloque('Tus acciones', `<p>Anotaste <b>${acciones}</b> ${acciones === 1 ? 'acción' : 'acciones'}.</p>`, s.came && factoresDAFO(s).D.length ? 'came:D' : 'lista')}`;
+}
+
+export default {
+  intro,
+  cuerpos: { cruce: cuerpoCruce, lista: cuerpoLista, came: cuerpoCame, influye: cuerpoInfluye, mpec: cuerpoMpec, repaso: cuerpoRepaso },
+};

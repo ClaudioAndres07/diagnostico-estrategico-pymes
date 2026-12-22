@@ -96,12 +96,12 @@ for (const [nombre, vista, motion] of [['celular', { width: 375, height: 740 }, 
 
   await paso(`${nombre}: la demo abre el ejemplo y no lo duplica`, async () => {
     await page.click('.heroe [data-act="ejemplo"]');
-    await page.waitForSelector('.pagina-titulo');
-    assert.match(await page.textContent('.pagina-titulo'), /Dulce Azapa/);
-    assert.equal(await page.locator('.guia-cta').count(), 0);
-    await page.click('.top .marca');
+    await page.waitForSelector('.panel-negocio');
+    assert.match(await page.textContent('.panel-negocio'), /Dulce Azapa/);
+    assert.equal(await page.locator('.p-guiado').count(), 0);
+    await page.click('.panel .marca');
     await page.click('.heroe [data-act="ejemplo"]');
-    await page.click('.top .marca');
+    await page.click('.panel .marca');
     assert.equal(await page.locator('.proy').count(), 1);
   });
   await ctx.close();

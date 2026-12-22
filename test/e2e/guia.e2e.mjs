@@ -113,14 +113,14 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     const t = await page.textContent('.guia-card');
     assert.match(t, /1 factor\(es\) quedaron sin responder/);
     assert.match(t, /orientativo/);
-    assert.equal(await page.locator('.medidor').count(), 2);
+    assert.equal(await page.locator('.anillo').count(), 2);
   });
 
   await paso(`${nombre}: volver atrás y la vista experta muestran las mismas respuestas`, async () => {
     await page.click('[data-act="guiaAtras"]');
     await page.waitForSelector('.guia-factor');
     await page.click('[data-act="guiaExperto"]');
-    await page.waitForSelector('.guia-cta');
+    await page.waitForSelector('.p-guiado');
     await page.evaluate(() => { location.hash = '#mefe'; });
     await page.waitForSelector('.tabla');
     assert.equal(await page.locator('.tabla tbody tr:not(.tot)').count(), 3);

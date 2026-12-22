@@ -12,6 +12,9 @@ import { documentoExportable } from './informe.js';
 import { iniciarIA, accionesIA, iaPostRender, iaAntesDeRender } from './ia-ui.js';
 import { montarGuia, accionesGuia, guiaHTML, guiaPostRender, guiaRefrescar, guiaTarjetaPanel } from './guia.js';
 import { iniciarGuia } from '../engine/guiado.js';
+import { montarEtapa, accionesEtapa, etapaHTML, etapaRefrescar, tituloEtapa } from './etapa.js';
+import { panelHTMLEtapas } from './panel.js';
+import { iniciarTema, accionesTema } from './tema.js';
 import { portadaHTML, portadaPostRender, accionesPortada } from './portada.js';
 import tokensCss from '../styles/tokens.css';
 import reporteCss from '../styles/report.css';
@@ -51,6 +54,14 @@ montarGuia({
     tocar();
     ir('guia');
   },
+});
+iniciarTema();
+montarEtapa({
+  proyecto: () => activo(),
+  commit: (r) => commit(r),
+  tocar: () => tocar(),
+  ir: (id) => ir(id),
+  enEtapa: () => vista === 'etapa',
 });
 let downloadsFn = null;
 let timerGuardar = null;
@@ -99,7 +110,7 @@ function lateral(s) {
     const e = pr[p.id].estado;
     return `${cab}<button type="button" class="paso" data-go="${p.id}" ${vista === p.id ? 'aria-current="step"' : ''}>${estadoPunto(e)}<span>${esc(p.corto)}<small>${esc(pr[p.id].detalle)}</small></span></button>`;
   }).join('');
-  return `<nav aria-label="Pasos del diagnóstico"><button type="button" class="paso panel-link" data-go="panel" ${vista === 'panel' ? 'aria-current="step"' : ''}><span>Panel del diagnóstico</span><span class="pct">${pctGlobal(pr)}%</span></button>${items}</nav>`;
+  return `<nav aria-label="Pasos del diagnóstico"><button type="button" class="paso panel-link" data-go="panel" ${vista === 'panel' ? 'aria-current="step"' : ''}><span>Tu diagnóstico</span><span class="pct">${pctGlobal(pr)}%</span></button>${items}</nav>`;
 }
 
 function cabecera(s) {
@@ -133,10 +144,10 @@ function barraEstado(s) {
 
 function barraAccion(s, id) {
   const i = PASOS.findIndex((p) => p.id === id);
-  const ant = PASOS[i - 1] || { id: 'panel', corto: 'Panel' };
+  const ant = PASOS[i - 1] || { id: 'panel', corto: 'Etapas' };
   const sig = PASOS[i + 1];
   const completo = resumenRequisitos(requisitos(s)[id] || []).completo;
-  return `<div class="barra-accion"><button type="button" class="btn sec" data-go="${ant.id}">← ${esc(ant.corto)}</button><div class="estado" id="barra-estado">${barraEstado(s)}</div>${sig ? `<button type="button" class="btn ${completo ? '' : 'sec'}" id="btn-sig" data-go="${sig.id}">${esc(sig.corto)} →</button>` : '<button type="button" class="btn" data-go="panel">Volver al panel</button>'}</div>`;
+  return `<div class="barra-accion"><button type="button" class="btn sec" data-go="${ant.id}">← ${esc(ant.corto)}</button><div class="estado" id="barra-estado">${barraEstado(s)}</div>${sig ? `<button type="button" class="btn ${completo ? '' : 'sec'}" id="btn-sig" data-go="${sig.id}">${esc(sig.corto)} →</button>` : '<button type="button" class="btn" data-go="panel">Volver a las etapas</button>'}</div>`;
 }
 
 function pasoHTML(s) {
@@ -193,12 +204,19 @@ function render({ resetScroll = false } = {}) {
     $app.innerHTML = guiaHTML(s);
     document.title = `Modo guiado · ${s.ficha.negocio || 'Diagnóstico'}`;
     guiaPostRender();
+  } else if (vista === 'etapa') {
+    $app.innerHTML = etapaHTML(s);
+    document.title = `${tituloEtapa(s)} · ${s.ficha.negocio || 'Diagnóstico'}`;
+    iaPostRender();
+  } else if (vista === 'panel') {
+    $app.innerHTML = panelHTMLEtapas(s);
+    document.title = `Tu diagnóstico · ${s.ficha.negocio || 'Diagnóstico'}`;
   } else if (vista === 'inicio') {
     $app.innerHTML = `<main>${inicioHTML()}</main>`;
     document.title = 'Diagnóstico estratégico para pymes';
   } else {
-    $app.innerHTML = `${cabecera(s)}<div class="cuerpo"><aside class="lateral" id="lateral">${lateral(s)}</aside><main class="principal" id="principal"><div class="contenido" id="contenido">${vista === 'panel' ? panelHTML(s) : pasoHTML(s)}</div></main></div>`;
-    document.title = `${vista === 'panel' ? 'Panel' : PASOS.find((p) => p.id === vista).corto} · ${s.ficha.negocio || 'Diagnóstico'}`;
+    $app.innerHTML = `${cabecera(s)}<div class="cuerpo"><aside class="lateral" id="lateral">${lateral(s)}</aside><main class="principal" id="principal"><div class="contenido" id="contenido">${vista === 'pasos' ? panelHTML(s) : pasoHTML(s)}</div></main></div>`;
+    document.title = `${vista === 'pasos' ? 'Todos los pasos' : PASOS.find((p) => p.id === vista).corto} · ${s.ficha.negocio || 'Diagnóstico'}`;
     refrescarCeldas();
     iaPostRender();
   }
@@ -225,6 +243,8 @@ function refrescarCeldas() {
 function refrescarLive() {
   const s = activo();
   if (vista === 'guia') return guiaRefrescar();
+  if (vista === 'etapa') return etapaRefrescar();
+  if (vista === 'panel') return;
   const m = MODULOS[vista];
   if (!s || !m) return;
   if (m.lives) {
@@ -490,7 +510,7 @@ const ACCIONES = {
   },
 };
 
-Object.assign(ACCIONES, accionesIA, accionesGuia, accionesPortada);
+Object.assign(ACCIONES, accionesIA, accionesGuia, accionesPortada, accionesEtapa, accionesTema);
 
 const slug = (t) => (texto(t) || 'negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'negocio';
 
@@ -593,7 +613,7 @@ window.addEventListener('pagehide', () => {
 
 window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
-  if (h && h !== vista && (h === 'inicio' || h === 'panel' || h === 'guia' || MODULOS[h])) {
+  if (h && h !== vista && (h === 'inicio' || h === 'panel' || h === 'guia' || h === 'etapa' || h === 'pasos' || MODULOS[h])) {
     vista = h;
     render({ resetScroll: true });
   }
@@ -606,7 +626,7 @@ window.addEventListener('hashchange', () => {
 function arrancar(hot) {
   cargar(hot && hot.store);
   const h = location.hash.slice(1);
-  if (h && (MODULOS[h] || h === 'panel' || h === 'guia') && activo()) vista = h;
+  if (h && (MODULOS[h] || ['panel', 'guia', 'etapa', 'pasos'].includes(h)) && activo()) vista = h;
   render();
   try {
     window.claude?.hot?.snapshot?.(() => ({ store: datos() }));

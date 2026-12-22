@@ -59,3 +59,9 @@ node test/e2e/portada.e2e.mjs # portada, efectos y demo
 ## Decisiones de método
 
 Ver `docs/decisiones.md`.
+
+## Recorrido por etapas
+
+El recorrido agrupa los 14 pasos en cinco etapas, cada una con un tema por pantalla (orden y reglas en `src/engine/etapas.js`, pantallas en `src/app/etapas/`, armado y acciones en `src/app/etapa.js`). La vista de pasos y sus tablas sigue disponible y escribe los mismos datos.
+
+El inicio de un diagnóstico es el panel «Tu diagnóstico» (`src/app/panel.js`). El tema es claro por defecto; la persona puede elegir oscuro y se recuerda en el navegador (`src/app/tema.js`, clave `dep.tema`).

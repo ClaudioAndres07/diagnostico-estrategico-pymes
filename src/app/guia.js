@@ -1,6 +1,6 @@
 // Modo guiado: una pregunta por pantalla, con avance visible. Usa el mismo estado que la vista experta.
 import { esc, txt, area } from './dom.js';
-import { medidor14 } from './charts.js';
+import { anillo14 } from './charts.js';
 import { lecturaMEFE, lecturaMEFI } from '../engine/matrices.js';
 import { COMUNAS, RUBROS } from '../engine/estado.js';
 import {
@@ -91,7 +91,7 @@ function cuerpoFactor(s, p) {
 
 function medidorRes(titulo, sub, m, lectura) {
   const hay = m.filas.some((f) => !f.incompleta);
-  return `<section class="guia-med"><h2>${esc(titulo)}</h2><p class="fuente">${esc(sub)}</p>${hay ? `${medidor14(m.total, titulo)}${lectura ? `<div class="r-lectura">${esc(lectura.texto)}</div>` : ''}` : '<p class="vacio-msg">Sin respuestas completas para calcular.</p>'}</section>`;
+  return `<section class="guia-med"><h2>${esc(titulo)}</h2><p class="fuente">${esc(sub)}</p>${hay ? `${anillo14(m.total, titulo)}<p class="an-nota">La raya marca el promedio: 2,50</p>${lectura ? `<div class="r-lectura">${esc(lectura.texto)}</div>` : ''}` : '<p class="vacio-msg">Sin respuestas completas para calcular.</p>'}</section>`;
 }
 
 function cuerpoResultado(s) {
@@ -132,7 +132,7 @@ export function guiaHTML(s) {
   else if (p.tipo === 'factor') cuerpo = cuerpoFactor(s, p);
   else cuerpo = cuerpoResultado(s);
   const puede = puedeAvanzar(s, p);
-  return `<header class="guia-top"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="guiaExperto">Vista experta</button></header>
+  return `<header class="guia-top"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="guiaExperto">Ver etapas</button></header>
     <div class="guia-prog"><div class="guia-prog-t"><span class="guia-seccion">${esc(p.bloque)}</span><span>${av.enResultado ? 'Listo' : `Pregunta ${av.n} de ${av.total} · quedan ≈ ${av.minutos} min`}</span></div>
       <div class="guia-barra" role="progressbar" aria-label="Avance del recorrido guiado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>
     <main class="guia-main"><div class="guia-card" data-pantalla="${esc(p.id)}">${cuerpo}</div></main>
