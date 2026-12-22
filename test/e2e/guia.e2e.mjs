@@ -120,7 +120,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await page.click('[data-act="guiaAtras"]');
     await page.waitForSelector('.guia-factor');
     await page.click('[data-act="guiaExperto"]');
-    await page.waitForSelector('.guia-cta');
+    await page.waitForSelector('.p-guiado');
     await page.evaluate(() => { location.hash = '#mefe'; });
     await page.waitForSelector('.tabla');
     assert.equal(await page.locator('.tabla tbody tr:not(.tot)').count(), 3);

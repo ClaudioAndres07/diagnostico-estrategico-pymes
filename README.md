@@ -63,3 +63,5 @@ Ver `docs/decisiones.md`.
 ## Recorrido por etapas (muestra)
 
 El inicio de un diagnóstico agrupa los 14 pasos en cinco etapas. Por ahora «Lo de afuera» (PESTEL, Porter, competidores y MEFE) tiene el diseño de un tema por pantalla (`src/engine/etapas.js` y `src/app/etapa.js`); las demás abren la vista de pasos. Ambas vistas escriben los mismos datos.
+
+El inicio de un diagnóstico es el panel «Tu diagnóstico» (`src/app/panel.js`). El tema es claro por defecto; la persona puede elegir oscuro y se recuerda en el navegador (`src/app/tema.js`, clave `dep.tema`).

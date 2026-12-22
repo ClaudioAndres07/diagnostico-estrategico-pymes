@@ -12,7 +12,9 @@ import { documentoExportable } from './informe.js';
 import { iniciarIA, accionesIA, iaPostRender, iaAntesDeRender } from './ia-ui.js';
 import { montarGuia, accionesGuia, guiaHTML, guiaPostRender, guiaRefrescar, guiaTarjetaPanel } from './guia.js';
 import { iniciarGuia } from '../engine/guiado.js';
-import { montarEtapa, accionesEtapa, etapasHTML, etapaHTML } from './etapa.js';
+import { montarEtapa, accionesEtapa, etapaHTML } from './etapa.js';
+import { panelHTMLEtapas } from './panel.js';
+import { iniciarTema, accionesTema } from './tema.js';
 import { portadaHTML, portadaPostRender, accionesPortada } from './portada.js';
 import tokensCss from '../styles/tokens.css';
 import reporteCss from '../styles/report.css';
@@ -53,6 +55,7 @@ montarGuia({
     ir('guia');
   },
 });
+iniciarTema();
 montarEtapa({
   proyecto: () => activo(),
   commit: (r) => commit(r),
@@ -107,7 +110,7 @@ function lateral(s) {
     const e = pr[p.id].estado;
     return `${cab}<button type="button" class="paso" data-go="${p.id}" ${vista === p.id ? 'aria-current="step"' : ''}>${estadoPunto(e)}<span>${esc(p.corto)}<small>${esc(pr[p.id].detalle)}</small></span></button>`;
   }).join('');
-  return `<nav aria-label="Pasos del diagnóstico"><button type="button" class="paso panel-link" data-go="panel" ${vista === 'panel' ? 'aria-current="step"' : ''}><span>Mis etapas</span><span class="pct">${pctGlobal(pr)}%</span></button>${items}</nav>`;
+  return `<nav aria-label="Pasos del diagnóstico"><button type="button" class="paso panel-link" data-go="panel" ${vista === 'panel' ? 'aria-current="step"' : ''}><span>Tu diagnóstico</span><span class="pct">${pctGlobal(pr)}%</span></button>${items}</nav>`;
 }
 
 function cabecera(s) {
@@ -205,8 +208,8 @@ function render({ resetScroll = false } = {}) {
     $app.innerHTML = etapaHTML(s);
     document.title = `Lo de afuera · ${s.ficha.negocio || 'Diagnóstico'}`;
   } else if (vista === 'panel') {
-    $app.innerHTML = `${cabecera(null)}<main class="principal">${etapasHTML(s, guiaTarjetaPanel(s))}</main>`;
-    document.title = `Etapas · ${s.ficha.negocio || 'Diagnóstico'}`;
+    $app.innerHTML = panelHTMLEtapas(s);
+    document.title = `Tu diagnóstico · ${s.ficha.negocio || 'Diagnóstico'}`;
   } else if (vista === 'inicio') {
     $app.innerHTML = `<main>${inicioHTML()}</main>`;
     document.title = 'Diagnóstico estratégico para pymes';
@@ -505,7 +508,7 @@ const ACCIONES = {
   },
 };
 
-Object.assign(ACCIONES, accionesIA, accionesGuia, accionesPortada, accionesEtapa);
+Object.assign(ACCIONES, accionesIA, accionesGuia, accionesPortada, accionesEtapa, accionesTema);
 
 const slug = (t) => (texto(t) || 'negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'negocio';
 

@@ -1,4 +1,4 @@
-// Inicio por etapas y pantallas de «Lo de afuera»: un tema por pantalla, tarjetas y respuestas en palabras.
+// Pantallas de «Lo de afuera»: un tema por pantalla, tarjetas y respuestas en palabras.
 import { esc } from './dom.js';
 import { medidor14 } from './charts.js';
 import { PREGUNTAS as PREGUNTAS_FUERZA } from './steps/porter.js';
@@ -6,11 +6,11 @@ import { SUG as SUG_CLAVES } from './steps/mpc.js';
 import { DIMENSIONES, empresasMPC } from '../engine/estado.js';
 import { matrizFactores, lecturaMEFE, mpc, porter } from '../engine/matrices.js';
 import { NIVELES_IMP, OPCIONES_CAL } from '../engine/guiado.js';
-import { PASOS, progreso } from '../engine/progreso.js';
+import { PASOS } from '../engine/progreso.js';
 import { requisitos } from '../engine/requisitos.js';
 import {
   ETAPAS, MAX_CLAVES, actualAfuera, agregarCompetidor, alternarClave, alternarEntorno, alternarMEFE, avanceAfuera,
-  estadoEtapa, irAfuera, minutosAfuera, moverAfuera, opcionesMEFE, respondidaAfuera,
+  estadoEtapa, irAfuera, moverAfuera, opcionesMEFE, respondidaAfuera,
 } from '../engine/etapas.js';
 
 let dep = { proyecto: () => null, commit: () => {}, tocar: () => {}, ir: () => {}, enEtapa: () => false };
@@ -24,40 +24,6 @@ export function montarEtapa(o) {
       document.querySelector('[data-act^="etapaPropio"]')?.click();
     }
   });
-}
-
-/* ------------------------------------------------------------------ */
-/* Inicio por etapas                                                   */
-/* ------------------------------------------------------------------ */
-
-const ESTADOS = { listo: 'Listo', 'en-curso': 'En curso', pendiente: 'Sin empezar' };
-
-export function etapasHTML(s, extra = '') {
-  const pr = progreso(s);
-  const lista = ETAPAS.map((e) => ({ e, ...estadoEtapa(s, e, pr) }));
-  // Si ya entró a «Lo de afuera» y no la termina, se sigue ahí; si no, la primera etapa sin completar.
-  const enCurso = s.ui?.etapa && s.ui.etapa !== 'intro' ? lista.find((x) => x.e.id === 'afuera' && x.estado !== 'listo') : null;
-  const actual = enCurso || lista.find((x) => x.estado !== 'listo');
-  const tarjetas = lista
-    .map(
-      ({ e, estado, minutos: m }, i) => {
-        const minutos = e.id === 'afuera' && estado !== 'listo' ? minutosAfuera(s) : m;
-        return `<button type="button" class="etapa ${estado}${actual?.e.id === e.id ? ' actual' : ''}" data-act="etapaAbrir" data-etapa="${e.id}">
-        <span class="etapa-n">0${i + 1}</span>
-        <span class="etapa-tx"><b>${esc(e.nombre)}</b><span>${esc(e.sub)}</span><small>${esc(e.tecnico)}${minutos ? ` · ≈ ${minutos} min` : ''}</small></span>
-        <span class="etapa-es">${ESTADOS[estado]}</span></button>`;
-      },
-    )
-    .join('');
-  return `<div class="etapas">
-    <h1 class="pagina-titulo">${esc(s.ficha.negocio || 'Tu diagnóstico')}</h1>
-    <p class="intro">${actual ? 'Avanza una etapa a la vez. Puedes parar cuando quieras: todo queda guardado.' : 'Completaste las cinco etapas. Puedes volver a cualquiera para cambiar respuestas.'}</p>
-    <div class="etapas-lista">${tarjetas}</div>
-    <button type="button" class="btn grande etapas-sigue" data-act="etapaAbrir" data-etapa="${actual ? actual.e.id : 'plan'}">${actual ? `Seguir con «${esc(actual.e.nombre)}»` : 'Ver mi informe'} →</button>
-    ${extra}
-    <p class="fuente etapas-pie">Por ahora solo «Lo de afuera» tiene el diseño nuevo. Las otras etapas abren la vista de pasos.</p>
-    <button type="button" class="guia-link" data-go="pasos">Ver los 14 pasos y sus tablas</button>
-  </div>`;
 }
 
 /* ------------------------------------------------------------------ */

@@ -43,6 +43,20 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await sinDesborde();
   });
 
+  await paso(`${nombre}: claro por defecto aunque el equipo esté en oscuro, y se puede elegir`, async () => {
+    const fondo = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    assert.equal(await fondo(), 'rgb(250, 251, 250)');
+    await page.click('[data-act="tema"][data-v="oscuro"]');
+    assert.equal(await fondo(), 'rgb(16, 27, 41)');
+    await page.reload();
+    await page.waitForSelector('.etapa');
+    assert.equal(await page.getAttribute('[data-act="tema"][data-v="oscuro"]', 'aria-pressed'), 'true');
+    await page.click('[data-act="tema"][data-v="claro"]');
+    assert.equal(await fondo(), 'rgb(250, 251, 250)');
+    await sinDesborde();
+  });
+
   await paso(`${nombre}: entorno con tarjetas y respuestas en palabras`, async () => {
     await page.click('.etapa[data-etapa="afuera"]');
     await esperar('intro');

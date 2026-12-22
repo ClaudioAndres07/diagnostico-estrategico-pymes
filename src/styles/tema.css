@@ -2,8 +2,7 @@
 h1, h2, h3, .pagina-titulo, .guia-q, .r-doc h1, .r-doc h2 { font-family: var(--font-display); letter-spacing: -0.025em; }
 .pagina-titulo { font-size: 40px; font-weight: 600; line-height: 1.05; margin-bottom: 10px; }
 .fase { color: var(--pizarra); letter-spacing: .08em; }
-:root[data-theme='dark'] .fase { color: var(--celeste); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .fase { color: var(--celeste); } }
+:root[data-tema='oscuro'] .fase { color: var(--celeste); }
 
 .btn { border-radius: 999px; padding: 10px 20px; min-height: 44px; font-weight: 600; transition: transform .12s ease, background-color .12s ease; }
 .btn:active:not([disabled]) { transform: scale(.98); }
@@ -146,8 +145,7 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .franjas i:nth-child(2) { height: 18px; opacity: .7; }
 .franjas i:nth-child(3) { height: 10px; opacity: .5; }
 .franjas i:nth-child(4) { height: 4px; opacity: .35; }
-:root[data-theme='dark'] .franjas i { background: var(--noche-2); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .franjas i { background: var(--noche-2); } }
+:root[data-tema='oscuro'] .franjas i { background: var(--noche-2); }
 .seccion-msg { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 .seccion { scroll-margin-top: 16px; }
 
@@ -202,8 +200,7 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
   .portada-barra { padding: 14px 16px; }
   .portada-barra nav button { font-size: 14px; padding: 8px; }
 }
-:root[data-theme='dark'] .cta-continuar:not(.guia-cta) { background: var(--noche-2); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .cta-continuar:not(.guia-cta) { background: var(--noche-2); } }
+:root[data-tema='oscuro'] .cta-continuar:not(.guia-cta) { background: var(--noche-2); }
 
 /* Sobre el proyecto */
 .sobre { border-top: 1px solid var(--line); padding-top: 28px; margin-bottom: 28px; text-align: left; }
@@ -214,24 +211,75 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .sobre li { margin-bottom: 6px; }
 .sobre-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 @media (max-width: 700px) { .sobre-dos { grid-template-columns: 1fr; } }
-/* Inicio por etapas */
+/* Panel «Tu diagnóstico» */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.etapas { max-width: 640px; margin: 0 auto; }
-.etapas-lista { display: grid; gap: 10px; margin: 18px 0; }
-.etapa { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 24px; padding: 16px; cursor: pointer; }
-@media (hover: hover) { .etapa:hover { border-color: var(--accent); } }
-.etapa-n { font-family: var(--font-display); font-size: 28px; font-weight: 600; letter-spacing: -0.04em; flex: none; }
-.etapa-tx { flex: 1; min-width: 0; display: grid; }
-.etapa-tx b { font-family: var(--font-display); font-size: 20px; letter-spacing: -0.02em; line-height: 1.2; }
-.etapa-tx span { font-size: 14px; }
-.etapa-tx small { font-size: 12px; opacity: .7; }
-.etapa-es { flex: none; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; background: var(--surface-2); color: var(--ink); white-space: nowrap; }
-.etapa.listo { background: var(--salvia); border-color: var(--salvia); color: var(--noche); }
-.etapa.actual { background: var(--celeste); border-color: var(--celeste); color: var(--noche); }
-.etapa.listo .etapa-es, .etapa.actual .etapa-es { background: #fff; color: var(--noche); }
-.etapas-sigue { width: 100%; margin-bottom: 18px; }
-.etapas-pie { margin-top: 20px; }
-@media (max-width: 420px) { .etapa { flex-wrap: wrap; gap: 10px; } .etapa-tx { flex-basis: calc(100% - 60px); } .etapa-es { margin-left: 52px; } }
+:root { --p-fondo: #f2f4ee; --p-riel: #101b29; --p-heroe: #101b29; --p-tinte: #e6ecda; --p-pista: #e3e7dd; --p-marca: #101b29; }
+:root[data-tema='oscuro'] { --p-fondo: #101b29; --p-riel: #0a121d; --p-heroe: #22354f; --p-tinte: #213431; --p-pista: #2d4058; --p-marca: #faf39f; }
+.tema-sel { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.tema-sel button { border: 0; border-radius: 999px; min-height: 40px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 600; background: transparent; color: var(--ink); cursor: pointer; }
+.tema-sel button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+.panel { display: flex; gap: 24px; align-items: flex-start; min-height: 100svh; padding: 20px; background: var(--p-fondo); }
+.p-riel { position: sticky; top: 20px; flex: none; width: 72px; height: calc(100svh - 40px); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0; border-radius: 36px; background: var(--p-riel); overflow-y: auto; }
+.p-riel button { flex: none; width: 48px; height: 48px; border: 0; border-radius: 16px; background: transparent; color: #dbe4ee; display: grid; place-items: center; cursor: pointer; }
+.p-riel button:hover { background: #2b405a; }
+.p-riel button[aria-current] { background: var(--manteca); color: var(--noche); }
+.p-riel button:focus-visible { outline-color: var(--manteca); }
+.p-main { flex: 1; min-width: 0; max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.p-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.p-ruta { flex-basis: 100%; margin: 0 0 -10px; font-size: 13px; color: var(--ink-2); }
+.p-ruta .marca { display: inline; background: none; border: 0; padding: 0; min-height: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; white-space: nowrap; }
+.p-cab h1 { flex: 1; margin: 0; font-size: 34px; }
+.p-arriba { display: flex; flex-wrap: wrap; gap: 20px; }
+.p-heroe { flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 30px; border-radius: 28px; background: var(--p-heroe); color: #fff; }
+.p-heroe p { margin: 0; color: #dbe4ee; max-width: 52ch; }
+.p-heroe .p-ceja { font-size: 13px; font-weight: 600; color: var(--celeste); }
+.p-heroe h2 { margin: 0; font-size: 36px; line-height: 1.1; color: #fff; }
+.p-heroe-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.p-heroe .btn.manteca { background: var(--manteca); border-color: var(--manteca); color: var(--noche); }
+.p-heroe .guia-link { color: #dbe4ee; margin: 0; }
+.p-heroe :focus-visible { outline-color: var(--manteca); }
+.p-tramos { margin-top: auto; padding-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.p-tramos i { height: 8px; border-radius: 8px; background: #46597a; }
+.p-tramos i.listo { background: var(--manteca); }
+.p-tramos i.en-curso { background: var(--celeste); }
+.p-heroe .p-pie { font-size: 13px; color: var(--celeste); }
+.p-resultado { flex: 1 1 270px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
+.p-resultado h2 { margin: 0; font-size: 18px; }
+.p-resultado p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.p-arcos { display: flex; gap: 10px; }
+.p-arco { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 8px 14px; border-radius: 999px 999px 20px 20px; background: var(--p-tinte); }
+.p-arco b { font-size: 13px; }
+.p-arco strong { font-family: var(--font-display); font-size: 40px; line-height: 1.1; letter-spacing: -0.02em; }
+.p-arco small { font-size: 12px; color: var(--ink-2); }
+.p-etapas { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 40px 14px; margin-top: 26px; }
+.etapa { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; padding: 40px 14px 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); font: inherit; text-align: center; cursor: pointer; }
+.etapa.actual { border: 2px solid var(--p-marca); }
+@media (hover: hover) { .etapa:hover { border-color: var(--p-marca); } }
+.etapa-ic { position: absolute; top: -26px; left: 50%; margin-left: -26px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 18px; background: var(--p-riel); color: var(--manteca); }
+.etapa-tx { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.etapa-tx b { font-family: var(--font-display); font-size: 18px; line-height: 1.2; letter-spacing: -0.02em; }
+.etapa-tx span, .etapa small { font-size: 13px; color: var(--ink-2); }
+.etapa-es { align-self: center; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--p-pista); }
+.etapa.listo .etapa-es { background: var(--p-tinte); }
+.etapa.en-curso .etapa-es { background: var(--manteca); color: var(--noche); }
+.etapa-barra { display: block; height: 8px; border-radius: 8px; background: var(--p-pista); overflow: hidden; }
+.etapa-barra i { display: block; height: 100%; border-radius: 8px; background: var(--p-marca); }
+@media (max-width: 760px) {
+  .panel { flex-direction: column; padding: 14px 14px 96px; }
+  .p-riel { position: fixed; z-index: 20; top: auto; bottom: 10px; left: 10px; right: 10px; width: auto; height: auto; flex-direction: row; justify-content: space-around; gap: 0; padding: 8px; border-radius: 999px; }
+  .p-main { width: 100%; }
+  .p-cab h1 { font-size: 24px; }
+  .p-cab .tema-sel button { padding: 0 12px; }
+  .p-heroe { padding: 22px; }
+  .p-heroe h2 { font-size: 28px; }
+  .p-etapas { grid-template-columns: 1fr; gap: 10px; margin-top: 0; }
+  .etapa { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 14px; text-align: left; }
+  .etapa-ic { position: static; grid-row: 1 / span 2; margin: 0; width: 44px; height: 44px; border-radius: 15px; }
+  .etapa-tx { grid-column: 2; }
+  .etapa-es { grid-column: 3; grid-row: 1; align-self: start; }
+  .etapa-barra { grid-column: 2 / span 2; }
+  .etapa small { grid-column: 2 / span 2; }
+}
 
 /* Pantallas de una etapa */
 .etapa-card .guia-q { font-size: 30px; }
