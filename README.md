@@ -14,6 +14,13 @@ Flujo de 14 pasos en 5 fases, con la terminología del ramo:
 
 Fuera de alcance por ahora: BCG, IE, PEYEA y Gran Estrategia (no están en el material de clases N°1 a N°3).
 
+## Dos formas de usarlo
+
+- **Paso a paso (modo guiado):** una pregunta por pantalla. Ruta rápida: ficha corta, hasta 5 factores de cada tipo (oportunidades, amenazas, fortalezas y debilidades), importancia en 3 niveles y calificación. Termina en un primer resultado con la MEFE y la MEFI. El tiempo (unos 10 minutos) es una estimación, aún no medida con personas.
+- **Vista experta:** los 14 pasos con tablas. Ambos modos comparten los mismos datos.
+
+Las ideas por rubro (`src/engine/sugerencias.js`) son frases generales y un borrador: falta validarlas con datos locales.
+
 ## Principios
 
 - **Motor determinista.** Todos los cálculos (pesos, ponderados, totales, rankings, derivación de factores) viven en `src/engine/` como funciones puras, sin IA y sin dependencias del navegador. Tienen pruebas con los ejemplos del material del ramo.
@@ -39,6 +46,7 @@ npm install
 npm test          # pruebas del motor y de la capa de IA
 npm run build     # genera dist/index.html (artefacto) y dist/web/index.html (página pública)
 node test/e2e/ia.e2e.mjs   # prueba de navegador con las 3 APIs simuladas (requiere Playwright)
+node test/e2e/guia.e2e.mjs # recorrido guiado en celular y escritorio
 ```
 
 `dist/index.html` se publica como artefacto de Claude. `dist/web/index.html` es la versión para una página pública: lleva una política de contenido estricta que solo permite conectarse a las tres APIs de IA. Los datos se guardan en `localStorage` del navegador; el paso «Informe» permite descargar un respaldo JSON y «Inicio» permite cargarlo.

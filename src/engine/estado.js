@@ -49,6 +49,7 @@ export function nuevoProyecto() {
     creado: ahora,
     actualizado: ahora,
     ejemplo: false,
+    ui: { modo: 'experto', pantalla: 'negocio', fin: false },
     ficha: fichaVacia(),
     pestel: { items: [] },
     porter: {
@@ -84,6 +85,7 @@ export function migrar(raw) {
   p.plan = { ...base.plan, ...(raw.plan || {}), implementacion: { ...base.plan.implementacion, ...(raw.plan?.implementacion || {}) } };
   p.dafo = { cruzado: raw.dafo?.cruzado || [] };
   p.cadena = { ...base.cadena, ...(raw.cadena || {}) };
+  p.ui = { ...base.ui, ...(raw.ui || {}) };
   p.v = VERSION_ESTADO;
   return p;
 }

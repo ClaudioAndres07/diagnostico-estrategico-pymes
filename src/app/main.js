@@ -10,6 +10,8 @@ import { diagnostico } from '../engine/diagnostico.js';
 import { proyectoEjemploCompleto } from '../data/ejemplo.js';
 import { documentoExportable } from './informe.js';
 import { iniciarIA, accionesIA, iaPostRender, iaAntesDeRender } from './ia-ui.js';
+import { montarGuia, accionesGuia, guiaHTML, guiaPostRender, guiaRefrescar, guiaTarjetaPanel } from './guia.js';
+import { iniciarGuia } from '../engine/guiado.js';
 import tokensCss from '../styles/tokens.css';
 import reporteCss from '../styles/report.css';
 
@@ -34,6 +36,21 @@ let vista = 'inicio';
 const ctx = { puedeIA: false };
 let sampleFn = null;
 iniciarIA({ proyecto: () => activo(), sample: () => sampleFn, commit: (r) => commit(r) });
+montarGuia({
+  proyecto: () => activo(),
+  commit: (r) => commit(r),
+  tocar: () => tocar(),
+  ir: (id) => ir(id),
+  enGuia: () => vista === 'guia',
+  nuevoGuiado: () => {
+    const p = nuevoProyecto();
+    iniciarGuia(p);
+    store().proyectos[p.id] = p;
+    store().activo = p.id;
+    tocar();
+    ir('guia');
+  },
+});
 let downloadsFn = null;
 let timerGuardar = null;
 let timerSide = null;
@@ -143,7 +160,7 @@ function panelHTML(s) {
       .map((p) => `<button type="button" class="tarea" data-go="${p.id}">${estadoPunto(pr[p.id].estado)}<span class="nom">${esc(p.titulo)}<small>${esc(pr[p.id].detalle)}</small></span><span class="min">≈ ${p.min} min</span><span class="flecha" aria-hidden="true">→</span></button>`)
       .join('')}</section>`;
   }).join('');
-  return `<p class="fase">Panel</p><h1 class="pagina-titulo">${esc(s.ficha.negocio || 'Tu diagnóstico')}</h1><p class="intro">Aquí ves todo el recorrido. Puedes hacer los pasos en el orden que quieras, aunque el orden sugerido es el que va de arriba hacia abajo.</p>${cta}${fases}`;
+  return `<p class="fase">Panel</p><h1 class="pagina-titulo">${esc(s.ficha.negocio || 'Tu diagnóstico')}</h1><p class="intro">Aquí ves todo el recorrido. Puedes hacer los pasos en el orden que quieras, aunque el orden sugerido es el que va de arriba hacia abajo.</p>${guiaTarjetaPanel(s)}${cta}${fases}`;
 }
 
 function guardarFoco() {
@@ -170,7 +187,12 @@ function render({ resetScroll = false } = {}) {
   const y = window.scrollY;
   const s = activo();
   if (vista !== 'inicio' && !s) vista = 'inicio';
-  if (vista === 'inicio') {
+  if (vista === 'guia' && s.ui.modo !== 'guiado') vista = 'panel';
+  if (vista === 'guia') {
+    $app.innerHTML = guiaHTML(s);
+    document.title = `Modo guiado · ${s.ficha.negocio || 'Diagnóstico'}`;
+    guiaPostRender();
+  } else if (vista === 'inicio') {
     $app.innerHTML = `${cabecera(null)}<main class="principal"><div class="contenido">${inicioHTML()}</div></main>`;
     document.title = 'Diagnóstico estratégico para pymes';
   } else {
@@ -200,6 +222,7 @@ function refrescarCeldas() {
 
 function refrescarLive() {
   const s = activo();
+  if (vista === 'guia') return guiaRefrescar();
   const m = MODULOS[vista];
   if (!s || !m) return;
   if (m.lives) {
@@ -274,7 +297,7 @@ function inicioHTML() {
   return `<div class="hero"><h1>Diagnóstico estratégico para tu negocio</h1>
     <p>Una guía paso a paso para entender dónde está parado tu negocio y qué estrategia conviene seguir. Sigue el método de Fred David que se enseña en Estrategia Empresarial. No necesitas saber de estrategia: la herramienta te explica cada paso y hace los cálculos por ti.</p></div>
     <div class="fases" aria-label="Fases del diagnóstico"><div><b>1. Tu negocio</b>Ficha y campo de actividad</div><div><b>2. Auditoría externa</b>Entorno, industria, competidores y MEFE</div><div><b>3. Auditoría interna</b>Áreas, cadena de valor, VRIO y MEFI</div><div><b>4. Estrategias</b>DAFO, CAME y MPEC</div><div><b>5. Resultado</b>Plan de acción e informe</div></div>
-    <div class="acciones"><button type="button" class="btn" data-act="nuevo">Empezar un diagnóstico nuevo</button><button type="button" class="btn sec" data-act="ejemplo">Ver un ejemplo completo</button><label class="btn sec" style="cursor:pointer">Cargar un respaldo<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
+    <div class="acciones"><button type="button" class="btn" data-act="guiaIniciar">Empezar paso a paso (≈ 10 min)</button><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><button type="button" class="btn sec" data-act="ejemplo">Ver un ejemplo completo</button><label class="btn sec" style="cursor:pointer">Cargar un respaldo<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
     <div id="msg-inicio" role="status" class="fuente" style="margin-top:8px"></div>
     ${ps.length ? `<h2 style="font-family:var(--font-display);font-size:20px;margin:26px 0 0">Tus diagnósticos</h2><div class="proy-lista">${lista}</div>` : ''}
     ${almacenOk() ? '<p class="fuente">Tus diagnósticos se guardan en este navegador. Para llevarlos a otro equipo, descarga el respaldo desde el paso «Informe».</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Descarga un respaldo desde el paso «Informe» para no perder tu trabajo.</div>'}`;
@@ -432,7 +455,8 @@ const ACCIONES = {
   abrir(el) {
     store().activo = el.dataset.id;
     tocar();
-    ir('panel');
+    const s = activo();
+    ir(s.ui?.modo === 'guiado' && !s.ui.fin ? 'guia' : 'panel');
   },
   pedirBorrar(el) {
     const caja = document.getElementById('proy-' + el.dataset.id);
@@ -470,7 +494,7 @@ const ACCIONES = {
   },
 };
 
-Object.assign(ACCIONES, accionesIA);
+Object.assign(ACCIONES, accionesIA, accionesGuia);
 
 const slug = (t) => (texto(t) || 'negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'negocio';
 
@@ -573,7 +597,7 @@ window.addEventListener('pagehide', () => {
 
 window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
-  if (h && h !== vista && (h === 'inicio' || h === 'panel' || MODULOS[h])) {
+  if (h && h !== vista && (h === 'inicio' || h === 'panel' || h === 'guia' || MODULOS[h])) {
     vista = h;
     render({ resetScroll: true });
   }
@@ -586,7 +610,7 @@ window.addEventListener('hashchange', () => {
 function arrancar(hot) {
   cargar(hot && hot.store);
   const h = location.hash.slice(1);
-  if (h && (MODULOS[h] || h === 'panel') && activo()) vista = h;
+  if (h && (MODULOS[h] || h === 'panel' || h === 'guia') && activo()) vista = h;
   render();
   try {
     window.claude?.hot?.snapshot?.(() => ({ store: datos() }));
