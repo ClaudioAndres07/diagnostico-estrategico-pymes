@@ -118,7 +118,7 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .heroe-capa * { pointer-events: none; }
 .portada h1, .portada p { flex: none; }
 .portada .portada-barra { width: 100%; }
-.portada .escena { flex: 1; min-height: 170px; margin-top: 12px; }
+.portada .escena { flex: 1 1 0; height: 0; min-height: 170px; margin-top: 12px; }
 .escena .orden { display: none; }
 /* Las dos frases ocupan el mismo lugar, así la copia ordenada calza exacto con la de abajo. */
 .portada p:not(.nota) { display: grid; }
@@ -186,7 +186,13 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 @media (max-height: 620px) {
   .portada .escena { min-height: 220px; }
 }
-@media (prefers-reduced-motion: reduce) { .vuela { animation: none !important; } }
+.porque-item p.porque-gana { margin-top: 14px; background: var(--manteca); color: var(--noche); border-radius: 18px; padding: 10px 14px; font-size: 15px; }
+.porque-gana b { font-family: var(--font-display); display: block; }
+.animada .respira { animation: respirar 4.2s ease-in-out infinite; }
+.animada .parpadea { animation: parpadear 5s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes respirar { 50% { transform: translateY(-2.5px); } }
+@keyframes parpadear { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) { .vuela, .respira, .parpadea { animation: none !important; } }
 
 /* Encabezados en celular */
 .guia-top .marca, .top .marca, .portada-barra .marca, .portada-barra nav button, .top .menu-btn, .guia-top .btn { white-space: nowrap; }
