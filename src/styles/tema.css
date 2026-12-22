@@ -186,8 +186,6 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 @media (max-height: 620px) {
   .portada .escena { min-height: 220px; }
 }
-.porque-item p.porque-gana { margin-top: 14px; background: var(--manteca); color: var(--noche); border-radius: 18px; padding: 10px 14px; font-size: 15px; }
-.porque-gana b { font-family: var(--font-display); display: block; }
 .animada .respira { animation: respirar 4.2s ease-in-out infinite; }
 .animada .parpadea { animation: parpadear 5s infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes respirar { 50% { transform: translateY(-2.5px); } }

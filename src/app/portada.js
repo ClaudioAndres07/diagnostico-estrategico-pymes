@@ -5,9 +5,9 @@ import { escenaPortada, escenasPorQue } from './ilustraciones.js';
 import { iniciarPintura, completarPintura, detenerPintura } from './pintar.js';
 
 const PREGUNTAS = [
-  { q: '¿Qué podría quitarte clientes este año?', r: 'Tu entorno.', d: 'Oportunidades y amenazas: lo que pasa afuera y no controlas, pero puedes anticipar.', g: 'qué cambió alrededor y cuánto te afecta, ordenado por importancia.' },
-  { q: '¿En qué eres mejor que otros, y en qué no?', r: 'Tu negocio por dentro.', d: 'Fortalezas y debilidades, con un puntaje que permite compararlas.', g: 'qué cuidar y qué mejorar primero, con un puntaje de 1 a 4.' },
-  { q: 'Si solo pudieras hacer una cosa, ¿cuál sería?', r: 'Tu estrategia.', d: 'Alternativas comparadas con el mismo criterio, para elegir con fundamento.', g: 'un camino elegido y un plan con responsables y plazos.' },
+  { q: '¿Qué podría quitarte clientes este año?', r: 'Te enteras cuando ya se fueron.', d: 'Abre un local al lado, suben los costos o cambian las costumbres, y no alcanzaste a prepararte.' },
+  { q: '¿En qué eres mejor que otros, y en qué no?', r: 'Trabajas todo el día y no sabes qué falla.', d: 'Mientras atiendes lo urgente, lo que te hace perder ventas sigue igual.' },
+  { q: 'Si solo pudieras hacer una cosa, ¿cuál sería?', r: 'Muchas ideas, poca plata y poco tiempo.', d: 'Si eliges al ojo, puedes gastar meses en lo que no era.' },
 ];
 
 const SECCIONES = [
@@ -43,7 +43,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
   <section class="porque" id="por-que" data-seccion="por-que">
     <div class="porque-fijo">
       <div class="porque-texto">
-        ${PREGUNTAS.map((p, i) => `<article class="porque-item${i ? '' : ' act'}" data-i="${i}"><p class="porque-q">${p.q}</p><h2>${p.r}</h2><p>${p.d}</p><p class="porque-gana"><b>Te llevas</b> ${p.g}</p></article>`).join('')}
+        ${PREGUNTAS.map((p, i) => `<article class="porque-item${i ? '' : ' act'}" data-i="${i}"><p class="porque-q">${p.q}</p><h2>${p.r}</h2><p>${p.d}</p></article>`).join('')}
       </div>
       <div class="porque-arco">${escenas.map((e, i) => `<div class="porque-dib${i ? '' : ' act'}" data-i="${i}">${e}</div>`).join('')}</div>
     </div>
