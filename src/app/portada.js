@@ -1,7 +1,8 @@
 // Portada: explica para qué sirve la herramienta y lleva a empezar o a ver la demo.
-// Los efectos al bajar son propios: la escena pasa del desorden al orden, las preguntas de «Por qué»
+// Los efectos son propios: el mouse va ordenando la escena (ver pintar.js), las preguntas de «Por qué»
 // quedan fijas mientras se avanza y una píldora indica la sección. Con «reducir movimiento» todo queda quieto.
 import { escenaPortada, escenasPorQue } from './ilustraciones.js';
+import { iniciarPintura, completarPintura, detenerPintura } from './pintar.js';
 
 const PREGUNTAS = [
   { q: '¿Qué podría quitarte clientes este año?', r: 'Tu entorno.', d: 'Oportunidades y amenazas: lo que pasa afuera y no controlas, pero puedes anticipar.' },
@@ -93,11 +94,8 @@ function actualizar() {
   if (!heroe) return;
   const pista = document.getElementById('heroe-pista');
   const alto = window.innerHeight;
-  // En pantallas angostas el dibujo se acerca a la dueña para que se entienda.
-  heroe.querySelector('.escena').setAttribute('viewBox', window.innerWidth < 600 ? '206 52 492 348' : '0 0 900 400');
-  // Pasado un tercio del recorrido fijo, la escena se ordena.
-  const recorrido = Math.max(1, pista.offsetHeight - heroe.offsetHeight);
-  heroe.classList.toggle('en-orden', -pista.getBoundingClientRect().top > recorrido * 0.3);
+  // Si ya se bajó, la escena se termina de ordenar.
+  if (window.scrollY > 80) completarPintura();
 
   const porque = document.getElementById('por-que');
   const caja = porque.getBoundingClientRect();
@@ -133,13 +131,20 @@ function alMover() {
 }
 
 let escuchando = false;
+// En pantallas angostas el dibujo se acerca a la dueña para que se entienda.
+const encuadrar = () => document.querySelectorAll('.heroe-pista .escena').forEach((e) => e.setAttribute('viewBox', window.innerWidth < 600 ? '206 52 492 348' : '0 0 900 400'));
+
 export function portadaPostRender() {
   if (!escuchando) {
     window.addEventListener('scroll', alMover, { passive: true });
     window.addEventListener('resize', alMover, { passive: true });
+    window.addEventListener('resize', encuadrar, { passive: true });
     escuchando = true;
   }
   document.querySelector('.pagina-portada')?.classList.toggle('animada', !quieto());
+  encuadrar();
+  if (quieto()) detenerPintura();
+  else iniciarPintura(document.getElementById('heroe'));
   actualizar();
 }
 

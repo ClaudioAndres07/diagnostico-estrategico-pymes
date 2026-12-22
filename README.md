@@ -16,7 +16,7 @@ Fuera de alcance por ahora: BCG, IE, PEYEA y Gran Estrategia (no están en el ma
 
 ## Portada
 
-La página parte con una portada que explica para qué sirve, con «Comenzar mi diagnóstico» y «Ver una demo» (negocio de ejemplo). Los dibujos (`src/app/ilustraciones.js`) son originales. Los efectos al bajar se apagan si el equipo pide reducir movimiento.
+La página parte con una portada que explica para qué sirve, con «Comenzar mi diagnóstico» y «Ver una demo» (negocio de ejemplo). Los dibujos (`src/app/ilustraciones.js`) son originales. Al pasar el mouse (o el dedo) la escena desordenada se va ordenando en cuadros (`src/app/pintar.js`). Los efectos se apagan si el equipo pide reducir movimiento.
 
 ## Dos formas de usarlo
 

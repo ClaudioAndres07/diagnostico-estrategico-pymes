@@ -43,14 +43,50 @@ for (const [nombre, vista, motion] of [['celular', { width: 375, height: 740 }, 
       for (const sel of ['#como', '.porque-item[data-i="2"]']) assert.equal(await page.$eval(sel, (e) => getComputedStyle(e).opacity), '1');
     });
   } else {
-    await paso(`${nombre}: al bajar, la escena se ordena y cambian las preguntas`, async () => {
+    await paso(`${nombre}: el puntero destapa la escena ordenada en cuadros`, async () => {
       assert.equal(await tiene('#heroe', 'en-orden'), false);
-      await bajar(vista.height * 0.6);
-      assert.equal(await tiene('#heroe', 'en-orden'), true);
+      const recorte = () => page.$eval('.heroe-capa', (e) => e.style.clipPath.length);
+      const antes = await recorte();
+      await page.mouse.move(20, vista.height * 0.8);
+      await page.mouse.move(vista.width * 0.4, vista.height * 0.85, { steps: 4 });
+      await page.waitForTimeout(400);
+      assert.ok((await recorte()) > antes + 40, 'no se destapó nada');
+      assert.equal(await tiene('#heroe', 'en-orden'), false);
+      // con la copia encima, el botón real sigue recibiendo el clic
+      const bajoElBoton = await page.$eval('.heroe [data-act="guiaIniciar"]', (b) => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; });
+      assert.equal(bajoElBoton, true);
+      // la copia calza con la portada real
+      const caja = (sel) => page.$eval(sel, (b) => { const r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); });
+      for (const parte of ['h1', '.acciones', '.nota', '.escena']) assert.equal(await caja(`.heroe-capa ${parte}`), await caja(`.heroe > ${parte}`), parte);
+    });
+
+    await paso(`${nombre}: con más de la mitad destapada se completa sola`, async () => {
+      for (let y = 60; y < vista.height; y += 120) {
+        await page.mouse.move(10, y);
+        await page.mouse.move(vista.width - 10, y, { steps: 3 });
+      }
+      await page.waitForSelector('#heroe.en-orden', { timeout: 4000 });
+      assert.equal(await page.locator('.heroe-capa').count(), 0);
+    });
+
+    await paso(`${nombre}: al bajar cambian las preguntas`, async () => {
       const fin = await page.$eval('#por-que', (e) => e.getBoundingClientRect().bottom + scrollY - innerHeight);
       await bajar(fin - 5);
       assert.equal(await tiene('.porque-item[data-i="2"]', 'act'), true);
       assert.equal(await page.textContent('#dock-t'), 'Por qué');
+    });
+  }
+
+  if (motion !== 'reduce') {
+    await paso(`${nombre}: sin mover nada también se ordena`, async () => {
+      await page.reload();
+      await page.waitForSelector('#heroe.en-orden', { timeout: 12000 });
+    });
+    await paso(`${nombre}: al bajar sin haber movido el puntero, se ordena`, async () => {
+      await page.reload();
+      await bajar(200);
+      await page.waitForSelector('#heroe.en-orden', { timeout: 3000 });
+      await bajar(0);
     });
   }
 

@@ -110,28 +110,32 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
   .guia-med { border-radius: 90px 90px 28px 28px; }
 }
 
-/* Portada: efectos al bajar. Sin «.animada» (movimiento reducido) todo se ve completo y quieto. */
-.heroe { min-height: 100svh; display: flex; flex-direction: column; transition: background-color .6s ease, color .6s ease; }
-.heroe h1, .heroe p { flex: none; }
-.heroe .portada-barra { width: 100%; }
-.heroe .escena { flex: 1; min-height: 170px; margin-top: 12px; }
+/* Portada: efectos. Sin «.animada» (movimiento reducido) todo se ve completo y quieto.
+   «.heroe-capa» es la copia ordenada que se va destapando encima con el mouse (pintar.js). */
+.heroe { position: relative; min-height: 100svh; touch-action: pan-y; }
+.heroe, .heroe-capa { display: flex; flex-direction: column; }
+.heroe-capa { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.heroe-capa * { pointer-events: none; }
+.portada h1, .portada p { flex: none; }
+.portada .portada-barra { width: 100%; }
+.portada .escena { flex: 1; min-height: 170px; margin-top: 12px; }
 .escena .orden { display: none; }
-.heroe p .orden { display: none; }
-.animada .heroe-pista { height: 175svh; }
-.animada .heroe { position: sticky; top: 0; height: 100svh; }
-.animada .escena .caos, .animada .escena .orden { display: inline; transition: opacity .6s ease; }
-.animada .escena .orden { opacity: 0; }
-.animada .heroe.en-orden .escena .orden { opacity: 1; }
-.animada .heroe.en-orden .escena .caos { opacity: 0; }
-.heroe.en-orden { background: var(--salvia); color: var(--noche); }
-.heroe.en-orden p { color: var(--noche); }
-.heroe.en-orden .nota { color: #41505f; }
-.heroe.en-orden p .caos { display: none; }
-.heroe.en-orden p .orden { display: inline; }
-.heroe.en-orden .btn.manteca { background: var(--noche); border-color: var(--noche); color: var(--papel); }
-.heroe.en-orden .btn.sec, .heroe.en-orden .portada-barra button { color: var(--noche); }
-.heroe.en-orden .btn.sec:hover, .heroe.en-orden .portada-barra button:hover { background: #dce3cf; }
-.heroe.en-orden .btn:focus-visible, .heroe.en-orden .portada-barra button:focus-visible { outline-color: var(--noche); }
+/* Las dos frases ocupan el mismo lugar, así la copia ordenada calza exacto con la de abajo. */
+.portada p:not(.nota) { display: grid; }
+.portada p .caos, .portada p .orden { grid-area: 1 / 1; }
+.portada p .orden { visibility: hidden; }
+.animada .escena .orden { display: inline; opacity: 0; }
+.animada .en-orden .escena .orden, .animada .en-orden.portada .escena .orden { opacity: 1; }
+.animada .en-orden.portada .escena .caos { opacity: 0; }
+.portada.en-orden { background: var(--salvia); color: var(--noche); }
+.portada.en-orden p { color: var(--noche); }
+.portada.en-orden .nota { color: #41505f; }
+.portada.en-orden p .caos { visibility: hidden; }
+.portada.en-orden p .orden { visibility: visible; }
+.portada.en-orden .btn.manteca { background: var(--noche); border-color: var(--noche); color: var(--papel); }
+.portada.en-orden .btn.sec, .portada.en-orden .portada-barra button { color: var(--noche); }
+.portada.en-orden .btn.sec:hover, .portada.en-orden .portada-barra button:hover { background: #dce3cf; }
+.portada.en-orden .btn:focus-visible, .portada.en-orden .portada-barra button:focus-visible { outline-color: var(--noche); }
 .animada .vuela { animation: flotar 4.5s ease-in-out infinite alternate; }
 .animada .vuela.v2 { animation-delay: -1.6s; animation-duration: 5.4s; }
 .animada .vuela.v3 { animation-delay: -3s; animation-duration: 3.8s; }
@@ -180,9 +184,7 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 }
 /* Pantallas bajas (celular acostado): no se fija nada, para que no quede contenido escondido. */
 @media (max-height: 620px) {
-  .animada .heroe { position: static; height: auto; }
-  .animada .heroe-pista { height: auto; }
-  .heroe .escena { min-height: 220px; }
+  .portada .escena { min-height: 220px; }
 }
 @media (prefers-reduced-motion: reduce) { .vuela { animation: none !important; } }
 

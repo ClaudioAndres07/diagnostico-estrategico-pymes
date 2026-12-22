@@ -40,6 +40,7 @@ Las reglas siguen el material de clases N°1 a N°3 de Estrategia Empresarial. D
 
 - Claudio pidió tomar como referencia de estilo rebarbizops.com. Se toman ideas generales (azul noche, papel, salvia, celeste y amarillo; letras grandes; botones en píldora; efectos al bajar). No se copian su marca, textos, tipografía comercial ni dibujos.
 - Dibujos originales con motivos de una pyme. Claudio aprobó ese enfoque.
+- El cambio de fondo con el mouse (cuadros que destapan la versión ordenada) se rehízo con código propio. Reemplaza el cambio al bajar con la escena fija, que se quitó.
 - Tipografías libres: Schibsted Grotesk (títulos) e Inter (texto).
 - Los colores verde, rojo y ámbar siguen reservados para significar bien, mal y atención.
 
