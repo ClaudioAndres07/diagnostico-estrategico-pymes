@@ -59,3 +59,7 @@ node test/e2e/portada.e2e.mjs # portada, efectos y demo
 ## Decisiones de método
 
 Ver `docs/decisiones.md`.
+
+## Recorrido por etapas (muestra)
+
+El inicio de un diagnóstico agrupa los 14 pasos en cinco etapas. Por ahora «Lo de afuera» (PESTEL, Porter, competidores y MEFE) tiene el diseño de un tema por pantalla (`src/engine/etapas.js` y `src/app/etapa.js`); las demás abren la vista de pasos. Ambas vistas escriben los mismos datos.

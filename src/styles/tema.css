@@ -200,3 +200,56 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 }
 :root[data-theme='dark'] .cta-continuar:not(.guia-cta) { background: var(--noche-2); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .cta-continuar:not(.guia-cta) { background: var(--noche-2); } }
+
+/* Inicio por etapas */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.etapas { max-width: 640px; margin: 0 auto; }
+.etapas-lista { display: grid; gap: 10px; margin: 18px 0; }
+.etapa { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 24px; padding: 16px; cursor: pointer; }
+@media (hover: hover) { .etapa:hover { border-color: var(--accent); } }
+.etapa-n { font-family: var(--font-display); font-size: 28px; font-weight: 600; letter-spacing: -0.04em; flex: none; }
+.etapa-tx { flex: 1; min-width: 0; display: grid; }
+.etapa-tx b { font-family: var(--font-display); font-size: 20px; letter-spacing: -0.02em; line-height: 1.2; }
+.etapa-tx span { font-size: 14px; }
+.etapa-tx small { font-size: 12px; opacity: .7; }
+.etapa-es { flex: none; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; background: var(--surface-2); color: var(--ink); white-space: nowrap; }
+.etapa.listo { background: var(--salvia); border-color: var(--salvia); color: var(--noche); }
+.etapa.actual { background: var(--celeste); border-color: var(--celeste); color: var(--noche); }
+.etapa.listo .etapa-es, .etapa.actual .etapa-es { background: #fff; color: var(--noche); }
+.etapas-sigue { width: 100%; margin-bottom: 18px; }
+.etapas-pie { margin-top: 20px; }
+@media (max-width: 420px) { .etapa { flex-wrap: wrap; gap: 10px; } .etapa-tx { flex-basis: calc(100% - 60px); } .etapa-es { margin-left: 52px; } }
+
+/* Pantallas de una etapa */
+.etapa-card .guia-q { font-size: 30px; }
+.etapa-card .guia-factor { font-size: 25px; }
+.ficha-f { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 14px; margin: 0 0 10px; }
+.ficha-t { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.ficha-t b { line-height: 1.35; }
+.ficha-t small { font-weight: 400; color: var(--ink-2); }
+.ficha-p { display: block; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.escala { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.escala.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.escala.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.escala button { min-height: 52px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 4px 2px; font-size: 13px; line-height: 1.15; cursor: pointer; overflow-wrap: anywhere; }
+.escala button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+@media (max-width: 420px) { .escala:not(.n3):not(.n4) button { font-size: 12px; padding: 4px 0; } }
+.faltan { background: var(--surface); border: 1.5px dashed var(--line); border-radius: 20px; padding: 14px; margin-bottom: 12px; }
+.faltan h2 { font-size: 16px; margin: 0; }
+.faltan ul { margin: 6px 0 0; padding-left: 18px; }
+.faltan .guia-link { text-align: left; min-height: 32px; margin: 0; }
+.por-que { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
+.por-que summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.partes { list-style: none; padding: 0; margin: 18px 0; counter-reset: parte; }
+.partes li { counter-increment: parte; position: relative; padding: 12px 14px 12px 58px; border-radius: 20px; background: var(--salvia); color: var(--noche); margin-bottom: 8px; }
+.partes li::before { content: '0' counter(parte); position: absolute; left: 16px; top: 12px; font-family: var(--font-display); font-weight: 600; font-size: 22px; }
+.partes b { display: block; }
+.partes span { font-size: 14px; }
+.grupo { font-size: 16px; margin: 18px 0 6px; display: flex; gap: 8px; align-items: center; }
+.grupo small { font-weight: 400; color: var(--ink-2); font-size: 13px; }
+.etapa-card .guia-med { margin-bottom: 12px; }
+.repaso-b { border-top: 1px solid var(--line); padding: 12px 0; }
+.repaso-t { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.repaso-t h2 { font-size: 18px; margin: 0; }
+.repaso-b ul { margin: 8px 0 0; padding-left: 18px; }
+.repaso-b p { margin: 8px 0 0; }

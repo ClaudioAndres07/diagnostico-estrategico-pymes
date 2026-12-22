@@ -4,7 +4,7 @@ import { NOMBRES_FUERZAS } from '../../engine/derivar.js';
 import { fmt, porcentaje } from '../../engine/util.js';
 import { medidor10 } from '../charts.js';
 
-const PREGUNTAS = {
+export const PREGUNTAS = {
   rivalidad: ['¿Cuántos competidores hay y qué tan parejos están?', '¿Crece el mercado o todos pelean por los mismos clientes?', '¿Es fácil para un cliente cambiarse a otro negocio?', '¿Qué tan parecidos son los productos entre sí?'],
   entrantes: ['¿Cuánto cuesta y cuánto se demora abrir un negocio como el tuyo?', '¿Hay permisos, marcas o contactos difíciles de conseguir?', '¿Cómo reaccionarían los competidores actuales ante alguien nuevo?'],
   sustitutos: ['¿Qué otros productos cumplen la misma función que el tuyo?', '¿Son más baratos o mejores?', '¿Cuesta mucho al cliente cambiarse a ellos?'],
