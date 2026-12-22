@@ -28,6 +28,14 @@ Las reglas siguen el material de clases N°1 a N°3 de Estrategia Empresarial. D
 
 - Estrategias del DAFO: el motor propone los cruces de mayor peso y un borrador fijo; la IA (opcional) sugiere 3 estrategias por cruce adaptadas al rubro. La persona decide y los puntajes siguen siendo fórmulas.
 
+## Modo guiado (22 dic)
+
+- Claudio eligió partir por el modo guiado de la base (ficha, MEFE, MEFI). Plan completo en la propuesta del proyecto.
+- Importancia en 3 niveles (3, 6 y 9 sobre 10) solo en el modo guiado; el motor normaliza los pesos igual. La vista experta mantiene 1 a 10.
+- La calificación usa la escala del material (MEFE 1 a 4; MEFI fortaleza 3 o 4, debilidad 1 o 2).
+- Máximo 5 factores por tipo en la ruta rápida, por lo que el resultado puede ser orientativo (el ramo recomienda 10 a 20 en total); la pantalla final lo avisa.
+- Pendiente de las siguientes entregas: resultado en una mirada, chequeos de consistencia, firmeza de la MPEC, mapa de cobertura y guiado del resto.
+
 ## Pendientes conocidos
 
 - Persistencia entre dispositivos (hoy solo `localStorage` + respaldo JSON).
