@@ -79,6 +79,23 @@ export function portadaHTML({ lista, cantidad, almacen }) {
   </section>
 
   <footer class="pie-portada">
+    <section class="sobre" aria-labelledby="sobre-t">
+      <h2 id="sobre-t">Sobre este proyecto</h2>
+      <p>Proyecto de tesis de Ingeniería en Administración de Empresas, Universidad de Tarapacá. Desarrollado por Claudio Andrés Mena Chamorro.</p>
+      <div class="sobre-dos">
+        <div><h3>Alcances</h3><ul>
+          <li>Sigue el modelo de dirección estratégica de Fred David, desde el análisis externo e interno hasta un plan de acción y un informe.</li>
+          <li>Está pensado para pymes, con ideas de respuesta para Arica y Parinacota.</li>
+          <li>Funciona completo sin inteligencia artificial. Conectar una es opcional y requiere tu propia clave.</li>
+        </ul></div>
+        <div><h3>Limitaciones</h3><ul>
+          <li>Los resultados dependen de lo que respondas. La herramienta no verifica esos datos.</li>
+          <li>Es una orientación. No reemplaza una asesoría profesional ni un estudio de mercado.</li>
+          <li>Es un prototipo y todavía no se ha validado con empresarios ni con expertos.</li>
+          <li>Llega hasta el plan de acción. No acompaña su ejecución ni su control.</li>
+        </ul></div>
+      </div>
+    </section>
     <div class="acciones"><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><label class="btn sec" style="cursor:pointer">Cargar un respaldo<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
     ${almacen ? '<p class="fuente">Tus respuestas se guardan en este navegador y solo salen de él si tú conectas una IA. Para llevarlas a otro equipo, descarga el respaldo desde el paso «Informe».</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Descarga un respaldo desde el paso «Informe» para no perder tu trabajo.</div>'}
   </footer>
