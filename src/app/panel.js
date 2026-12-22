@@ -4,7 +4,7 @@ import { selectorTema } from './tema.js';
 import { anillo14 } from './charts.js';
 import { matrizFactores } from '../engine/matrices.js';
 import { PASOS, progreso } from '../engine/progreso.js';
-import { ETAPAS, estadoEtapa, minutosAfuera } from '../engine/etapas.js';
+import { ETAPAS, estadoEtapa, minutos as minutosEtapa } from '../engine/etapas.js';
 
 const ESTADOS = { listo: 'Listo', 'en-curso': 'En curso', pendiente: 'Sin empezar' };
 
@@ -32,7 +32,7 @@ function datosEtapas(s) {
       e,
       estado: x.estado,
       pct: Math.round((hecho / pasos.length) * 100),
-      minutos: e.id === 'afuera' && x.estado !== 'listo' ? minutosAfuera(s) : x.minutos,
+      minutos: x.estado === 'listo' ? 0 : minutosEtapa(s, e.id),
       faltan: pasos.filter((id) => pr[id].estado !== 'completo').map((id) => PASOS.find((p) => p.id === id).corto),
     };
   });
@@ -84,8 +84,8 @@ function resultado(s) {
 
 export function panelHTMLEtapas(s) {
   const lista = datosEtapas(s);
-  // Si ya entró a «Lo de afuera» y no la termina, se sigue ahí; si no, la primera etapa sin completar.
-  const enCurso = s.ui?.etapa && s.ui.etapa !== 'intro' ? lista.find((x) => x.e.id === 'afuera' && x.estado !== 'listo') : null;
+  // Si dejó una etapa a medias, se sigue ahí; si no, la primera etapa sin completar.
+  const enCurso = lista.find((x) => x.e.id === s.ui?.etapa && x.estado !== 'listo');
   const actual = enCurso || lista.find((x) => x.estado !== 'listo');
   const nav = `<nav class="p-riel" aria-label="Etapas">
       <button type="button" data-go="panel" aria-current="page" aria-label="Panel">${icono('inicio')}</button>
@@ -113,7 +113,6 @@ export function panelHTMLEtapas(s) {
       <div class="p-arriba">${heroe(s, lista, actual)}${resultado(s)}</div>
       <h2 class="sr">Las cinco etapas</h2>
       <div class="p-etapas">${tarjetas}</div>
-      <p class="fuente">Por ahora solo «Lo de afuera» tiene el diseño nuevo. Las otras etapas abren la vista de pasos.</p>
       <button type="button" class="guia-link" data-go="pasos">Ver los 14 pasos y sus tablas</button>
     </main>
   </div>`;

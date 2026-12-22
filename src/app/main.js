@@ -12,7 +12,7 @@ import { documentoExportable } from './informe.js';
 import { iniciarIA, accionesIA, iaPostRender, iaAntesDeRender } from './ia-ui.js';
 import { montarGuia, accionesGuia, guiaHTML, guiaPostRender, guiaRefrescar, guiaTarjetaPanel } from './guia.js';
 import { iniciarGuia } from '../engine/guiado.js';
-import { montarEtapa, accionesEtapa, etapaHTML } from './etapa.js';
+import { montarEtapa, accionesEtapa, etapaHTML, etapaRefrescar, tituloEtapa } from './etapa.js';
 import { panelHTMLEtapas } from './panel.js';
 import { iniciarTema, accionesTema } from './tema.js';
 import { portadaHTML, portadaPostRender, accionesPortada } from './portada.js';
@@ -206,7 +206,8 @@ function render({ resetScroll = false } = {}) {
     guiaPostRender();
   } else if (vista === 'etapa') {
     $app.innerHTML = etapaHTML(s);
-    document.title = `Lo de afuera · ${s.ficha.negocio || 'Diagnóstico'}`;
+    document.title = `${tituloEtapa(s)} · ${s.ficha.negocio || 'Diagnóstico'}`;
+    iaPostRender();
   } else if (vista === 'panel') {
     $app.innerHTML = panelHTMLEtapas(s);
     document.title = `Tu diagnóstico · ${s.ficha.negocio || 'Diagnóstico'}`;
@@ -242,7 +243,8 @@ function refrescarCeldas() {
 function refrescarLive() {
   const s = activo();
   if (vista === 'guia') return guiaRefrescar();
-  if (vista === 'etapa' || vista === 'panel') return;
+  if (vista === 'etapa') return etapaRefrescar();
+  if (vista === 'panel') return;
   const m = MODULOS[vista];
   if (!s || !m) return;
   if (m.lives) {

@@ -217,6 +217,27 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .sobre li { margin-bottom: 6px; }
 .sobre-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 @media (max-width: 700px) { .sobre-dos { grid-template-columns: 1fr; } }
+/* Campos y resúmenes dentro de las etapas */
+.campos { display: grid; gap: 14px; margin-top: 8px; min-width: 0; }
+.etapa-card .campo { min-width: 0; }
+.etapa-card .campos input, .etapa-card .campos select, .etapa-card .ficha-f textarea { width: 100%; min-width: 0; }
+.etapa-card select { max-width: 100%; }
+.etapa-card .ficha-f textarea { margin-top: 8px; }
+.etapa-card .ficha-f .campos textarea { margin-top: 0; }
+.etapa-card .ficha-f .acciones { margin-top: 10px; align-items: center; }
+.etapa-card .ficha-t b { overflow-wrap: anywhere; }
+.etapa-card .guia-opciones + .por-que { margin-top: 18px; }
+.etapa-card textarea { field-sizing: content; min-height: 76px; }
+.resultado-rec { margin: 14px 0; }
+.decision .cand { flex-wrap: wrap; }
+.decision .cand .tx { flex: 1 1 80%; min-width: 0; }
+.decision .cand label { flex-basis: 100%; padding-left: 22px; }
+.resumen { margin: 8px 0 0; }
+.resumen dt { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.resumen dd { margin: 0; overflow-wrap: anywhere; }
+.guia-med.decision { text-align: left; margin-bottom: 12px; }
+.guia-med.decision h2 { text-align: center; }
+
 /* Panel «Tu diagnóstico» */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root { --p-fondo: #f2f4ee; --p-riel: #101b29; --p-heroe: #101b29; --p-tinte: #e6ecda; --p-pista: #e3e7dd; --p-marca: #101b29; }

@@ -93,7 +93,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await esperar('elegir');
     await propio('No se usa con Enter');
     await page.fill('#etapa-propio', 'Más turistas');
-    await page.click('[data-act="etapaPropioMefe"][data-tipo="O"]');
+    await page.click('[data-act="etapaPropioFactor"][data-tipo="O"]');
     await sig();
     await page.waitForSelector('.etapa-card[data-pantalla^="fac:"]');
     await page.click('.escala button:has-text("Muy importante")');
@@ -114,6 +114,160 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await esperar('repaso');
     await page.evaluate(() => { location.hash = '#mefe'; });
     await page.waitForSelector('.tabla');
+  });
+  await paso(`${nombre}: las otras cuatro etapas, desde cero hasta el plan`, async () => {
+    await page.evaluate(() => { location.hash = '#inicio'; });
+    await page.click('[data-act="nuevo"]');
+    await page.evaluate(() => { location.hash = '#panel'; });
+    await page.waitForSelector('.etapa');
+    const abrir = async (id) => {
+      await page.evaluate(() => { location.hash = '#panel'; });
+      await page.click(`.etapa[data-etapa="${id}"]`);
+      await esperar('intro');
+    };
+    const clic = async (sel) => page.click(sel);
+    const siExiste = async (sel) => { if (await page.locator(sel).count()) await page.click(sel); };
+
+    // Sin factores, las etapas que dependen de otras lo explican.
+    await abrir('opciones');
+    assert.equal(await page.locator('.faltan [data-etapa="adentro"]').count(), 1);
+
+    await abrir('negocio');
+    await sig(); await esperar('nombre');
+    await page.fill('input[data-b="ficha.negocio"]', 'Café Prueba');
+    assert.match(await page.textContent('#etapa-sig'), /Siguiente/);
+    await page.press('input[data-b="ficha.negocio"]', 'Enter');
+    await esperar('rubro');
+    await clic('.guia-op >> nth=1');
+    await esperar('comuna');
+    await clic('.guia-op:has-text("Arica")');
+    await esperar('que');
+    for (const k of ['que', 'quien', 'como']) {
+      await page.fill(`textarea[data-b="ficha.abell.${k}"]`, `Respuesta ${k}`);
+      await sig();
+    }
+    await esperar('comp');
+    await propio('Local Uno');
+    await sig(); await sig(); await sig();
+    await esperar('repaso');
+    await sinDesborde();
+
+    await abrir('adentro');
+    await sig(); await esperar('area:operaciones');
+    for (let a = 0; a < 5; a++) {
+      const n = await page.locator('.ficha-f').count();
+      for (let i = 0; i < n; i++) await page.locator('.ficha-f').nth(i).locator('.escala button').nth(a % 2 ? 0 : 4).click();
+      await sinDesborde();
+      await sig();
+    }
+    await esperar('act:log_entrada');
+    for (let i = 0; i < 9; i++) { await clic(`.escala button:has-text("${i % 2 ? 'Peor' : 'Mejor'}")`); await sig(); }
+    await esperar('eslabones'); await sig();
+    await esperar('recursos');
+    for (const r of ['Clientes fieles', 'Buena atención', 'Equipos y herramientas']) await clic(`.guia-chip:has-text("${r}")`);
+    await sig();
+    for (let i = 0; i < 3; i++) {
+      await page.waitForSelector('.etapa-card[data-pantalla^="rec:"]');
+      const antes = await pantalla();
+      await page.locator('.guia-pregunta').nth(0).locator('button:has-text("Sí")').click();
+      await page.locator('.guia-pregunta').nth(1).locator('button:has-text("No")').click();
+      assert.equal(await page.locator('.guia-pregunta').count(), 2, 'con un No no se sigue preguntando');
+      await sig();
+      await page.waitForFunction((a) => document.querySelector('.etapa-card').dataset.pantalla !== a, antes);
+    }
+    await esperar('elegir');
+    const F = '.guia-chip[data-tipo="F"][aria-pressed="false"]';
+    const D = '.guia-chip[data-tipo="D"][aria-pressed="false"]';
+    for (let i = 0; i < 3; i++) { await siExiste(`${F} >> nth=0`); await siExiste(`${D} >> nth=0`); }
+    await sig();
+    while ((await pantalla()).startsWith('fac:')) {
+      const antes = await pantalla();
+      await clic('.escala button:has-text("Importante") >> nth=0');
+      await clic('.guia-op >> nth=0');
+      await page.waitForFunction((a) => document.querySelector('.etapa-card').dataset.pantalla !== a, antes);
+    }
+    await esperar('repaso');
+    assert.equal(await page.locator('.anillo').count(), 1);
+    await sinDesborde();
+
+    // Algo de afuera para poder cruzar.
+    await abrir('afuera');
+    await sig();
+    while ((await pantalla()) !== 'elegir') await sig();
+    for (const [t, tipo] of [['Más turistas', 'O'], ['Sube el arriendo', 'A']]) {
+      await page.fill('#etapa-propio', t);
+      await clic(`[data-act="etapaPropioFactor"][data-tipo="${tipo}"]`);
+    }
+    await sig();
+    while ((await pantalla()).startsWith('fac:')) {
+      const antes = await pantalla();
+      await clic('.escala button:has-text("Muy importante")');
+      await clic('.guia-op >> nth=1');
+      await page.waitForFunction((a) => document.querySelector('.etapa-card').dataset.pantalla !== a, antes);
+    }
+
+    await abrir('opciones');
+    await sig();
+    for (let i = 0; i < 4; i++) {
+      await page.waitForSelector('.etapa-card[data-pantalla^="cruce:"]');
+      await clic('[data-act="addCruzado"]');
+      if (i === 0) {
+        await clic('[data-act="iaSugerir"]');
+        assert.match(await page.textContent('.ia-sug-caja'), /Primero conecta/);
+      }
+      if (i < 2) {
+        await clic('[data-act="etapaComparar"]');
+        assert.equal(await page.getAttribute('[data-act="etapaComparar"]', 'aria-pressed'), 'true');
+      }
+      await sinDesborde();
+      await sig();
+    }
+    await esperar('lista');
+    assert.equal(await page.locator('.ficha-f').count(), 2);
+    await sinDesborde();
+    await sig();
+    while ((await pantalla()).startsWith('came:')) {
+      const cajas = page.locator('.etapa-card > .ficha-f textarea');
+      for (let i = 0; i < await cajas.count(); i++) await cajas.nth(i).fill('Hacer algo concreto ' + i);
+      await sig();
+    }
+    await esperar('influye');
+    await clic('.guia-chip >> nth=0');
+    await clic('.guia-chip >> nth=2');
+    await sinDesborde();
+    await sig();
+    while ((await pantalla()).startsWith('mpec:')) {
+      const antes = await pantalla();
+      const filas = page.locator('.etapa-card > .ficha-f');
+      for (let i = 0; i < await filas.count(); i++) await filas.nth(i).locator('button').nth(3 - i).click();
+      await page.waitForFunction((a) => document.querySelector('.etapa-card').dataset.pantalla !== a, antes);
+    }
+    await esperar('repaso');
+    assert.equal(await page.locator('.barras').count(), 1);
+    await sinDesborde();
+
+    await abrir('plan');
+    await sig(); await esperar('estrategia');
+    await clic('[data-act="etapaArmar"] >> nth=0');
+    await page.waitForSelector('.etapa-card[data-pantalla^="objetivo:"]');
+    await page.fill('textarea[data-b$=".que"]', 'Aumentar las ventas');
+    assert.match(await page.textContent('#obj-vivo'), /Tu objetivo: Aumentar las ventas/);
+    await sig();
+    await page.fill('input[data-b$=".meta"]', '20% más');
+    await sinDesborde();
+    await sig();
+    await page.fill('input[data-b$=".texto"] >> nth=0', 'Publicar en redes');
+    await page.fill('input[data-b$=".responsable"] >> nth=0', 'Yo');
+    await sinDesborde();
+    await sig(); await esperar('impl');
+    await sig(); await esperar('repaso');
+    assert.equal(await page.locator('.faltan').count(), 0, 'no debe faltar nada en el plan');
+    await clic('.guia-acciones [data-go="informe"]');
+    await page.waitForSelector('.r-doc');
+    await page.evaluate(() => { location.hash = '#panel'; });
+    await page.waitForSelector('.etapa');
+    assert.equal(await page.locator('.etapa.listo[data-etapa="plan"]').count(), 1);
+    assert.equal(await page.locator('.etapa.listo[data-etapa="adentro"]').count(), 1);
   });
   await ctx.close();
 }
