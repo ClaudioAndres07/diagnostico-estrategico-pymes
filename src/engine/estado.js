@@ -49,7 +49,7 @@ export function nuevoProyecto() {
     creado: ahora,
     actualizado: ahora,
     ejemplo: false,
-    ui: { modo: 'experto', pantalla: 'negocio', fin: false, etapa: 'intro' },
+    ui: { modo: 'experto', pantalla: 'negocio', fin: false },
     ficha: fichaVacia(),
     pestel: { items: [] },
     porter: {

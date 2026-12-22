@@ -4,7 +4,7 @@ import { empresasMPC } from '../../engine/estado.js';
 import { fmt } from '../../engine/util.js';
 import { barras } from '../charts.js';
 
-export const SUG = ['Calidad del producto o servicio', 'Precio', 'Ubicación', 'Atención al cliente', 'Presencia en redes sociales', 'Variedad de productos', 'Marca y reputación', 'Innovación', 'Rapidez de entrega'];
+const SUG = ['Calidad del producto o servicio', 'Precio', 'Ubicación', 'Atención al cliente', 'Presencia en redes sociales', 'Variedad de productos', 'Marca y reputación', 'Innovación', 'Rapidez de entrega'];
 
 export function resultadoMPC(s) {
   const emp = empresasMPC(s);
