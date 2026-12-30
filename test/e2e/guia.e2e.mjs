@@ -24,6 +24,7 @@ async function paso(nombre, fn) {
 
 for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escritorio', { width: 1280, height: 860 }]]) {
   const ctx = await navegador.newContext({ viewport: vista, hasTouch: nombre === 'celular' });
+  await ctx.addInitScript(() => { try { localStorage.setItem('dep.aviso.v1', 'prueba'); } catch {} });
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errores.push(m.text()); });
   page.on('pageerror', (e) => errores.push('pageerror: ' + e.message));

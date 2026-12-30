@@ -9,7 +9,10 @@ import { AREAS_INTERNAS, DIMENSIONES } from '../../engine/estado.js';
 import { CALIFICACIONES } from '../../engine/matrices.js';
 import { CUADRANTES, GRUPOS_CAME, NOMBRES_FUERZAS } from '../../engine/derivar.js';
 import { ETAPAS, estadoEtapa } from '../../engine/etapas.js';
-import { PASOS, estrategiasMPEC } from '../../engine/progreso.js';
+import { CON_CAME, PASOS, estrategiasMPEC } from '../../engine/progreso.js';
+import { sinResponder } from '../../engine/pendientes.js';
+import { porqueIdea } from '../../engine/porque.js';
+import { AVISO_PROPUESTA } from '../datos.js';
 import { CERCANIA, razones } from '../../engine/preguntas.js';
 import { fmt, porcentaje, texto } from '../../engine/util.js';
 
@@ -48,7 +51,8 @@ function quehacer(s, d) {
     const porque = razones(s, elegida.id, ideas).slice(0, 3);
     const cerca = CERCANIA.find((c) => c.v === s.mpec.vision?.[elegida.id]);
     cuerpo = `<p class="inf-estrategia">${esc(elegida.nombre)}</p>
-      ${porque.length ? `<p><b>Porque va primera en:</b></p><ol class="inf-acciones">${porque.map((f) => `<li><span>${esc(sinPunto(f.texto))}</span></li>`).join('')}</ol>` : ''}
+      <p>${esc(porqueIdea(s, elegida.id, ideas).origen)}</p>
+      ${porque.length ? `<p><b>Y va primera porque te sirve más en:</b></p><ol class="inf-acciones">${porque.map((f) => `<li><span>${esc(sinPunto(f.texto))}</span></li>`).join('')}</ol>` : ''}
       ${T(s.ficha.vision) ? `<p class="inf-meta"><b>Tu meta a futuro:</b> ${esc(s.ficha.vision)}${cerca ? ` Dijiste que esta idea te acerca ${cerca.t.toLowerCase()}.` : ''}</p>` : ''}
       <p class="inf-aviso">Es una propuesta para ayudarte a decidir. No asegura el resultado.</p>`;
   } else {
@@ -69,6 +73,18 @@ function incompleto(s) {
   if (!faltan.length) return '';
   return `<details class="inf-falta"><summary>Informe incompleto: ${faltan.length === 1 ? 'falta 1 etapa' : `faltan ${faltan.length} etapas`}</summary>
     <div class="acciones">${faltan.map((e) => irEtapa(e.id, esc(e.nombre))).join('')}</div></details>`;
+}
+
+/** Lo que la persona no sabe o dejó en blanco, con un enlace para volver a cada pregunta. */
+function pendientesHTML(s) {
+  const lista_ = sinResponder(s);
+  if (!lista_.length) return '';
+  const grupo = (titulo, items) => (items.length
+    ? `<h3>${titulo}</h3><ul>${items.map((x) => `<li><button type="button" class="guia-link" data-act="infIr" data-etapa="${x.etapa}" data-a="${esc(x.ir)}">${esc(x.tema)}: ${esc(x.texto)}</button></li>`).join('')}</ul>`
+    : '');
+  return `<details class="inf-falta inf-pendientes"><summary>Lo que quedó sin responder (${lista_.length})</summary>
+    <p class="fuente">No suma en los cálculos. Si lo averiguas, vuelve y complétalo.</p>
+    ${grupo('Respondiste «No sé»', lista_.filter((x) => x.noSe))}${grupo('Sin respuesta', lista_.filter((x) => !x.noSe))}</details>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -131,7 +147,7 @@ function detalleOpciones(s, d) {
     <h3>Ideas al cruzar</h3>${cz.length
       ? CUADRANTES.map((q) => { const e = cz.filter((x) => x.cuad === q.clave); return e.length ? `<p><b>${esc(q.sub)}</b></p><ul>${e.map((x) => `<li>${esc(x.texto)}</li>`).join('')}</ul>` : ''; }).join('')
       : nada()}
-    <h3>Acciones anotadas</h3>${came.length ? came.map(({ g, items }) => `<p><b>${esc(g.nombre)}</b></p><ul>${items.map((x) => `<li>${esc(s.came[x.id])}<small class="fuente"> · ${esc(x.texto)}</small></li>`).join('')}</ul>`).join('') : nada()}`);
+    ${CON_CAME ? `<h3>Acciones anotadas</h3>${came.length ? came.map(({ g, items }) => `<p><b>${esc(g.nombre)}</b></p><ul>${items.map((x) => `<li>${esc(s.came[x.id])}<small class="fuente"> · ${esc(x.texto)}</small></li>`).join('')}</ul>`).join('') : nada()}` : ''}`);
 }
 
 /* ------------------------------------------------------------------ */
@@ -139,7 +155,7 @@ function detalleOpciones(s, d) {
 /* ------------------------------------------------------------------ */
 
 function cabecera() {
-  return `<header class="guia-top"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-go="panel">Mis etapas</button></header>`;
+  return `<header class="guia-top"><button type="button" class="volver" data-act="volverAtras"><span aria-hidden="true">←</span> Volver</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-go="panel">Mis etapas</button></header>`;
 }
 
 export function informeVistaHTML(s) {
@@ -155,6 +171,7 @@ export function informeVistaHTML(s) {
       <h1>${esc(f.negocio || 'Tu informe')}</h1>
       <p class="fuente">${[f.rubro, f.comuna, new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).map(esc).join(' · ')}</p>
       ${s.ejemplo ? '<p class="aviso">Caso ficticio de demostración.</p>' : ''}
+      <p class="fuente">${AVISO_PROPUESTA}</p>
     </header>
     <p class="inf-veredicto">${veredicto(d)}</p>
     ${incompleto(s)}
@@ -164,6 +181,7 @@ export function informeVistaHTML(s) {
       ${quehacer(s, d)}
     </div>
     ${claves(d)}
+    ${pendientesHTML(s)}
     <h2 class="inf-h">El detalle</h2>
     ${detalleNegocio(s)}${detalleAfuera(s, d)}${detalleAdentro(s, d)}${detalleOpciones(s, d)}
     <section class="inf-descarga" id="inf-descarga">
@@ -176,8 +194,11 @@ export function informeVistaHTML(s) {
       </div>
       <div id="msg-export" role="status" class="fuente"></div>
       <details class="inf-tecnico"><summary>Verlo en pantalla</summary><div id="informe-doc">${informeHTML(s, d)}</div></details>
-      <p class="inf-respaldo">¿Quieres seguir en otro equipo? <button type="button" class="guia-link" data-act="descargarRespaldo">Descarga un respaldo</button> y cárgalo desde el inicio.</p>
+      <p class="inf-respaldo">¿Quieres seguir en otro equipo? <button type="button" class="guia-link" data-act="descargarRespaldo">Guarda tu copia</button> y cárgala desde el inicio. <button type="button" class="guia-link" data-go="datos">Dónde quedan mis datos</button></p>
     </section>
+    <section class="inf-encuesta"><h2>Ayuda a mejorar la herramienta</h2>
+      <p>Cuéntanos qué tan fácil fue usarla. Es voluntario y ves todo antes de enviarlo.</p>
+      <div class="acciones"><button type="button" class="btn" data-go="encuesta">Responder la encuesta →</button></div></section>
     ${iaTarjeta()}
     <button type="button" class="guia-link" data-go="pasos">Ver los ${PASOS.length} pasos y sus tablas</button>
   </main>`;

@@ -3,7 +3,7 @@ import { area, campo, chip as etiqueta, esc, sel } from '../dom.js';
 import { anillo14 } from '../charts.js';
 import { AREAS_INTERNAS } from '../../engine/estado.js';
 import { TIPOS_RECURSO, TODAS_ACTIVIDADES, cadena, lecturaMEFI, matrizFactores, vrio } from '../../engine/matrices.js';
-import { ayudaQ, bloque, chip, cuerpoElegir, cuerpoFac, eyebrow, faltan, fila, lista, partes, porQue, propio, quitar, titulo } from './comun.js';
+import { ayudaQ, bloque, chip, cuerpoElegir, cuerpoFac, eyebrow, faltan, fila, lista, noSe, partes, porQue, propio, quitar, titulo } from './comun.js';
 
 const NIVEL = [[1, 'Muy flojo'], [2, 'Flojo'], [3, 'Normal'], [4, 'Bueno'], [5, 'Muy bueno']];
 const COMPARA = [['inferior', 'Peor'], ['equivalente', 'Parecido'], ['superior', 'Mejor']];
@@ -24,7 +24,7 @@ function cuerpoArea(s, p) {
   const libres = a.sugerencias.filter((t) => !items.some((i) => i.texto === t));
   const tarjetas = items
     .map(
-      (it) => `<div class="ficha-f"><div class="ficha-t"><b>${esc(it.texto)}</b>${quitar('etapaQuitarPerfil', it.id, it.texto)}</div>${fila(NIVEL, it.val, 'etapaPerfilVal', `data-id="${it.id}"`, it.texto)}</div>`,
+      (it) => `<div class="ficha-f"><div class="ficha-t"><b>${esc(it.texto)}</b>${quitar('etapaQuitarPerfil', it.id, it.texto)}</div>${fila(NIVEL, it.val, 'etapaPerfilVal', `data-id="${it.id}" data-nk="area:${it.id}"`, it.texto)}${noSe(s, `area:${it.id}`)}</div>`,
     )
     .join('');
   return `${eyebrow(p, 'Áreas del negocio')}${titulo(a.nombre)}${ayudaQ('¿Cómo estás en cada punto? Quita lo que no aplique a tu negocio.')}
@@ -37,8 +37,8 @@ function cuerpoAct(s, p) {
   const d = s.cadena.actividades[p.clave] || {};
   return `${eyebrow(p, `Cómo trabajas: ${a.nombre.toLowerCase()}`)}${titulo(a.pregunta)}
     ${campo('Cuéntalo en una frase (opcional)', area(`cadena.actividades.${a.clave}.desc`, d.desc || '', { rows: 2, max: 300 }))}
-    <fieldset class="guia-pregunta"><legend>Comparado con tu competencia, ¿cómo lo haces?</legend>${fila(COMPARA, d.comp || null, 'etapaCadena', `data-k="${a.clave}"`, 'Comparación')}</fieldset>
-    ${porQue('<p>Es la cadena de valor de Porter. Si en una actividad eres mejor que tu competencia tienes una ventaja, y si eres peor, una desventaja.</p>')}`;
+    <fieldset class="guia-pregunta"><legend>Comparado con tu competencia, ¿cómo lo haces?</legend>${fila(COMPARA, d.comp || null, 'etapaCadena', `data-k="${a.clave}" data-nk="act:${a.clave}"`, 'Comparación')}</fieldset>${noSe(s, `act:${a.clave}`)}
+    ${porQue('<p>Si en una actividad eres mejor que tu competencia tienes una ventaja, y si eres peor, una desventaja.</p>', 'la cadena de valor de Porter')}`;
 }
 
 function cuerpoEslabones(s) {
@@ -63,14 +63,14 @@ function cuerpoRec(s, p) {
   const preguntas = [];
   for (const [k, q] of VRIO) {
     const v = it[k] === true ? 'si' : it[k] === false ? 'no' : null;
-    preguntas.push(`<fieldset class="guia-pregunta"><legend>${esc(q)}</legend>${fila([['si', 'Sí'], ['no', 'No']], v, 'etapaVrio', `data-id="${it.id}" data-k="${k}"`, q).replace('escala n2', 'escala n3')}</fieldset>`);
+    preguntas.push(`<fieldset class="guia-pregunta"><legend>${esc(q)}</legend>${fila([['si', 'Sí'], ['no', 'No']], v, 'etapaVrio', `data-id="${it.id}" data-k="${k}" data-nk="vrio:${it.id}:${k}"`, q).replace('escala n2', 'escala n3')}${noSe(s, `vrio:${it.id}:${k}`)}</fieldset>`);
     if (v !== 'si') break;
   }
   const clase = r.tipo === 'F' ? 'good' : r.tipo === 'D' ? 'bad' : 'mid';
   return `${eyebrow(p, 'Lo que tienes')}${titulo(it.texto, true)}${preguntas.join('')}
     ${r.resultado ? `<p class="resultado-rec" role="status">${etiqueta(clase, r.resultado)}</p>` : ''}
     ${campo('Tipo de recurso (opcional)', sel(`vrio.items.@${it.id}.tipo`, it.tipo, TIPOS_RECURSO.map((t) => [t.v, t.t]), { vacio: 'Elige…' }))}
-    ${porQue('<p>Es el análisis VRIO: valioso, raro, inimitable y organizado. En cuanto una respuesta es «No», no hace falta seguir preguntando.</p>')}`;
+    ${porQue('<p>Sirve para saber si eso que tienes te da ventaja: si es valioso, poco común, difícil de copiar y bien aprovechado. En cuanto una respuesta es «No», no hace falta seguir preguntando.</p>', 'análisis VRIO')}`;
 }
 
 function cuerpoRepaso(s) {
@@ -83,7 +83,7 @@ function cuerpoRepaso(s) {
   return `${titulo('Así se ve lo de adentro')}
     ${pendientes ? `<div class="aviso">${pendientes} factor(es) sin responder no suman en el puntaje.</div>` : ''}
     ${listos.length && listos.length < 6 ? '<div class="aviso">Con menos de 6 factores, toma el puntaje solo como referencia.</div>' : ''}
-    <section class="guia-med"><h2>Tu negocio por dentro</h2><p class="fuente">MEFI: fortalezas y debilidades</p>${listos.length ? `${anillo14(m.total, 'Tu negocio por dentro')}<p class="an-nota">La raya marca el promedio: 2,50</p><div class="r-lectura">${esc(lecturaMEFI(m.total).texto)}</div>` : '<p class="vacio-msg">Elige y califica factores para ver el puntaje.</p>'}</section>
+    <section class="guia-med"><h2>Tu negocio por dentro</h2><p class="fuente">Fortalezas y debilidades, de 1 a 4</p>${listos.length ? `${anillo14(m.total, 'Tu negocio por dentro')}<p class="an-nota">La raya marca el promedio: 2,50</p><div class="r-lectura">${esc(lecturaMEFI(m.total).texto)}</div>` : '<p class="vacio-msg">Elige y califica factores para ver el puntaje.</p>'}</section>
     ${faltan(s, 'adentro', [['Áreas', 'perfil', ['area'], 'area:operaciones'], ['Cómo trabajas', 'cadena', ['act'], 'act:log_entrada'], ['Lo que tienes', 'recursos', ['recursos', 'rec'], 'recursos'], ['Lo más importante', 'mefi', ['elegir', 'fac'], 'elegir']])}
     ${bloque('Fortalezas que más pesan', lista(top('F')), 'elegir')}
     ${bloque('Debilidades que más pesan', lista(top('D')), 'elegir')}

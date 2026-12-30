@@ -1,13 +1,14 @@
 // Etapa «Tu negocio»: la ficha, una pregunta por pantalla.
 import { area, campo, esc, num, sel, txt } from '../dom.js';
 import { COMUNAS, RUBROS, TRAMOS_VENTAS, empresasMPC } from '../../engine/estado.js';
-import { ayudaQ, bloque, cuerpoComp, eyebrow, faltan, lista, partes, porQue, titulo } from './comun.js';
+import { ejemploRubro } from '../../data/ejemplos-rubro.js';
+import { ayudaQ, bloque, cuerpoComp, ejemplo, eyebrow, faltan, lista, partes, porQue, titulo } from './comun.js';
 
 const TEXTOS = {
-  negocio: { q: '¿Cómo se llama tu negocio?', a: 'Si todavía no tiene nombre, escribe cómo lo llamas tú.', ph: 'Ej.: Panadería La Esquina' },
-  que: { q: '¿Qué necesidad de tus clientes cubres?', a: 'Piensa en para qué te compran, no solo en qué vendes.', ph: 'Ej.: Pan fresco y pastelería para el desayuno y las celebraciones.' },
-  quien: { q: '¿A quién le vendes?', a: 'Describe a tus clientes más habituales.', ph: 'Ej.: Familias del barrio, oficinas cercanas, turistas.' },
-  como: { q: '¿Cómo lo haces?', a: 'Cómo produces, atiendes o entregas.', ph: 'Ej.: Elaboración propia, venta en local y por WhatsApp.' },
+  negocio: { q: '¿Cómo se llama tu negocio?', a: 'Si todavía no tiene nombre, escribe cómo lo llamas tú.' },
+  que: { q: '¿Qué necesidad de tus clientes cubres?', a: 'Piensa en para qué te compran, no solo en qué vendes.' },
+  quien: { q: '¿A quién le vendes?', a: 'Describe a tus clientes más habituales.' },
+  como: { q: '¿Cómo lo haces?', a: 'Cómo produces, atiendes o entregas.' },
 };
 
 const OPCIONES = {
@@ -21,10 +22,10 @@ const intro = () => `${titulo('Tu negocio')}${ayudaQ('Con estos datos el diagnó
 function cuerpoTxt(s, p) {
   const q = TEXTOS[p.clave];
   const control = p.clave === 'negocio'
-    ? txt('ficha.negocio', s.ficha.negocio, { ph: q.ph, max: 80, aria: q.q })
-    : area(`ficha.abell.${p.clave}`, s.ficha.abell[p.clave], { rows: 4, ph: q.ph, max: 600, aria: q.q });
-  return `${p.de ? eyebrow(p, 'A quién y qué') : ''}${titulo(q.q)}${ayudaQ(q.a)}${control}
-    ${p.clave === 'que' ? porQue('<p>Estas tres respuestas (qué, a quién y cómo) son el modelo de Abell. Definen en qué negocio estás y con quién te conviene compararte.</p>') : ''}`;
+    ? txt('ficha.negocio', s.ficha.negocio, { ph: 'Ej.: Panadería La Esquina', max: 80, aria: q.q })
+    : area(`ficha.abell.${p.clave}`, s.ficha.abell[p.clave], { rows: 4, ph: 'Escribe con tus palabras', max: 600, aria: q.q });
+  return `${p.de ? eyebrow(p, 'A quién y qué') : ''}${titulo(q.q)}${ayudaQ(q.a)}${p.clave === 'negocio' ? '' : ejemplo(ejemploRubro(s)[p.clave])}${control}
+    ${p.clave === 'que' ? porQue('<p>Estas tres respuestas (qué, a quién y cómo) definen en qué negocio estás y con quién te conviene compararte.</p>', 'modelo de Abell') : ''}`;
 }
 
 function cuerpoOps(s, p) {
@@ -50,7 +51,7 @@ function cuerpoProposito(s) {
   const f = s.ficha;
   return `${titulo('¿Hacia dónde quieres ir?')}${ayudaQ('Opcional. Si no tienes misión o visión, déjalo en blanco.')}
     <div class="campos">
-      ${campo('¿Para qué quieres este diagnóstico?', area('ficha.objetivoDiagnostico', f.objetivoDiagnostico, { rows: 2, ph: 'Ej.: Decidir si abrir un segundo local.' }))}
+      ${campo('¿Para qué quieres este diagnóstico?', area('ficha.objetivoDiagnostico', f.objetivoDiagnostico, { rows: 2 }))}
       ${campo('Misión: ¿para qué existe tu negocio?', area('ficha.mision', f.mision, { rows: 2 }))}
       ${campo('Visión: ¿cómo lo quieres ver en unos años?', area('ficha.vision', f.vision, { rows: 2 }))}
       ${campo('Valores: ¿qué no se transa?', area('ficha.valores', f.valores, { rows: 2 }))}

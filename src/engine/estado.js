@@ -69,15 +69,67 @@ export function nuevoProyecto() {
     mefi: { items: [] },
     dafo: { cruzado: [] },
     came: {},
+    nose: {},
     estrategias: [],
     mpec: { seleccion: [], afecta: {}, pa: {}, elegidas: [], modo: '', vision: {} },
     plan: { items: [], implementacion: { organizativo: '', humano: '', cultura: '', control: '' } },
   };
 }
 
+const PROHIBIDAS = ['__proto__', 'constructor', 'prototype'];
+const esObjeto = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+// Lo que termina dentro de atributos o cálculos solo puede tener estas formas.
+const IDS = new Set(['id', 'est', 'estId', 'a', 'b', 'cuad', 'tipo', 'area', 'dim']);
+const NUMEROS = new Set(['imp', 'cal', 'val', 'riesgo']);
+const MAPAS_NUMERICOS = new Set(['ratings', 'pa', 'vision', 'ms']);
+const TEXTOS = new Set(['texto', 'nombre', 'desc', 'nota']);
+const LISTAS_DE_VALORES = new Set(['seleccion', 'elegidas', 'sus']);
+
+const numero = (v) => (v === null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const seguro = (v) => String(v ?? '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 80);
+
+/** Limpia lo que venga de un archivo: un respaldo puede estar dañado o alterado. */
+function limpiar(v, clave = '', numerico = false) {
+  if (Array.isArray(v)) {
+    const out = v.map((x) => limpiar(x, clave, numerico));
+    return LISTAS_DE_VALORES.has(clave) ? out : out.filter(esObjeto);
+  }
+  if (esObjeto(v)) {
+    const out = {};
+    for (const [k, x] of Object.entries(v)) {
+      // «vision» es texto en la ficha y un mapa de números en la comparación.
+      if (!PROHIBIDAS.includes(k)) out[k] = limpiar(x, k, numerico || (MAPAS_NUMERICOS.has(k) && esObjeto(x)));
+    }
+    return out;
+  }
+  if (numerico || NUMEROS.has(clave)) return numero(v);
+  if (IDS.has(clave)) return v === null ? null : seguro(v);
+  if (TEXTOS.has(clave)) return String(v ?? '');
+  return v;
+}
+
+/** Deja cada parte con la forma esperada (lista, grupo o texto); lo que no calza se descarta. */
+function forma(base, v) {
+  if (Array.isArray(base)) return Array.isArray(v) ? v : base;
+  if (esObjeto(base)) {
+    if (!esObjeto(v)) return base;
+    const out = { ...v };
+    for (const k of Object.keys(base)) out[k] = forma(base[k], v[k]);
+    return out;
+  }
+  if (typeof base === 'string') return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : base;
+  if (typeof base === 'boolean') return typeof v === 'boolean' ? v : base;
+  return v === undefined ? base : v;
+}
+
 /** Completa campos que falten (por si se importa un respaldo de una versión anterior). */
-export function migrar(raw) {
+export function migrar(entrada) {
+  const limpio = limpiar(entrada);
   const base = nuevoProyecto();
+  const raw = forma({ ...base, perfil: { items: [] } }, limpio);
+  if (limpio.perfil === undefined) raw.perfil = base.perfil;
+  raw.id = seguro(limpio.id) || base.id;
+  raw.porter = { fuerzas: Object.fromEntries(Object.entries(base.porter.fuerzas).map(([k, f]) => [k, forma(f, raw.porter.fuerzas[k])])) };
   const p = { ...base, ...raw };
   p.ficha = { ...base.ficha, ...(raw.ficha || {}), abell: { ...base.ficha.abell, ...(raw.ficha?.abell || {}) } };
   p.porter = { fuerzas: { ...base.porter.fuerzas, ...(raw.porter?.fuerzas || {}) } };
@@ -93,6 +145,7 @@ export function migrar(raw) {
 /* ---- acceso por ruta: "pestel.items.@abc.val" ( @id busca por id en un arreglo ) ---- */
 
 function paso(obj, seg) {
+  if (PROHIBIDAS.includes(seg)) return undefined;
   if (Array.isArray(obj) && seg.startsWith('@')) return obj.find((x) => x.id === seg.slice(1));
   return obj?.[seg];
 }
@@ -104,6 +157,7 @@ export function leer(obj, ruta) {
 export function escribir(obj, ruta, valor) {
   const segs = ruta.split('.');
   const ultimo = segs.pop();
+  if ([...segs, ultimo].some((x) => PROHIBIDAS.includes(x))) return false;
   let padre = obj;
   for (const seg of segs) {
     let sig = paso(padre, seg);

@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { escribir, migrar, nuevoProyecto } from '../src/engine/estado.js';
+import { marcarNoSe, sinResponder } from '../src/engine/pendientes.js';
+import { PASOS } from '../src/engine/progreso.js';
+import { porqueIdea } from '../src/engine/porque.js';
+import { proyectoEjemploCompleto } from '../src/data/ejemplo.js';
+import { diagnostico } from '../src/engine/diagnostico.js';
+
+test('un respaldo dañado o alterado queda con una forma segura', () => {
+  const p = migrar({ id: '"><img src=x>', ficha: { negocio: 5, abell: 'x' }, pestel: { items: 5 }, mefe: { items: [7, { id: 'a"b', tipo: '<b>', imp: '"><i>', cal: 3 }] }, estrategias: 'no' });
+  assert.match(p.id, /^[\w:-]+$/);
+  assert.equal(p.ficha.negocio, '5');
+  assert.deepEqual(p.pestel.items, []);
+  assert.deepEqual(p.estrategias, []);
+  assert.deepEqual(p.mefe.items, [{ id: 'ab', tipo: 'b', imp: null, cal: 3 }]);
+  assert.doesNotThrow(() => diagnostico(p));
+});
+
+test('el ejemplo completo no cambia al guardarlo y cargarlo', () => {
+  const s = proyectoEjemploCompleto();
+  assert.deepEqual(migrar(JSON.parse(JSON.stringify(s))), JSON.parse(JSON.stringify(s)));
+});
+
+test('escribir no toca el prototipo', () => {
+  assert.equal(escribir(nuevoProyecto(), '__proto__.x', 1), false);
+  assert.equal({}.x, undefined);
+});
+
+test('«No sé» queda en la lista de pendientes y la CAME no es un paso', () => {
+  const s = nuevoProyecto();
+  s.pestel.items.push({ id: 'p1', dim: 'P', texto: 'Cambio', val: null });
+  marcarNoSe(s, 'pes:p1');
+  assert.equal(sinResponder(s).find((x) => x.texto === 'Cambio').noSe, true);
+  assert.equal(PASOS.some((p) => p.id === 'came'), false);
+});
+
+test('cada idea del ejemplo dice de dónde sale', () => {
+  const s = proyectoEjemploCompleto();
+  for (const e of s.estrategias) assert.ok(porqueIdea(s, e.id, s.estrategias).origen);
+});

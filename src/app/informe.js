@@ -1,5 +1,7 @@
 // Informe completo del diagnóstico: HTML que sirve tanto para la pantalla como para exportar.
-import { CON_PLAN } from '../engine/progreso.js';
+import { CON_CAME, CON_PLAN } from '../engine/progreso.js';
+import { sinResponder } from '../engine/pendientes.js';
+import { AVISO_PROPUESTA } from './datos.js';
 import { esc, chip } from './dom.js';
 import { perfilChart, barras, medidor14, medidor10 } from './charts.js';
 import { diagnostico, resumenEjecutivo, pendientes } from '../engine/diagnostico.js';
@@ -25,6 +27,7 @@ export function informeHTML(s, d = diagnostico(s)) {
   out.push(`<h1>Diagnóstico estratégico: ${esc(f.negocio || 'Negocio sin nombre')}</h1>
   <p class="r-meta">${[f.rubro, f.comuna && `Comuna de ${f.comuna}`, f.emprendedor && f.emprendedor, hoy()].filter(Boolean).map(esc).join(' · ')}</p>`);
   if (s.ejemplo) out.push('<div class="r-aviso">Este informe usa un caso ficticio de demostración.</div>');
+  out.push(`<div class="r-aviso">${AVISO_PROPUESTA}</div>`);
 
   // Resumen
   const res = resumenEjecutivo(s, d);
@@ -98,10 +101,10 @@ export function informeHTML(s, d = diagnostico(s)) {
   out.push('<h3>4.2 DAFO cruzado</h3>');
   const cz = s.dafo.cruzado.filter((x) => texto(x.texto));
   out.push(cz.length ? CUADRANTES.map((q) => { const e = cz.filter((x) => x.cuad === q.clave); return e.length ? `<p><b>${esc(q.nombre)}</b> (${esc(q.sub)})</p>${ul(e.map((x) => esc(x.texto)))}` : ''; }).join('') : '<p>Sin estrategias cruzadas.</p>');
-  out.push('<h3>4.3 Matriz CAME</h3>');
+  if (CON_CAME) out.push('<h3>4.3 Matriz CAME</h3>');
   const camePorGrupo = GRUPOS_CAME.map((g) => ({ g, items: d.factores[g.clave].filter((x) => texto(s.came[x.id])) })).filter((x) => x.items.length);
-  out.push(camePorGrupo.length ? camePorGrupo.map(({ g, items }) => `<p><b>${g.letra} · ${esc(g.nombre)}</b></p>${ul(items.map((x) => `${esc(x.texto)}: ${esc(s.came[x.id])}`))}`).join('') : '<p>Sin acciones.</p>');
-  out.push('<h3>4.4 Alternativas y MPEC</h3>');
+  if (CON_CAME) out.push(camePorGrupo.length ? camePorGrupo.map(({ g, items }) => `<p><b>${g.letra} · ${esc(g.nombre)}</b></p>${ul(items.map((x) => `${esc(x.texto)}: ${esc(s.came[x.id])}`))}`).join('') : '<p>Sin acciones.</p>');
+  out.push(`<h3>${CON_CAME ? '4.4' : '4.3'} Alternativas y MPEC</h3>`);
   if (s.estrategias.length) out.push(tabla(['Alternativa', 'Nivel'], s.estrategias.map((e) => `<tr>${td(esc(e.nombre))}${td(esc(NIVELES_ESTRATEGIA.find((n) => n.v === e.nivel)?.t.split(' (')[0] || '–'))}</tr>`)));
   if (d.mpec.factoresAplicados) {
     const es = d.mpec.ranking.map((r) => ({ id: r.id, nombre: r.nombre }));
@@ -122,6 +125,9 @@ export function informeHTML(s, d = diagnostico(s)) {
     const impl = s.plan.implementacion;
     if (Object.values(impl).some(texto)) out.push(`<h3>Condiciones para implementar</h3>${ul([impl.organizativo && `<b>Organización:</b> ${esc(impl.organizativo)}`, impl.humano && `<b>Personas:</b> ${esc(impl.humano)}`, impl.cultura && `<b>Cultura:</b> ${esc(impl.cultura)}`, impl.control && `<b>Control:</b> ${esc(impl.control)}`].filter(Boolean))}`);
   }
+
+  const sin = sinResponder(s);
+  if (sin.length) out.push(`<h2>Lo que quedó sin responder</h2>${ul(sin.map((x) => `${esc(x.tema)}: ${esc(x.texto)}${x.noSe ? ' <b>(No sé)</b>' : ''}`))}<p class="fuente">No suma en los cálculos.</p>`);
 
   out.push(`<h2>Notas del método</h2><p class="fuente">Todos los cálculos se hacen con las fórmulas del modelo de Fred David vistas en el ramo de Estrategia Empresarial: ponderado = peso × calificación; MEFE y MEFI van de 1 a 4 con promedio 2,50; la atractividad de la industria es 10 − riesgo esperado; en la MPEC, PTA = peso × puntaje de atracción. Cuando la comparación se responde con preguntas, la idea marcada en un factor recibe 4 puntos de atracción y las demás 2 (adaptación propia de esta herramienta), y se pregunta por los dos factores de mayor peso de cada tipo. La herramienta propone estrategias; no asegura sus resultados. Las valoraciones son juicios de quien hizo el diagnóstico: el resultado es tan bueno como la información que se ingresó.</p>`);
   return `<div class="r-doc">${out.join('\n')}</div>`;

@@ -15,6 +15,9 @@ import { iniciarGuia } from '../engine/guiado.js';
 import { montarEtapa, accionesEtapa, etapaHTML, etapaRefrescar, tituloEtapa } from './etapa.js';
 import { panelHTMLEtapas } from './panel.js';
 import { iniciarTema, accionesTema } from './tema.js';
+import { avisoAceptado, aceptarAviso, avisoHTML, borrarAlmacen, confirmarBorrado, datosHTML } from './datos.js';
+import { encuestaHTML, textoEnvio } from './encuesta.js';
+import { irA } from '../engine/etapas.js';
 import { portadaHTML, portadaPostRender, accionesPortada } from './portada.js';
 import tokensCss from '../styles/tokens.css';
 import reporteCss from '../styles/report.css';
@@ -62,7 +65,12 @@ montarEtapa({
   tocar: () => tocar(),
   ir: (id) => ir(id),
   enEtapa: () => vista === 'etapa',
+  volver: (fn) => volver(fn),
 });
+// Sin servidor no hay a quién avisar: se anota en el propio diagnóstico cuánto toma cada etapa.
+let reloj = null;
+const enc = { paso: 'preguntas', acepta: false, de: null };
+const equipo = () => (window.matchMedia?.('(pointer: coarse)').matches ? 'celular o tableta' : 'computador');
 let downloadsFn = null;
 let timerGuardar = null;
 let timerSide = null;
@@ -193,14 +201,38 @@ function restaurarFoco(f) {
   }
 }
 
+function medir(s) {
+  if (reloj) {
+    const p = store().proyectos[reloj.id];
+    // Se descarta el tiempo sobre 3 minutos en una pantalla: la persona probablemente se fue.
+    if (p) p.uso = { ...p.uso, ms: { ...p.uso?.ms, [reloj.etapa]: (p.uso?.ms?.[reloj.etapa] || 0) + Math.min(Date.now() - reloj.t, 180000) } };
+  }
+  reloj = vista === 'etapa' && s ? { id: s.id, etapa: s.ui.etapa, t: Date.now() } : null;
+}
+
 function render({ resetScroll = false } = {}) {
   iaAntesDeRender();
   const foco = guardarFoco();
   const y = window.scrollY;
   const s = activo();
-  if (vista !== 'inicio' && !s) vista = 'inicio';
+  if (vista !== 'inicio' && vista !== 'datos' && !s) vista = 'inicio';
   if (vista === 'guia' && s.ui.modo !== 'guiado') vista = 'panel';
-  if (vista === 'guia') {
+  medir(s);
+  // Antes de trabajar con un diagnóstico propio hay que aceptar el aviso.
+  if (s && !s.ejemplo && vista !== 'inicio' && vista !== 'datos' && !avisoAceptado()) {
+    $app.innerHTML = avisoHTML();
+    document.title = 'Antes de empezar';
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (vista === 'datos') {
+    $app.innerHTML = datosHTML(Object.values(store().proyectos));
+    document.title = 'Tus datos';
+  } else if (vista === 'encuesta') {
+    if (enc.de !== s.id) Object.assign(enc, { paso: 'preguntas', acepta: false, de: s.id });
+    $app.innerHTML = encuestaHTML(s, { ...enc, equipo: equipo() });
+    document.title = 'Encuesta';
+  } else if (vista === 'guia') {
     $app.innerHTML = guiaHTML(s);
     document.title = `Modo guiado · ${s.ficha.negocio || 'Diagnóstico'}`;
     guiaPostRender();
@@ -253,7 +285,7 @@ function refrescarLive() {
   const s = activo();
   if (vista === 'guia') return guiaRefrescar();
   if (vista === 'etapa') return etapaRefrescar();
-  if (vista === 'panel') return;
+  if (vista === 'panel' || vista === 'encuesta' || vista === 'datos') return;
   const m = MODULOS[vista];
   if (!s || !m) return;
   if (m.lives) {
@@ -299,15 +331,51 @@ function commit(full) {
   else refrescarLive();
 }
 
-function ir(id) {
-  vista = id;
+/** Cada pantalla queda en el historial, para que «Volver» y el botón atrás del celular funcionen igual. */
+function anotarHistoria() {
   try {
-    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    const s = activo();
+    const e = vista === 'etapa' ? s?.ui.etapa : undefined;
+    const p = e ? s.ui.pos?.[e] : undefined;
+    const k = e ? `etapa:${e}:${p}` : vista;
+    const h = history.state;
+    const estado = { k, v: vista, e, p, ant: h?.k === k ? h.ant : h?.k || null };
+    if (!h || h.k === k) history.replaceState(estado, '', '#' + vista);
+    else history.pushState(estado, '', '#' + vista);
   } catch {
     /* algunos marcos no permiten cambiar la dirección */
   }
+}
+
+function ir(id) {
+  vista = id;
+  anotarHistoria();
   render({ resetScroll: true });
 }
+
+/** Vuelve a la pantalla anterior; si no hay historial, hace lo que indique `fn`. */
+function volver(fn) {
+  const s = activo();
+  if (s && vista === 'etapa') s.uso = { ...s.uso, atras: (s.uso?.atras || 0) + 1 };
+  let hay = false;
+  try {
+    hay = !!history.state?.ant;
+  } catch {
+    /* sin historial */
+  }
+  if (hay) history.back();
+  else fn();
+}
+
+window.addEventListener('popstate', (ev) => {
+  const h = ev.state;
+  if (!h?.v) return;
+  const s = activo();
+  vista = h.v;
+  if (h.v === 'etapa' && !(s && h.p && irA(s, h.e, h.p))) vista = 'panel';
+  tocar();
+  render({ resetScroll: true });
+});
 
 /* ------------------------------------------------------------------ */
 /* Inicio                                                              */
@@ -504,9 +572,71 @@ const ACCIONES = {
     const html = documentoExportable(s, tokensCss, reporteCss);
     await guardarArchivo(`diagnostico-${slug(s.ficha.negocio)}.html`, html, 'Informe en HTML');
   },
-  async descargarRespaldo() {
+  async descargarRespaldo(el) {
+    const s = store().proyectos[el?.dataset.id] || activo();
+    await guardarArchivo(`respaldo-${slug(s.ficha.negocio)}.json`, toJSONProyecto(s), 'Copia');
+  },
+  /* aviso y datos */
+  avisoAceptar() {
+    aceptarAviso();
+    render({ resetScroll: true });
+  },
+  volverAtras() {
+    volver(() => ir(activo() ? 'panel' : 'inicio'));
+  },
+  borrarTodoPedir() {
+    document.getElementById('borrar-todo').innerHTML = confirmarBorrado();
+  },
+  borrarTodo() {
+    clearTimeout(timerGuardar);
+    borrarAlmacen();
+    accionesIA.iaOlvidar?.();
+    const d = store();
+    d.proyectos = {};
+    d.activo = null;
+    reloj = null;
+    ir('inicio');
+  },
+  /* encuesta */
+  encSus(el) {
     const s = activo();
-    await guardarArchivo(`respaldo-${slug(s.ficha.negocio)}.json`, toJSONProyecto(s), 'Respaldo');
+    const sus = [...(s.encuesta?.sus || [])];
+    sus[Number(el.dataset.i)] = Number(el.dataset.v);
+    s.encuesta = { ...s.encuesta, sus };
+    commit(true);
+  },
+  encParte(el) {
+    const s = activo();
+    const partes = { ...s.encuesta?.partes };
+    partes[el.dataset.i] = !partes[el.dataset.i];
+    s.encuesta = { ...s.encuesta, partes };
+    commit(true);
+  },
+  encAyuda(el) {
+    const s = activo();
+    s.encuesta = { ...s.encuesta, ayuda: el.dataset.v };
+    commit(true);
+  },
+  encRevisar() {
+    Object.assign(enc, { paso: 'revisar', acepta: false });
+    render({ resetScroll: true });
+  },
+  encVolver() {
+    Object.assign(enc, { paso: 'preguntas', acepta: false });
+    render({ resetScroll: true });
+  },
+  encAceptar(el) {
+    enc.acepta = el.checked;
+    render();
+  },
+  async encCopiar() {
+    const msg = document.getElementById('msg-export');
+    try {
+      await navigator.clipboard.writeText(textoEnvio(activo(), equipo()));
+      msg.textContent = 'Copiado. Pégalo en un correo y envíalo.';
+    } catch {
+      msg.textContent = 'Tu navegador no permitió copiar. Selecciona el texto de arriba y cópialo.';
+    }
   },
   async copiarInforme() {
     const msg = document.getElementById('msg-export');
@@ -550,7 +680,7 @@ async function guardarArchivo(nombre, contenido, etiqueta) {
   if (downloadsFn) {
     try {
       const r = await downloadsFn.save({ filename: nombre, data: contenido });
-      msg.textContent = r.status === 'saved' ? `${etiqueta} guardado.` : `${etiqueta} enviado.`;
+      msg.textContent = `${etiqueta} ${r.status === 'saved' ? 'guardada' : 'enviada'}. Tiene los datos de tu negocio; compártela solo con quien quieras.`;
       return;
     } catch (e) {
       if (e && e.code === 'declined') {
@@ -558,6 +688,17 @@ async function guardarArchivo(nombre, contenido, etiqueta) {
         return;
       }
     }
+  }
+  // En la página web se descarga como cualquier archivo. Dentro de Claude sin permiso de descarga, se muestra el texto.
+  if (!window.claude?.use) {
+    const url = URL.createObjectURL(new Blob([contenido], { type: nombre.endsWith('.json') ? 'application/json' : 'text/html' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    msg.textContent = `${etiqueta} en tus descargas como ${nombre}. Tiene los datos de tu negocio; compártelo solo con quien quieras.`;
+    return;
   }
   msg.innerHTML = '';
   const aviso = document.createElement('div');
@@ -644,8 +785,9 @@ window.addEventListener('pagehide', () => {
 
 window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
-  if (h && h !== vista && (h === 'inicio' || h === 'panel' || h === 'guia' || h === 'etapa' || h === 'pasos' || MODULOS[h])) {
+  if (h && h !== vista && (['inicio', 'panel', 'guia', 'etapa', 'pasos', 'datos', 'encuesta'].includes(h) || Object.hasOwn(MODULOS, h))) {
     vista = h;
+    anotarHistoria();
     render({ resetScroll: true });
   }
 });
@@ -657,7 +799,8 @@ window.addEventListener('hashchange', () => {
 function arrancar(hot) {
   cargar(hot && hot.store);
   const h = location.hash.slice(1);
-  if (h && (MODULOS[h] || ['panel', 'guia', 'etapa', 'pasos'].includes(h)) && activo()) vista = h;
+  if (h && (((Object.hasOwn(MODULOS, h) || ['panel', 'guia', 'etapa', 'pasos', 'encuesta'].includes(h)) && activo()) || h === 'datos')) vista = h;
+  anotarHistoria();
   render();
   try {
     window.claude?.hot?.snapshot?.(() => ({ store: datos() }));

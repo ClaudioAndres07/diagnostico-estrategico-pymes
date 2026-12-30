@@ -45,6 +45,7 @@ async function paso(nombre, fn) {
 }
 
 async function nuevaPagina(url, ctx) {
+  await ctx.addInitScript(() => { try { localStorage.setItem('dep.aviso.v1', 'prueba'); } catch {} });
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource|example\.com/.test(m.text())) errores.push(m.text()); });
   page.on('pageerror', (e) => errores.push('pageerror: ' + e.message));
@@ -150,12 +151,14 @@ await paso('cancelar una consulta en curso', async () => {
 await paso('la clave no está en el almacenamiento ni en respaldo ni en informe exportado', async () => {
   const ls = await page.evaluate(() => JSON.stringify({ ...localStorage }));
   assert.ok(!ls.includes(CLAVE), 'localStorage');
-  await page.click('[data-act="descargarRespaldo"]');
-  await page.waitForSelector('#msg-export textarea');
-  assert.ok(!(await page.inputValue('#msg-export textarea')).includes(CLAVE), 'respaldo');
-  await page.click('[data-act="descargarInforme"]');
-  await page.waitForFunction(() => document.querySelector('#msg-export textarea')?.value.includes('<html'));
-  assert.ok(!(await page.inputValue('#msg-export textarea')).includes(CLAVE), 'informe');
+  const archivo = async (act) => {
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click(`[data-act="${act}"] >> nth=0`)]);
+    return readFileSync(await d.path(), 'utf8');
+  };
+  assert.ok(!(await archivo('descargarRespaldo')).includes(CLAVE), 'respaldo');
+  const informe = await archivo('descargarInforme');
+  assert.ok(informe.includes('<html'));
+  assert.ok(!informe.includes(CLAVE), 'informe');
 });
 
 await paso('sin «recordar», al recargar la clave se perdió', async () => {

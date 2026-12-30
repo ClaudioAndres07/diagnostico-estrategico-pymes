@@ -113,6 +113,10 @@ export function panelHTMLEtapas(s) {
       <div class="p-arriba">${heroe(s, lista, actual)}${resultado(s)}</div>
       <h2 class="sr">Las etapas</h2>
       <div class="p-etapas">${tarjetas}</div>
+      <section class="p-datos"><h2>Tu información</h2>
+        <p>Queda guardada en este equipo. Guarda una copia para no perderla.</p>
+        <div class="acciones"><button type="button" class="btn sec" data-act="descargarRespaldo">Guardar mi copia</button><button type="button" class="btn sec" data-go="datos">Dónde quedan mis datos</button></div>
+        <div id="msg-export" role="status" class="fuente"></div></section>
       <button type="button" class="guia-link" data-go="pasos">Ver los ${PASOS.length} pasos y sus tablas</button>
     </main>
   </div>`;

@@ -63,9 +63,9 @@ export function portadaHTML({ lista, cantidad, almacen }) {
     <h2>Lo que te llevas</h2>
     <p>Sigue el modelo de dirección estratégica de Fred David.</p>
     <ul class="recibes">
-      <li><b>Primer resultado</b><span>Matrices MEFE y MEFI: cuánto aprovechas tu entorno y qué tan fuerte estás por dentro.</span></li>
-      <li><b>Estrategias posibles</b><span>Cruces DAFO y CAME a partir de tus propias respuestas.</span></li>
-      <li><b>Prioridad</b><span>La matriz MPEC compara las estrategias y muestra cuál conviene primero.</span></li>
+      <li><b>Primer resultado</b><span>Dos puntajes: cuánto aprovechas lo que pasa afuera y qué tan fuerte estás por dentro.</span></li>
+      <li><b>Estrategias posibles</b><span>Ideas que unen tus puntos fuertes y débiles con lo que pasa afuera.</span></li>
+      <li><b>Prioridad</b><span>Comparas tus ideas con preguntas cortas y ves cuál conviene primero.</span></li>
       <li><b>Informe</b><span>La estrategia propuesta y el porqué, en un informe que puedes descargar.</span></li>
     </ul>
   </section>
@@ -96,8 +96,8 @@ export function portadaHTML({ lista, cantidad, almacen }) {
         </ul></div>
       </div>
     </section>
-    <div class="acciones"><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><label class="btn sec" style="cursor:pointer">Cargar un respaldo<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
-    ${almacen ? '<p class="fuente">Tus respuestas se guardan en este navegador y solo salen de él si tú conectas una IA. Para llevarlas a otro equipo, descarga el respaldo desde el paso «Informe».</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Descarga un respaldo desde el paso «Informe» para no perder tu trabajo.</div>'}
+    <div class="acciones"><button type="button" class="btn sec" data-go="datos">Tus datos</button><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><label class="btn sec" style="cursor:pointer">Cargar mi copia<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
+    ${almacen ? '<p class="fuente">Tus respuestas se guardan en este navegador y solo salen de él si tú conectas una IA. Puedes guardar una copia, cargarla en otro equipo o borrar todo.</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Guarda tu copia para no perder tu trabajo.</div>'}
   </footer>
 
   <div class="dock" id="dock" hidden><span id="dock-n">01</span><span id="dock-t">Por qué</span><button type="button" class="btn manteca mini" data-act="guiaIniciar">Comenzar</button></div>
