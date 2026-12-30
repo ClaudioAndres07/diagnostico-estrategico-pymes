@@ -5,9 +5,9 @@ import { escenaPortada, escenasPorQue } from './ilustraciones.js';
 import { iniciarPintura, completarPintura, detenerPintura } from './pintar.js';
 
 const PREGUNTAS = [
-  { q: '¿Qué podría quitarle clientes este año?', r: 'Muchas veces se sabe cuando ya se fueron.', d: 'Abre un local cercano, suben los costos o cambian las costumbres, y no hubo tiempo de prepararse.' },
-  { q: '¿En qué es mejor que otros, y en qué no?', r: 'Se trabaja todo el día sin saber qué falla.', d: 'Mientras se atiende lo urgente, lo que hace perder ventas sigue igual.' },
-  { q: 'Si solo pudieras hacer una cosa, ¿cuál sería?', r: 'Muchas ideas, pocos recursos y poco tiempo.', d: 'Si elige sin un criterio, puede gastar meses en lo que no correspondía.' },
+  { q: '¿Qué podría quitarle clientes este año?', r: 'Muchos lo descubren cuando ya han perdido clientes.', d: 'Abre un local cercano, suben los costos o cambian las costumbres, y no hubo tiempo de prepararse.' },
+  { q: '¿En qué es mejor que otros, y en qué no?', r: 'Se trabaja mucho, pero no está claro qué falla.', d: 'Mientras se atiende lo urgente, lo que hace perder ventas sigue igual.' },
+  { q: 'Si solo pudiera hacer una cosa, ¿cuál sería?', r: 'Muchas ideas, pocos recursos y poco tiempo.', d: 'Si elige sin un criterio, puede gastar meses en lo que no correspondía.' },
 ];
 
 const SECCIONES = [
@@ -50,7 +50,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
   </section>
 
   <section class="seccion revelar" id="como" data-seccion="como">
-    <h2>Se responde de a poco. El análisis se arma solo.</h2>
+    <h2>Responda paso a paso y obtenga su análisis.</h2>
     <p>No hay que saber qué es una matriz. La herramienta pregunta en palabras simples y hace los cálculos.</p>
     <div class="bloques">
       <article class="bloque salvia"><b class="num">01</b><h3>Responda</h3><p>Una pregunta por pantalla, con ideas de su rubro para elegir. Puede saltar y volver.</p></article>
