@@ -32,7 +32,7 @@ export function informeHTML(s, d = diagnostico(s)) {
   // Resumen
   const res = resumenEjecutivo(s, d);
   out.push('<h2>Resumen ejecutivo</h2>');
-  out.push(res.length ? `<ul class="r-resumen">${res.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>Completa más pasos del diagnóstico para ver el resumen.</p>');
+  out.push(res.length ? `<ul class="r-resumen">${res.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>Complete más pasos del diagnóstico para ver el resumen.</p>');
   const pend = pendientes(d);
   if (pend.length) {
     const nombre = (id) => PASOS.find((p) => p.id === id)?.corto || id;

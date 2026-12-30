@@ -12,7 +12,7 @@ export const CON_CAME = false;
 export const enRecorrido = (id) => (CON_PLAN || id !== 'plan') && (CON_CAME || id !== 'came');
 
 const TODOS_LOS_PASOS = [
-  { id: 'ficha', min: 8, fase: 'Tu negocio', titulo: 'Ficha del negocio', corto: 'Ficha' },
+  { id: 'ficha', min: 8, fase: 'Su negocio', titulo: 'Ficha del negocio', corto: 'Ficha' },
   { id: 'pestel', min: 15, fase: 'Auditoría externa', titulo: 'Entorno general', corto: 'Entorno general' },
   { id: 'porter', min: 8, fase: 'Auditoría externa', titulo: 'Industria y competidores', corto: 'Industria' },
   { id: 'mpc', min: 10, fase: 'Auditoría externa', titulo: 'Perfil competitivo', corto: 'Competidores' },
@@ -80,7 +80,7 @@ export function progreso(s) {
 
   const sel = estrategiasMPEC(s);
   const mp = compararIdeas(s, sel);
-  r.mpec = sel.length < 2 ? { estado: 'vacio', detalle: 'Necesitas al menos 2 alternativas' } : mp.completa ? { estado: 'completo', detalle: `Mejor: ${mp.ranking[0].nombre}` } : mp.factoresAplicados ? { estado: 'parcial', detalle: mp.sinResponder ? `${mp.sinResponder} preguntas por responder` : `${mp.pendientes} puntajes por completar` } : { estado: 'vacio', detalle: 'Sin puntajes' };
+  r.mpec = sel.length < 2 ? { estado: 'vacio', detalle: 'Se necesitan al menos 2 alternativas' } : mp.completa ? { estado: 'completo', detalle: `Mejor: ${mp.ranking[0].nombre}` } : mp.factoresAplicados ? { estado: 'parcial', detalle: mp.sinResponder ? `${mp.sinResponder} preguntas por responder` : `${mp.pendientes} puntajes por completar` } : { estado: 'vacio', detalle: 'Sin puntajes' };
 
   const pl = s.plan.items.filter((i) => T(objetivoTexto(i)) || i.acciones.some((a) => T(a.texto)));
   const plOk = pl.filter((i) => T(objetivoTexto(i)) && T(i.meta) && i.acciones.some((a) => T(a.texto)));

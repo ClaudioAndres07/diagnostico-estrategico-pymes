@@ -91,7 +91,7 @@ function tocar() {
   timerGuardar = setTimeout(() => {
     const ok = guardar();
     const g2 = document.getElementById('guardado');
-    if (g2) g2.textContent = ok ? 'Guardado en este navegador' : 'No se pudo guardar. Descarga un respaldo.';
+    if (g2) g2.textContent = ok ? 'Guardado en este navegador' : 'No se pudo guardar. Descargue un respaldo.';
   }, 350);
 }
 
@@ -118,7 +118,7 @@ function lateral(s) {
     const e = pr[p.id].estado;
     return `${cab}<button type="button" class="paso" data-go="${p.id}" ${vista === p.id ? 'aria-current="step"' : ''}>${estadoPunto(e)}<span>${esc(p.corto)}<small>${esc(pr[p.id].detalle)}</small></span></button>`;
   }).join('');
-  return `<nav aria-label="Pasos del diagnóstico"><button type="button" class="paso panel-link" data-go="panel" ${vista === 'panel' ? 'aria-current="step"' : ''}><span>Tu diagnóstico</span><span class="pct">${pctGlobal(pr)}%</span></button>${items}</nav>`;
+  return `<nav aria-label="Pasos del diagnóstico"><button type="button" class="paso panel-link" data-go="panel" ${vista === 'panel' ? 'aria-current="step"' : ''}><span>Su diagnóstico</span><span class="pct">${pctGlobal(pr)}%</span></button>${items}</nav>`;
 }
 
 function cabecera(s) {
@@ -147,7 +147,7 @@ function reqsHTML(s) {
 
 function barraEstado(s) {
   const r = resumenRequisitos(requisitos(s)[vista] || []);
-  return r.completo ? '<b>Paso completo.</b> Puedes seguir.' : `Faltan <b>${r.total - r.ok}</b> requisito(s) en este paso. Puedes avanzar y volver cuando quieras.`;
+  return r.completo ? '<b>Paso completo.</b> Puede continuar.' : `Faltan <b>${r.total - r.ok}</b> requisito(s) en este paso. Puede avanzar y volver cuando quiera.`;
 }
 
 function barraAccion(s, id) {
@@ -162,7 +162,7 @@ function pasoHTML(s) {
   const p = PASOS.find((x) => x.id === vista);
   const m = MODULOS[vista];
   const pr = progreso(s);
-  return `<p class="fase">${esc(p.fase)} · paso ${PASOS.indexOf(p) + 1} de ${PASOS.length}</p><h1 class="pagina-titulo">${esc(p.titulo)}</h1>${fasesBarra(pr)}<div class="meta-paso"><span>Tiempo estimado: unos ${p.min} min</span><span>Se guarda solo mientras escribes</span></div><p class="intro">${esc(m.intro)}</p>${reqsHTML(s)}${m.render(s, ctx)}${barraAccion(s, vista)}`;
+  return `<p class="fase">${esc(p.fase)} · paso ${PASOS.indexOf(p) + 1} de ${PASOS.length}</p><h1 class="pagina-titulo">${esc(p.titulo)}</h1>${fasesBarra(pr)}<div class="meta-paso"><span>Tiempo estimado: unos ${p.min} min</span><span>Se guarda solo mientras escribe</span></div><p class="intro">${esc(m.intro)}</p>${reqsHTML(s)}${m.render(s, ctx)}${barraAccion(s, vista)}`;
 }
 
 function panelHTML(s) {
@@ -171,8 +171,8 @@ function panelHTML(s) {
   const faltan = PASOS.filter((p) => pr[p.id].estado !== 'completo' && p.id !== 'informe');
   const mins = faltan.reduce((a, p) => a + p.min, 0);
   const cta = sig
-    ? `<div class="cta-continuar"><div class="tx"><small>${faltan.length === PASOS.length - 1 ? 'Empieza por aquí' : 'Sigue donde te quedaste'}</small><b>${esc(sig.titulo)}</b><small>Quedan ${faltan.length} paso(s), unos ${mins} min en total</small></div><button type="button" class="btn" data-go="${sig.id}">Continuar →</button></div>`
-    : '<div class="cta-continuar"><div class="tx"><small>Terminaste todos los pasos</small><b>Tu informe está listo</b></div><button type="button" class="btn" data-go="informe">Ver el informe →</button></div>';
+    ? `<div class="cta-continuar"><div class="tx"><small>${faltan.length === PASOS.length - 1 ? 'Comience aquí' : 'Continúe donde quedó'}</small><b>${esc(sig.titulo)}</b><small>Quedan ${faltan.length} paso(s), unos ${mins} min en total</small></div><button type="button" class="btn" data-go="${sig.id}">Continuar →</button></div>`
+    : '<div class="cta-continuar"><div class="tx"><small>Completó todos los pasos</small><b>Su informe está listo</b></div><button type="button" class="btn" data-go="informe">Ver el informe →</button></div>';
   const fases = FASES.map((f) => {
     const ps = PASOS.filter((p) => p.fase === f);
     const hechos = ps.filter((p) => pr[p.id].estado === 'completo').length;
@@ -180,7 +180,7 @@ function panelHTML(s) {
       .map((p) => `<button type="button" class="tarea" data-go="${p.id}">${estadoPunto(pr[p.id].estado)}<span class="nom">${esc(p.titulo)}<small>${esc(pr[p.id].detalle)}</small></span><span class="min">≈ ${p.min} min</span><span class="flecha" aria-hidden="true">→</span></button>`)
       .join('')}</section>`;
   }).join('');
-  return `<p class="fase">Panel</p><h1 class="pagina-titulo">${esc(s.ficha.negocio || 'Tu diagnóstico')}</h1><p class="intro">Aquí ves todo el recorrido. Puedes hacer los pasos en el orden que quieras, aunque el orden sugerido es el que va de arriba hacia abajo.</p>${guiaTarjetaPanel(s)}${cta}${fases}`;
+  return `<p class="fase">Panel</p><h1 class="pagina-titulo">${esc(s.ficha.negocio || 'Su diagnóstico')}</h1><p class="intro">Aquí ve todo el recorrido. Puede hacer los pasos en el orden que quiera, aunque el orden sugerido es el que va de arriba hacia abajo.</p>${guiaTarjetaPanel(s)}${cta}${fases}`;
 }
 
 function guardarFoco() {
@@ -221,7 +221,7 @@ function render(opciones) {
     reloj = null;
     dibujar(opciones);
     const msg = document.getElementById('msg-inicio');
-    if (msg) msg.textContent = 'No se pudo abrir ese diagnóstico porque sus datos están dañados. Puedes eliminarlo de la lista o cargar otra copia.';
+    if (msg) msg.textContent = 'No se pudo abrir ese diagnóstico porque sus datos están dañados. Puede eliminarlo de la lista o cargar otra copia.';
   }
 }
 
@@ -244,7 +244,7 @@ function dibujar({ resetScroll = false } = {}) {
   }
   if (vista === 'datos') {
     $app.innerHTML = datosHTML(Object.values(store().proyectos));
-    document.title = 'Tus datos';
+    document.title = 'Sus datos';
   } else if (vista === 'encuesta') {
     if (enc.de !== s.id) Object.assign(enc, { paso: 'preguntas', acepta: false, de: s.id });
     $app.innerHTML = encuestaHTML(s, { ...enc, equipo: equipo() });
@@ -259,7 +259,7 @@ function dibujar({ resetScroll = false } = {}) {
     iaPostRender();
   } else if (vista === 'panel') {
     $app.innerHTML = panelHTMLEtapas(s);
-    document.title = `Tu diagnóstico · ${s.ficha.negocio || 'Diagnóstico'}`;
+    document.title = `Su diagnóstico · ${s.ficha.negocio || 'Diagnóstico'}`;
   } else if (vista === 'informe') {
     // Los apartados que la persona abrió siguen abiertos si la pantalla se vuelve a dibujar.
     const abiertos = [...$app.querySelectorAll('.informe details[open]')].map((x) => x.className + (x.dataset.etapa || ''));
@@ -581,7 +581,7 @@ const ACCIONES = {
   pedirBorrar(el) {
     const caja = document.getElementById('proy-' + el.dataset.id);
     if (!caja || caja.querySelector('.confirmar')) return;
-    caja.insertAdjacentHTML('beforeend', `<div class="confirmar" role="alertdialog" aria-label="Confirmar eliminación">Se eliminará este diagnóstico de este navegador y no se puede deshacer. Si quieres conservarlo, primero descarga un respaldo.<div class="acciones"><button type="button" class="btn peligro mini" data-act="borrar" data-id="${el.dataset.id}">Sí, eliminar</button><button type="button" class="btn sec mini" data-act="cancelarBorrar">Cancelar</button></div></div>`);
+    caja.insertAdjacentHTML('beforeend', `<div class="confirmar" role="alertdialog" aria-label="Confirmar eliminación">Se eliminará este diagnóstico de este navegador y no se puede deshacer. Si quiere conservarlo, primero descargue un respaldo.<div class="acciones"><button type="button" class="btn peligro mini" data-act="borrar" data-id="${el.dataset.id}">Sí, eliminar</button><button type="button" class="btn sec mini" data-act="cancelarBorrar">Cancelar</button></div></div>`);
   },
   cancelarBorrar(el) {
     el.closest('.confirmar')?.remove();
@@ -659,9 +659,9 @@ const ACCIONES = {
     const msg = document.getElementById('msg-export');
     try {
       await navigator.clipboard.writeText(textoEnvio(activo(), equipo()));
-      msg.textContent = 'Copiado. Pégalo en un correo y envíalo.';
+      msg.textContent = 'Copiado. Péguelo en un correo y envíelo.';
     } catch {
-      msg.textContent = 'Tu navegador no permitió copiar. Selecciona el texto de arriba y cópialo.';
+      msg.textContent = 'Su navegador no permitió copiar. Seleccione el texto de arriba y cópielo.';
     }
   },
   async copiarInforme() {
@@ -677,7 +677,7 @@ const ACCIONES = {
       await navigator.clipboard.writeText(texto);
       msg.textContent = 'Texto del informe copiado.';
     } catch {
-      msg.textContent = 'Tu navegador no permitió copiar. Abre «Verlo en pantalla», selecciona el texto y cópialo.';
+      msg.textContent = 'Su navegador no permitió copiar. Abra «Verlo en pantalla», seleccione el texto y cópielo.';
     }
   },
   imprimirInforme() {
@@ -706,7 +706,7 @@ async function guardarArchivo(nombre, contenido, etiqueta) {
   if (downloadsFn) {
     try {
       const r = await downloadsFn.save({ filename: nombre, data: contenido });
-      msg.textContent = `${etiqueta} ${r.status === 'saved' ? 'guardada' : 'enviada'}. Tiene los datos de tu negocio; compártela solo con quien quieras.`;
+      msg.textContent = `${etiqueta} ${r.status === 'saved' ? 'guardada' : 'enviada'}. Tiene los datos de su negocio; compártala solo con quien usted decida.`;
       return;
     } catch (e) {
       if (e && e.code === 'declined') {
@@ -723,13 +723,13 @@ async function guardarArchivo(nombre, contenido, etiqueta) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    msg.textContent = `${etiqueta} en tus descargas como ${nombre}. Tiene los datos de tu negocio; compártelo solo con quien quieras.`;
+    msg.textContent = `${etiqueta} en sus descargas como ${nombre}. Tiene los datos de su negocio; compártalo solo con quien usted decida.`;
     return;
   }
   msg.innerHTML = '';
   const aviso = document.createElement('div');
   aviso.className = 'aviso';
-  aviso.textContent = 'Tu navegador no permite descargar desde esta página. Copia el contenido de abajo y pégalo en un archivo de texto con la extensión indicada: ' + nombre;
+  aviso.textContent = 'Su navegador no permite descargar desde esta página. Copie el contenido de abajo y péguelo en un archivo de texto con la extensión indicada: ' + nombre;
   const ta = document.createElement('textarea');
   ta.rows = 8;
   ta.readOnly = true;

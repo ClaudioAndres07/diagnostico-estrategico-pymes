@@ -23,7 +23,7 @@ export function area(ruta, valor, o = {}) {
 
 /** Lista desplegable. opciones: [[valor, texto], ...]. Cambia el dato y vuelve a dibujar el paso. */
 export function sel(ruta, valor, opciones, o = {}) {
-  const vac = o.vacio === undefined ? 'Elige una opción' : o.vacio;
+  const vac = o.vacio === undefined ? 'Seleccione una opción' : o.vacio;
   const ops = (vac === false ? [] : [['', vac]]).concat(opciones);
   return `<select data-b="${esc(ruta)}" data-fid="${esc(ruta)}" ${o.render ? 'data-r="1"' : ''} ${o.num ? 'data-num="1"' : ''} ${attrs({ 'aria-label': o.aria })}>${ops
     .map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(valor ?? '') ? 'selected' : ''}>${esc(t)}</option>`)

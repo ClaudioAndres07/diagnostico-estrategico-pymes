@@ -14,8 +14,8 @@ export const fila = (opciones, valor, act, datos, etiqueta) =>
 export const chip = (textoChip, elegido, act, datos = '') =>
   `<button type="button" class="guia-chip" aria-pressed="${elegido}" data-act="${act}" data-texto="${esc(textoChip)}" ${datos}>${esc(textoChip)}</button>`;
 
-export const propio = (act, datos = '', boton = 'Agregar', etiqueta = '¿Falta algo? Escríbelo') =>
-  `<div class="guia-propio"><label for="etapa-propio">${esc(etiqueta)}</label><div class="guia-propio-fila"><input id="etapa-propio" type="text" maxlength="140" autocomplete="off" placeholder="Escribe aquí"><button type="button" class="btn sec" data-act="${act}" ${datos}>${boton}</button></div></div>`;
+export const propio = (act, datos = '', boton = 'Agregar', etiqueta = '¿Falta algo? Escríbalo') =>
+  `<div class="guia-propio"><label for="etapa-propio">${esc(etiqueta)}</label><div class="guia-propio-fila"><input id="etapa-propio" type="text" maxlength="140" autocomplete="off" placeholder="Escriba aquí"><button type="button" class="btn sec" data-act="${act}" ${datos}>${boton}</button></div></div>`;
 
 /** Botón «No sé»: deja la pregunta anotada como pendiente en el informe. */
 export const noSe = (s, clave, rotulo = 'No sé') =>
@@ -24,7 +24,7 @@ export const noSe = (s, clave, rotulo = 'No sé') =>
 /** Ejemplo visible con el rubro de la persona (no desaparece al escribir). */
 export const ejemplo = (t) => `<p class="ejemplo"><b>Por ejemplo:</b> ${esc(t)}</p>`;
 
-export const porQue = (html, tecnico) => `<details class="por-que"><summary>¿Por qué te preguntamos esto?</summary>${html}${tecnico ? `<p class="fuente">En administración esto se llama ${tecnico}.</p>` : ''}</details>`;
+export const porQue = (html, tecnico) => `<details class="por-que"><summary>¿Por qué se lo preguntamos?</summary>${html}${tecnico ? `<p class="fuente">En administración esto se llama ${tecnico}.</p>` : ''}</details>`;
 
 export const eyebrow = (p, nombre) => `<p class="guia-tipo">${esc(nombre)}${p.de ? ` · ${p.n} de ${p.de}` : ''}</p>`;
 
@@ -66,7 +66,7 @@ export function faltan(s, etapaId, partesEtapa) {
 
 export function cuerpoComp(s) {
   const otros = empresasMPC(s).slice(1);
-  return `${titulo('¿Con quién compites?')}${ayudaQ(`Anota hasta ${MAX_COMPETIDORES} negocios que tus clientes podrían elegir en vez del tuyo.`)}
+  return `${titulo('¿Con quién compite?')}${ayudaQ(`Anote hasta ${MAX_COMPETIDORES} negocios que sus clientes podrían elegir en lugar del suyo.`)}
     ${otros.map((c) => `<div class="ficha-f"><div class="ficha-t"><b>${esc(c.nombre)}</b>${quitar('etapaQuitarComp', c.id, c.nombre)}</div></div>`).join('')}
     ${otros.length < MAX_COMPETIDORES ? propio('etapaPropioComp', '', 'Agregar', 'Nombre del negocio') : ''}`;
 }
@@ -83,11 +83,11 @@ export function cuerpoElegir(s, p) {
     const del = op.filter((o) => o.tipo === tipo);
     const n = del.filter((o) => o.elegido).length;
     return `<h2 class="grupo"><span class="etq ${tipo}">${nombre}</span> <small>${n} elegidas</small></h2>
-      <div class="guia-chips">${del.map((o) => chip(o.texto, o.elegido, 'etapaFactor', `data-m="${p.m}" data-tipo="${tipo}" data-origen="${esc(o.origen || '')}"`)).join('') || '<p class="vacio-msg">Nada todavía. Puedes escribirlo abajo.</p>'}</div>`;
+      <div class="guia-chips">${del.map((o) => chip(o.texto, o.elegido, 'etapaFactor', `data-m="${p.m}" data-tipo="${tipo}" data-origen="${esc(o.origen || '')}"`)).join('') || '<p class="vacio-msg">Nada todavía. Puede escribirlo abajo.</p>'}</div>`;
   };
-  return `${titulo(p.m === 'mefe' ? '¿Qué es lo que de verdad pesa?' : 'Por dentro, ¿qué es lo que más pesa?')}${ayudaQ('Salió de lo que respondiste. Deja entre 3 y 8 de cada lado.')}
+  return `${titulo(p.m === 'mefe' ? '¿Qué es lo que de verdad pesa?' : 'Dentro de su empresa, ¿qué es lo que más pesa?')}${ayudaQ('Surge de lo que respondió. Deje entre 3 y 8 de cada lado.')}
     ${GRUPOS[p.m].map(grupo).join('')}
-    <div class="guia-propio"><label for="etapa-propio">¿Falta algo? Escríbelo</label><input id="etapa-propio" type="text" maxlength="140" autocomplete="off" placeholder="Escribe aquí">
+    <div class="guia-propio"><label for="etapa-propio">¿Falta algo? Escríbalo</label><input id="etapa-propio" type="text" maxlength="140" autocomplete="off" placeholder="Escriba aquí">
     <div class="acciones">${GRUPOS[p.m].map(([tipo, , boton]) => `<button type="button" class="btn sec" data-act="etapaPropioFactor" data-m="${p.m}" data-tipo="${tipo}">${boton}</button>`).join('')}</div></div>`;
 }
 
@@ -98,8 +98,8 @@ export function cuerpoFac(s, p) {
   const it = s[p.m].items.find((x) => x.id === p.clave);
   const cal = OPCIONES_CAL[it.tipo];
   return `${eyebrow(p, TIPO[it.tipo])}${titulo(it.texto, true)}
-    <fieldset class="guia-pregunta"><legend>¿Qué tan importante es para tu negocio?</legend>${fila(NIVELES_IMP.map((n) => [n.v, n.t]), it.imp, 'etapaImp', `data-m="${p.m}" data-id="${it.id}" data-nk="fac:${it.id}"`, 'Importancia')}
-      ${it.imp !== null && !NIVELES_IMP.some((n) => n.v === it.imp) ? `<p class="fuente">Antes le pusiste ${it.imp} de 10. Si eliges un nivel, se reemplaza.</p>` : ''}</fieldset>
+    <fieldset class="guia-pregunta"><legend>¿Qué tan importante es para su negocio?</legend>${fila(NIVELES_IMP.map((n) => [n.v, n.t]), it.imp, 'etapaImp', `data-m="${p.m}" data-id="${it.id}" data-nk="fac:${it.id}"`, 'Importancia')}
+      ${it.imp !== null && !NIVELES_IMP.some((n) => n.v === it.imp) ? `<p class="fuente">Antes le asignó ${it.imp} de 10. Si elige un nivel, se reemplaza.</p>` : ''}</fieldset>
     <fieldset class="guia-pregunta"><legend>${esc(cal.pregunta)}</legend><div class="guia-opciones">${cal.op.map(([v, t]) => `<button type="button" class="guia-op" aria-pressed="${it.cal === v}" data-act="etapaCal" data-m="${p.m}" data-id="${it.id}" data-nk="fac:${it.id}" data-v="${v}">${esc(t)}</button>`).join('')}</div></fieldset>
     ${noSe(s, `fac:${it.id}`, 'No sé responder esto')}`;
 }

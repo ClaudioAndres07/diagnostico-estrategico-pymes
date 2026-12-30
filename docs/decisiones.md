@@ -76,3 +76,4 @@ El recorrido termina en las estrategias y el informe. El plan de acción queda e
 - Los respaldos se validan al cargar (forma, números e identificadores).
 - Respaldos dañados: `migrar()` repasa también cada elemento de listas y mapas; si aun así una pantalla falla, la app vuelve al inicio en vez de quedar en blanco.
 - Encuesta: se informa quién la recibe, para qué y cómo pedir su borrado. Se guarda hasta el 30 de septiembre de 2027 (decidido por Claudio).
+- Tono (30 dic): trato de «usted», frases cortas y sin coloquialismos; los botones hablan por la persona («Mis etapas»). Las frases SUS no se cambian.

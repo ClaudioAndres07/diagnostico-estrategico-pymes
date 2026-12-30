@@ -2,7 +2,7 @@
 import { etiquetaFactor } from './derivar.js';
 import { razones } from './preguntas.js';
 
-const NOMBRE = { F: 'tu fortaleza', D: 'tu debilidad', O: 'la oportunidad', A: 'la amenaza' };
+const NOMBRE = { F: 'su fortaleza', D: 'su debilidad', O: 'la oportunidad', A: 'la amenaza' };
 
 const CRUCE = { F: 'una fortaleza', D: 'una debilidad', O: 'una oportunidad', A: 'una amenaza' };
 
@@ -21,6 +21,6 @@ export function porqueIdea(s, id, ideas) {
     ? `Nace de unir ${partes.map(([n, t]) => `${n} «${sinPunto(t)}»`).join(' con ')}.`
     : esCruce(s, id)
       ? `Nace de unir ${[...esCruce(s, id)].map((t) => CRUCE[t]).join(' con ')}.`
-      : 'La escribiste tú.';
+      : 'La escribió usted.';
   return { origen, mejorEn: razones(s, id, ideas).slice(0, 3).map((f) => sinPunto(f.texto)) };
 }

@@ -16,6 +16,6 @@ const POR_RUBRO = {
   'Artesanía y manufactura': E('Llevarse algo hecho a mano con identidad local.', 'Turistas y personas que buscan regalos.', 'Fabricamos en taller y vendemos en ferias y redes.', 'Vender nuestros productos en tiendas de otras ciudades.', 'Crear una línea de recuerdos para hoteles y cruceros.'),
 };
 
-const GENERAL = E('Resolver algo que tus clientes necesitan seguido.', 'Personas o negocios que te compran más.', 'Cómo produces, atiendes y entregas.', 'Que el negocio funcione bien sin depender solo de ti.', 'Ofrecer algo nuevo a los clientes que ya tienes.');
+const GENERAL = E('Resolver algo que sus clientes necesitan seguido.', 'Personas o negocios que le compran más.', 'Cómo produce, atiende y entrega.', 'Que el negocio funcione bien sin depender solo de usted.', 'Ofrecer algo nuevo a sus clientes actuales.');
 
 export const ejemploRubro = (s) => POR_RUBRO[s.ficha.rubro] || GENERAL;

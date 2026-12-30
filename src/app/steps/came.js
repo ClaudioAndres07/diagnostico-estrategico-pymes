@@ -18,6 +18,6 @@ export default {
         .join('');
       return `<div class="tarjeta"><h3>${g.letra} · ${esc(g.nombre)}</h3><p class="sub">${esc(g.pregunta)} Empieza por los de mayor peso.</p>${filas || '<div class="vacio-msg">Sin factores de este tipo.</div>'}</div>`;
     }).join('');
-    return `${ayuda('¿Cómo se usa la CAME?', '<p>CAME son las iniciales de cuatro verbos: <b>C</b>orregir las debilidades, <b>A</b>frontar las amenazas, <b>M</b>antener las fortalezas y <b>E</b>xplotar las oportunidades.</p><p>Para cada factor escribe una acción concreta que podrías hacer. No hace falta llenar todos: parte por los de mayor peso. Te ayudan a aterrizar tus ideas.</p>')}${grupos}`;
+    return `${ayuda('¿Cómo se usa la CAME?', '<p>CAME son las iniciales de cuatro verbos: <b>C</b>orregir las debilidades, <b>A</b>frontar las amenazas, <b>M</b>antener las fortalezas y <b>E</b>xplotar las oportunidades.</p><p>Para cada factor escriba una acción concreta que podría realizar. No hace falta completar todos: comience por los de mayor peso. Ayudan a concretar sus ideas.</p>')}${grupos}`;
   },
 };

@@ -24,8 +24,8 @@ export const TIPOS = {
 
 /** Opciones de calificación, con palabras simples. Los valores son los del material del ramo. */
 export const OPCIONES_CAL = {
-  O: { pregunta: '¿Qué tan bien aprovecha hoy tu negocio esta oportunidad?', op: [[4, 'Responde muy bien'], [3, 'Sobre el promedio'], [2, 'En el promedio'], [1, 'Responde mal']] },
-  A: { pregunta: '¿Qué tan bien enfrenta hoy tu negocio esta amenaza?', op: [[4, 'Responde muy bien'], [3, 'Sobre el promedio'], [2, 'En el promedio'], [1, 'Responde mal']] },
+  O: { pregunta: '¿Qué tan bien aprovecha hoy su negocio esta oportunidad?', op: [[4, 'Responde muy bien'], [3, 'Sobre el promedio'], [2, 'En el promedio'], [1, 'Responde mal']] },
+  A: { pregunta: '¿Qué tan bien enfrenta hoy su negocio esta amenaza?', op: [[4, 'Responde muy bien'], [3, 'Sobre el promedio'], [2, 'En el promedio'], [1, 'Responde mal']] },
   F: { pregunta: '¿Qué tan fuerte es esta fortaleza?', op: [[4, 'Fortaleza mayor'], [3, 'Fortaleza menor']] },
   D: { pregunta: '¿Qué tan seria es esta debilidad?', op: [[2, 'Debilidad menor'], [1, 'Debilidad mayor']] },
 };
@@ -41,11 +41,11 @@ const itemsDe = (s, tipo) => s[TIPOS[tipo].matriz].items.filter((i) => i.tipo ==
 /** Lista de pantallas en orden. Depende de los factores que la persona haya elegido. */
 export function pantallas(s) {
   const lista = [
-    { id: 'negocio', tipo: 'texto', bloque: 'Tu negocio' },
-    { id: 'rubro', tipo: 'rubro', bloque: 'Tu negocio' },
-    { id: 'comuna', tipo: 'comuna', bloque: 'Tu negocio' },
-    { id: 'descripcion', tipo: 'texto', bloque: 'Tu negocio' },
-    { id: 'objetivo', tipo: 'texto', bloque: 'Tu negocio' },
+    { id: 'negocio', tipo: 'texto', bloque: 'Su negocio' },
+    { id: 'rubro', tipo: 'rubro', bloque: 'Su negocio' },
+    { id: 'comuna', tipo: 'comuna', bloque: 'Su negocio' },
+    { id: 'descripcion', tipo: 'texto', bloque: 'Su negocio' },
+    { id: 'objetivo', tipo: 'texto', bloque: 'Su negocio' },
   ];
   for (const [bloque, tipos] of [['Lo de afuera', ['O', 'A']], ['Lo de adentro', ['F', 'D']]]) {
     for (const t of tipos) lista.push({ id: `sel:${t}`, tipo: 'sel', factor: t, bloque });
@@ -90,9 +90,9 @@ export function avance(s) {
 
 /** Texto de la pregunta de una pantalla de texto. */
 export const PREGUNTAS_TEXTO = {
-  negocio: { titulo: '¿Cómo se llama tu negocio?', ayuda: 'Si todavía no tiene nombre, escribe cómo lo llamas tú.', ruta: 'ficha.negocio', ph: 'Ej.: Panadería La Esquina', una: true, obligatoria: true },
-  descripcion: { titulo: '¿Qué vendes y a quién?', ayuda: 'Con pocas palabras basta. Esto ayuda a entender tu negocio.', ruta: 'ficha.descripcion', ph: 'Ej.: Vendo pan y pasteles a familias del barrio y por encargo.', obligatoria: false },
-  objetivo: { titulo: '¿Para qué quieres hacer este diagnóstico?', ayuda: 'Es opcional. Puedes dejarlo en blanco.', ruta: 'ficha.objetivoDiagnostico', ph: 'Ej.: Decidir si conviene abrir un segundo local.', obligatoria: false },
+  negocio: { titulo: '¿Cómo se llama su negocio?', ayuda: 'Si todavía no tiene nombre, escriba cómo lo identifica.', ruta: 'ficha.negocio', ph: 'Ej.: Panadería La Esquina', una: true, obligatoria: true },
+  descripcion: { titulo: '¿Qué vende y a quién?', ayuda: 'Con pocas palabras basta. Esto ayuda a entender su negocio.', ruta: 'ficha.descripcion', ph: 'Ej.: Vendo pan y pasteles a familias del barrio y por encargo.', obligatoria: false },
+  objetivo: { titulo: '¿Para qué quiere hacer este diagnóstico?', ayuda: 'Es opcional. Puede dejarlo en blanco.', ruta: 'ficha.objetivoDiagnostico', ph: 'Ej.: Decidir si conviene abrir un segundo local.', obligatoria: false },
 };
 
 /** ¿Se puede avanzar de verdad (hay respuesta) o es un «saltar por ahora»? */

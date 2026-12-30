@@ -11,17 +11,17 @@ import { ayudaQ, bloque, chip, cuerpoComp, cuerpoElegir, cuerpoFac, eyebrow, fal
 
 const EFECTO = ['Muy mal', 'Mal', 'Igual', 'Bien', 'Muy bien'];
 const RIESGO = [[1, 'Muy poco'], [3, 'Poco'], [5, 'Regular'], [7, 'Mucho'], [9, 'Muchísimo']];
-const NIVEL_MPC = [[1, 'Muy flojo'], [2, 'Flojo'], [3, 'Bueno'], [4, 'Muy bueno']];
+const NIVEL_MPC = [[1, 'Muy débil'], [2, 'Débil'], [3, 'Bueno'], [4, 'Muy bueno']];
 const PREGUNTA_FUERZA = {
-  rivalidad: '¿Cuánta pelea hay por los mismos clientes?',
-  entrantes: '¿Qué tan fácil es que aparezca otro negocio como el tuyo?',
-  sustitutos: '¿Cuánto pueden tus clientes reemplazarte con otra cosa?',
-  proveedores: '¿Cuánto mandan tus proveedores?',
-  clientes: '¿Cuánto pueden presionarte tus clientes?',
+  rivalidad: '¿Cuánta competencia hay por los mismos clientes?',
+  entrantes: '¿Qué tan fácil es que aparezca otro negocio como el suyo?',
+  sustitutos: '¿Cuánto pueden sus clientes reemplazar lo que usted ofrece por otra cosa?',
+  proveedores: '¿Cuánto poder tienen sus proveedores?',
+  clientes: '¿Cuánto pueden presionarlo sus clientes?',
 };
 
-const intro = () => `${titulo('Lo de afuera')}${ayudaQ('Aquí miras lo que no controlas pero te afecta. Son cuatro partes cortas, de una pregunta por pantalla.')}
-  ${partes([['Entorno', 'Qué está cambiando a tu alrededor.'], ['Tu rubro', 'Qué tan difícil es ganar plata en él.'], ['Competencia', 'Cómo estás frente a otros negocios.'], ['Lo más importante', 'Las oportunidades y amenazas que pesan.']])}`;
+const intro = () => `${titulo('Su entorno')}${ayudaQ('Revisará factores que usted no controla, pero que afectan a su negocio. Son cuatro partes breves, con una pregunta por pantalla.')}
+  ${partes([['Entorno', 'Qué está cambiando a su alrededor.'], ['Su rubro', 'Qué tan difícil es obtener ganancias en él.'], ['Competencia', 'Cómo está frente a otros negocios.'], ['Lo más importante', 'Las oportunidades y amenazas que pesan.']])}`;
 
 function cuerpoPes(s, p) {
   const d = DIMENSIONES.find((x) => x.clave === p.clave);
@@ -30,27 +30,27 @@ function cuerpoPes(s, p) {
   const tarjetas = items
     .map(
       (it) => `<div class="ficha-f"><div class="ficha-t"><b>${esc(it.texto)}</b>${quitar('etapaQuitarEnt', it.id, it.texto)}</div>
-        <span class="ficha-p">¿Cómo le afecta a tu negocio?</span>${fila(EFECTO.map((t, i) => [i + 1, t]), it.val, 'etapaEfecto', `data-id="${it.id}" data-nk="pes:${it.id}"`, `Efecto de ${it.texto}`)}${noSe(s, `pes:${it.id}`)}</div>`,
+        <span class="ficha-p">¿Cómo afecta a su negocio?</span>${fila(EFECTO.map((t, i) => [i + 1, t]), it.val, 'etapaEfecto', `data-id="${it.id}" data-nk="pes:${it.id}"`, `Efecto de ${it.texto}`)}${noSe(s, `pes:${it.id}`)}</div>`,
     )
     .join('');
-  return `${eyebrow(p, `Entorno: ${d.nombre.toLowerCase()}`)}${titulo(d.pregunta)}${ayudaQ('Toca lo que te afecte. Si nada aplica, salta.')}
+  return `${eyebrow(p, `Entorno: ${d.nombre.toLowerCase()}`)}${titulo(d.pregunta)}${ayudaQ('Seleccione lo que afecte a su negocio. Si nada corresponde, continúe.')}
     ${tarjetas}<div class="guia-chips">${libres.map((t) => chip(t, false, 'etapaEnt', `data-dim="${d.clave}"`)).join('')}</div>
     ${propio('etapaPropioEnt', `data-dim="${d.clave}"`)}`;
 }
 
 function cuerpoPor(s, p) {
   const f = s.porter.fuerzas[p.clave];
-  return `${eyebrow(p, 'Tu industria')}${titulo(PREGUNTA_FUERZA[p.clave])}
+  return `${eyebrow(p, 'Su industria')}${titulo(PREGUNTA_FUERZA[p.clave])}
     ${fila(RIESGO, f.riesgo, 'etapaRiesgo', `data-k="${p.clave}" data-nk="por:${p.clave}"`, 'Nivel')}${noSe(s, `por:${p.clave}`)}
-    <fieldset class="guia-pregunta"><legend>¿Qué tanto te importa esto?</legend>${fila(NIVELES_IMP.map((n) => [n.v, n.t]), f.imp, 'etapaImpFuerza', `data-k="${p.clave}"`, 'Importancia')}</fieldset>
-    ${porQue(`<p>Sirve para saber qué tan difícil es ganar plata en tu rubro. Para decidir, piensa en esto:</p><ul>${PREGUNTAS_FUERZA[p.clave].map((q) => `<li>${esc(q)}</li>`).join('')}</ul>`, 'las cinco fuerzas de Porter')}`;
+    <fieldset class="guia-pregunta"><legend>¿Cuánto le importa esto?</legend>${fila(NIVELES_IMP.map((n) => [n.v, n.t]), f.imp, 'etapaImpFuerza', `data-k="${p.clave}"`, 'Importancia')}</fieldset>
+    ${porQue(`<p>Sirve para saber qué tan difícil es obtener ganancias en su rubro. Para decidir, considere lo siguiente:</p><ul>${PREGUNTAS_FUERZA[p.clave].map((q) => `<li>${esc(q)}</li>`).join('')}</ul>`, 'las cinco fuerzas de Porter')}`;
 }
 
 function cuerpoClaves(s) {
   const elegidos = s.mpc.factores.map((f) => f.texto);
   const lleno = elegidos.length >= MAX_CLAVES;
-  return `${titulo('¿Qué hace que un cliente elija un negocio como el tuyo?')}${ayudaQ(`Elige entre 3 y ${MAX_CLAVES}. Con esto te comparas con tu competencia.`)}
-    <p class="guia-cuenta" role="status">Elegiste ${elegidos.length} de ${MAX_CLAVES}</p>
+  return `${titulo('¿Qué hace que un cliente elija un negocio como el suyo?')}${ayudaQ(`Seleccione entre 3 y ${MAX_CLAVES}. Con esto se compara con su competencia.`)}
+    <p class="guia-cuenta" role="status">Seleccionó ${elegidos.length} de ${MAX_CLAVES}</p>
     <div class="guia-chips">${elegidos.map((t) => chip(t, true, 'etapaClave')).join('')}${lleno ? '' : SUG_CLAVES.filter((t) => !elegidos.includes(t)).map((t) => chip(t, false, 'etapaClave')).join('')}</div>
     ${lleno ? '' : propio('etapaPropioClave')}`;
 }
@@ -58,7 +58,7 @@ function cuerpoClaves(s) {
 function cuerpoCla(s, p) {
   const f = s.mpc.factores.find((x) => x.id === p.clave);
   return `${eyebrow(p, 'Competencia')}${titulo(f.texto, true)}${ayudaQ('¿Cómo está cada uno en esto?')}
-    ${empresasMPC(s).map((e) => `<div class="ficha-f"><div class="ficha-t"><b>${esc(e.nombre)}${e.id === 'yo' ? ' <small>(tú)</small>' : ''}</b></div>${fila(NIVEL_MPC, f.ratings?.[e.id] ?? null, 'etapaNota', `data-id="${f.id}" data-e="${e.id}" data-nk="cla:${f.id}:${e.id}"`, e.nombre)}${noSe(s, `cla:${f.id}:${e.id}`)}</div>`).join('')}
+    ${empresasMPC(s).map((e) => `<div class="ficha-f"><div class="ficha-t"><b>${esc(e.nombre)}${e.id === 'yo' ? ' <small>(usted)</small>' : ''}</b></div>${fila(NIVEL_MPC, f.ratings?.[e.id] ?? null, 'etapaNota', `data-id="${f.id}" data-e="${e.id}" data-nk="cla:${f.id}:${e.id}"`, e.nombre)}${noSe(s, `cla:${f.id}:${e.id}`)}</div>`).join('')}
     <fieldset class="guia-pregunta"><legend>¿Cuánto pesa para ganar clientes?</legend>${fila(NIVELES_IMP.map((n) => [n.v, n.t]), f.imp, 'etapaImpClave', `data-id="${f.id}"`, 'Importancia')}</fieldset>`;
 }
 
@@ -72,12 +72,12 @@ function cuerpoRepaso(s) {
   return `${titulo('Así se ve lo de afuera')}
     ${pendientes ? `<div class="aviso">${pendientes} factor(es) sin responder no suman en el puntaje.</div>` : ''}
     ${listos.length && listos.length < 6 ? '<div class="aviso">Con menos de 6 factores, toma el puntaje solo como referencia.</div>' : ''}
-    <section class="guia-med"><h2>Tu entorno</h2><p class="fuente">Oportunidades y amenazas, de 1 a 4</p>${listos.length ? `${anillo14(m.total, 'Tu entorno')}<p class="an-nota">La raya marca el promedio: 2,50</p><div class="r-lectura">${esc(lecturaMEFE(m.total).texto)}</div>` : '<p class="vacio-msg">Elige y califica factores para ver el puntaje.</p>'}</section>
-    ${faltan(s, 'afuera', [['Entorno', 'pestel', ['pes'], 'pes:P'], ['Tu industria', 'porter', ['por'], 'por:rivalidad'], ['Competencia', 'mpc', ['comp', 'claves', 'cla'], 'comp'], ['Lo más importante', 'mefe', ['elegir', 'fac'], 'elegir']])}
+    <section class="guia-med"><h2>Su entorno</h2><p class="fuente">Oportunidades y amenazas, de 1 a 4</p>${listos.length ? `${anillo14(m.total, 'Su entorno')}<p class="an-nota">La raya marca el promedio: 2,50</p><div class="r-lectura">${esc(lecturaMEFE(m.total).texto)}</div>` : '<p class="vacio-msg">Seleccione y califique factores para ver el puntaje.</p>'}</section>
+    ${faltan(s, 'afuera', [['Entorno', 'pestel', ['pes'], 'pes:P'], ['Su industria', 'porter', ['por'], 'por:rivalidad'], ['Competencia', 'mpc', ['comp', 'claves', 'cla'], 'comp'], ['Lo más importante', 'mefe', ['elegir', 'fac'], 'elegir']])}
     ${bloque('Oportunidades que más pesan', lista(top('O')), 'elegir')}
     ${bloque('Amenazas que más pesan', lista(top('A')), 'elegir')}
-    ${bloque('Tu industria', ind.completa ? `<p>Atractividad <b>${esc(ind.nivel.toLowerCase())}</b> (${ind.atractividad.toFixed(1).replace('.', ',')} de 10).</p>` : '<p class="vacio-msg">Faltan respuestas sobre la industria.</p>', 'por:rivalidad')}
-    ${bloque('Tu competencia', comp.completa && comp.filas.length ? `<p>Quedas en el lugar <b>${comp.posicion}</b> de ${comp.ranking.length}.</p>` : '<p class="vacio-msg">Falta comparar con tu competencia.</p>', 'comp')}`;
+    ${bloque('Su industria', ind.completa ? `<p>Atractividad <b>${esc(ind.nivel.toLowerCase())}</b> (${ind.atractividad.toFixed(1).replace('.', ',')} de 10).</p>` : '<p class="vacio-msg">Faltan respuestas sobre la industria.</p>', 'por:rivalidad')}
+    ${bloque('Su competencia', comp.completa && comp.filas.length ? `<p>Su negocio queda en el lugar <b>${comp.posicion}</b> de ${comp.ranking.length}.</p>` : '<p class="vacio-msg">Falta comparar con su competencia.</p>', 'comp')}`;
 }
 
 export default {

@@ -57,7 +57,7 @@ export const PROVEEDORES = {
     nombre: 'Gemini (Google)',
     dominio: 'generativelanguage.googleapis.com',
     dondeClave: 'https://aistudio.google.com/apikey',
-    nota: 'Google AI Studio ofrece un nivel gratuito con límites de uso. Es la opción más simple para partir. En el nivel gratuito Google puede usar lo que envíes para mejorar sus productos: revisa sus condiciones.',
+    nota: 'Google AI Studio ofrece un nivel gratuito con límites de uso. Es la opción más simple para partir. En el nivel gratuito Google puede usar lo que envíe para mejorar sus productos. Revise sus condiciones.',
     prefijoClave: 'AIza',
     peticionModelos: (clave) => ({ url: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', init: { method: 'GET', headers: { 'x-goog-api-key': clave } } }),
     leerModelos: (j) =>

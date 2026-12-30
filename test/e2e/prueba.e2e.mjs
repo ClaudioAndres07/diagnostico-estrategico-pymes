@@ -97,7 +97,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     const vistas = [];
     while (await pantalla() !== 'repaso') { await sig(); vistas.push(await pantalla()); }
     assert.ok(!vistas.some((v) => v.startsWith('came:')), 'no debe pasar por la CAME');
-    assert.match(await page.textContent('.propuesta'), /Nace de unir|La escribiste tú/);
+    assert.match(await page.textContent('.propuesta'), /Nace de unir|La escribió usted/);
     await foto('propuesta');
     await sinDesborde();
     await page.click('[data-go="informe"]');
@@ -111,7 +111,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await page.waitForSelector('[data-act="encRevisar"]');
     assert.equal(await page.isDisabled('[data-act="encRevisar"]'), true);
     for (let i = 0; i < 10; i++) await page.click(`[data-act="encSus"][data-i="${i}"][data-v="${i % 2 ? 2 : 4}"]`);
-    await page.click('.guia-chip:has-text("Tus opciones")');
+    await page.click('.guia-chip:has-text("Sus estrategias")');
     await page.click('[data-act="encAyuda"][data-v="No"]');
     await page.fill('textarea[data-b="encuesta.cambios"]', '=HIPERVINCULO & más');
     await foto('encuesta');
@@ -120,10 +120,10 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
     const texto = await page.textContent('.envio');
     assert.match(texto, /1:4 {2}2:2/);
-    assert.match(texto, /Parte que más costó: Tus opciones/);
+    assert.match(texto, /Parte que más costó: Sus estrategias/);
     assert.match(texto, /Minutos por etapa/);
     const consentimiento = await page.textContent('.hoja');
-    for (const t of ['Universidad de Tarapacá', '30 de septiembre de 2027', 'Si quieres que se borre']) assert.ok(consentimiento.includes(t), t);
+    for (const t of ['Universidad de Tarapacá', '30 de septiembre de 2027', 'Si quiere que se borre']) assert.ok(consentimiento.includes(t), t);
     await page.check('[data-act="encAceptar"]');
     const href = await page.getAttribute('a[href^="mailto:"]', 'href');
     assert.ok(href.startsWith('mailto:claudio.mena.chamorro@alumnos.uta.cl?'));
