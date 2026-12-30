@@ -34,12 +34,12 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
   const sinDesborde = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'no debe haber scroll horizontal');
   const propio = async (t) => { await page.fill('#etapa-propio', t); await page.press('#etapa-propio', 'Enter'); };
 
-  await paso(`${nombre}: un diagnóstico nuevo muestra las cinco etapas`, async () => {
+  await paso(`${nombre}: un diagnóstico nuevo muestra las cuatro etapas`, async () => {
     await page.click('[data-act="nuevo"]');
     await page.fill('input[data-b="ficha.negocio"]', 'Almacén Prueba');
     await page.evaluate(() => { location.hash = '#panel'; });
     await page.waitForSelector('.etapa');
-    assert.equal(await page.locator('.etapa').count(), 5);
+    assert.equal(await page.locator('.etapa').count(), 4);
     await sinDesborde();
   });
 
@@ -115,7 +115,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await page.evaluate(() => { location.hash = '#mefe'; });
     await page.waitForSelector('.tabla');
   });
-  await paso(`${nombre}: las otras cuatro etapas, desde cero hasta el plan`, async () => {
+  await paso(`${nombre}: las demás etapas, desde cero hasta el informe`, async () => {
     await page.evaluate(() => { location.hash = '#inicio'; });
     await page.click('[data-act="nuevo"]');
     await page.evaluate(() => { location.hash = '#panel'; });
@@ -208,6 +208,10 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
 
     await abrir('opciones');
     await sig();
+    await esperar('vision');
+    await page.fill('textarea[data-b="ficha.vision"]', 'Ser el almacén preferido del barrio');
+    await sinDesborde();
+    await sig();
     for (let i = 0; i < 4; i++) {
       await page.waitForSelector('.etapa-card[data-pantalla^="cruce:"]');
       await clic('[data-act="addCruzado"]');
@@ -231,42 +235,45 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
       for (let i = 0; i < await cajas.count(); i++) await cajas.nth(i).fill('Hacer algo concreto ' + i);
       await sig();
     }
-    await esperar('influye');
-    await clic('.guia-chip >> nth=0');
-    await clic('.guia-chip >> nth=2');
+    await esperar('cerca');
+    await clic('.escala button:has-text("Mucho") >> nth=0');
     await sinDesborde();
     await sig();
-    while ((await pantalla()).startsWith('mpec:')) {
+    await page.waitForSelector('.etapa-card[data-pantalla^="pref:"]');
+    await sinDesborde();
+    let primera = true;
+    while ((await pantalla()).startsWith('pref:')) {
       const antes = await pantalla();
-      const filas = page.locator('.etapa-card > .ficha-f');
-      for (let i = 0; i < await filas.count(); i++) await filas.nth(i).locator('button').nth(3 - i).click();
+      await clic(primera ? '[data-act="etapaPref"] >> nth=0' : '[data-act="etapaNinguna"]');
+      primera = false;
       await page.waitForFunction((a) => document.querySelector('.etapa-card').dataset.pantalla !== a, antes);
     }
     await esperar('repaso');
-    assert.equal(await page.locator('.barras').count(), 1);
+    assert.equal(await page.locator('.propuesta h2').count(), 1);
+    assert.match(await page.textContent('.propuesta'), /Te proponemos partir por/);
+    assert.match(await page.textContent('.propuesta'), /No asegura el resultado/);
     await sinDesborde();
 
-    await abrir('plan');
-    await sig(); await esperar('estrategia');
-    await clic('[data-act="etapaArmar"] >> nth=0');
-    await page.waitForSelector('.etapa-card[data-pantalla^="objetivo:"]');
-    await page.fill('textarea[data-b$=".que"]', 'Aumentar las ventas');
-    assert.match(await page.textContent('#obj-vivo'), /Tu objetivo: Aumentar las ventas/);
-    await sig();
-    await page.fill('input[data-b$=".meta"]', '20% más');
+    // La versión con más control sigue disponible y conserva lo respondido.
+    await clic('[data-act="etapaModo"][data-v="numeros"]');
+    await esperar('influye');
     await sinDesborde();
     await sig();
-    await page.fill('input[data-b$=".texto"] >> nth=0', 'Publicar en redes');
-    await page.fill('input[data-b$=".responsable"] >> nth=0', 'Yo');
+    await page.waitForSelector('.etapa-card[data-pantalla^="mpec:"]');
+    assert.equal(await page.locator('.escala button[aria-pressed="true"]').count(), 2);
     await sinDesborde();
-    await sig(); await esperar('impl');
-    await sig(); await esperar('repaso');
-    assert.equal(await page.locator('.faltan').count(), 0, 'no debe faltar nada en el plan');
+    while ((await pantalla()).startsWith('mpec:')) await sig();
+    await esperar('repaso');
+    await clic('[data-act="etapaModo"][data-v="preguntas"]');
+    await page.waitForSelector('.etapa-card[data-pantalla^="pref:"]');
+    while ((await pantalla()).startsWith('pref:')) await sig();
+    await esperar('repaso');
+
     await clic('.guia-acciones [data-go="informe"]');
     await page.waitForSelector('.inf-resumen');
-    assert.match(await page.textContent('.inf-hacer'), /Publicar en redes/);
+    assert.match(await page.textContent('.inf-hacer'), /Te proponemos/);
     assert.equal(await page.locator('.inf-marcador .anillo').count(), 2);
-    assert.equal(await page.locator('.inf-etapa').count(), 5);
+    assert.equal(await page.locator('.inf-etapa').count(), 4);
     assert.equal(await page.locator('.r-doc').isVisible(), false, 'el informe técnico parte plegado');
     await sinDesborde();
     for (const s of await page.locator('.inf-etapa > summary').all()) await s.click();
@@ -280,10 +287,9 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     assert.equal(await page.locator('#impresion').count(), 0);
     await page.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.__copiado = t; }; });
     await clic('[data-act="copiarInforme"]');
-    assert.match(await page.evaluate(() => window.__copiado), /Plan de acción/);
+    assert.match(await page.evaluate(() => window.__copiado), /Formulación de estrategias/);
     await page.evaluate(() => { location.hash = '#panel'; });
     await page.waitForSelector('.etapa');
-    assert.equal(await page.locator('.etapa.listo[data-etapa="plan"]').count(), 1);
     assert.equal(await page.locator('.etapa.listo[data-etapa="adentro"]').count(), 1);
   });
   await ctx.close();

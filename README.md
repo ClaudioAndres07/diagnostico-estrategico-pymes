@@ -1,16 +1,16 @@
 # Diagnóstico estratégico para pymes
 
-Herramienta web guiada que lleva a un emprendedor, paso a paso, desde la ficha de su negocio hasta un plan de acción, usando el modelo de Fred David enseñado en Estrategia Empresarial (UTA). Pensada para pymes de la Región de Arica y Parinacota. Es parte del producto de tesis.
+Herramienta web guiada que lleva a un emprendedor, paso a paso, desde la ficha de su negocio hasta las estrategias propuestas, usando el modelo de Fred David enseñado en Estrategia Empresarial (UTA). Pensada para pymes de la Región de Arica y Parinacota. Es parte del producto de tesis.
 
 ## Qué hace (versión 0.1)
 
-Flujo de 14 pasos en 5 fases, con la terminología del ramo:
+Flujo de 13 pasos en 5 fases, con la terminología del ramo:
 
 1. **Tu negocio:** ficha y campo de actividad (Abell).
 2. **Auditoría externa:** entorno general (PESTEL y perfil estratégico del entorno), cinco fuerzas de Porter con atractividad de la industria, perfil competitivo (MPC) y MEFE.
 3. **Auditoría interna:** perfil de áreas, cadena de valor, VRIO y MEFI.
 4. **Estrategias:** DAFO cruzado, CAME y MPEC.
-5. **Resultado:** plan de acción liviano e informe (descargable en HTML).
+5. **Resultado:** informe con la estrategia propuesta (descargable en HTML). El plan de acción está apagado (`CON_PLAN`).
 
 Fuera de alcance por ahora: BCG, IE, PEYEA y Gran Estrategia (no están en el material de clases N°1 a N°3).
 
@@ -21,7 +21,7 @@ La página parte con una portada que explica para qué sirve, con «Comenzar mi 
 ## Dos formas de usarlo
 
 - **Paso a paso (modo guiado):** una pregunta por pantalla. Ruta rápida: ficha corta, hasta 5 factores de cada tipo (oportunidades, amenazas, fortalezas y debilidades), importancia en 3 niveles y calificación. Termina en un primer resultado con la MEFE y la MEFI. El tiempo (unos 10 minutos) es una estimación, aún no medida con personas.
-- **Vista experta:** los 14 pasos con tablas. Ambos modos comparten los mismos datos.
+- **Vista experta:** los 13 pasos con tablas. Ambos modos comparten los mismos datos.
 
 Las ideas por rubro (`src/engine/sugerencias.js`) son frases generales y un borrador: falta validarlas con datos locales.
 
@@ -62,7 +62,7 @@ Ver `docs/decisiones.md`.
 
 ## Recorrido por etapas
 
-El recorrido agrupa los 14 pasos en cinco etapas, cada una con un tema por pantalla (orden y reglas en `src/engine/etapas.js`, pantallas en `src/app/etapas/`, armado y acciones en `src/app/etapa.js`). La vista de pasos y sus tablas sigue disponible y escribe los mismos datos.
+El recorrido agrupa los pasos en cuatro etapas, cada una con un tema por pantalla (orden y reglas en `src/engine/etapas.js`, pantallas en `src/app/etapas/`, armado y acciones en `src/app/etapa.js`). La vista de pasos y sus tablas sigue disponible y escribe los mismos datos.
 
 El inicio de un diagnóstico es el panel «Tu diagnóstico» (`src/app/panel.js`). El tema es claro por defecto; la persona puede elegir oscuro y se recuerda en el navegador (`src/app/tema.js`, clave `dep.tema`).
 

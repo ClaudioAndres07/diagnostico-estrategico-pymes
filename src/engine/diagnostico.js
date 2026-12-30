@@ -1,9 +1,10 @@
 // Reúne todos los resultados calculados y redacta el resumen ejecutivo de forma determinista.
-import { cadena, lecturaMEFE, lecturaMEFI, matrizFactores, mpc, mpec, porter, resumenPerfil, vrio, clasePerfil } from './matrices.js';
+import { cadena, lecturaMEFE, lecturaMEFI, matrizFactores, mpc, porter, resumenPerfil, vrio, clasePerfil } from './matrices.js';
 import { empresasMPC } from './estado.js';
-import { factoresDAFO, factoresMPEC } from './derivar.js';
+import { factoresDAFO } from './derivar.js';
 import { estrategiasMPEC, progreso } from './progreso.js';
 import { fmt, porcentaje, texto } from './util.js';
+import { compararIdeas } from './preguntas.js';
 
 export function estrategiasElegidas(s, mp) {
   const validas = s.mpec.elegidas.map((id) => s.estrategias.find((e) => e.id === id)).filter(Boolean);
@@ -17,7 +18,7 @@ export function diagnostico(s) {
   const mefe = matrizFactores(s.mefe.items, ['O', 'A']);
   const mefi = matrizFactores(s.mefi.items, ['F', 'D']);
   const sel = estrategiasMPEC(s);
-  const mp = mpec(factoresMPEC(s), sel, s.mpec.afecta, s.mpec.pa);
+  const mp = compararIdeas(s, sel);
   return {
     progreso: progreso(s),
     pestel: { resumen: resumenPerfil(s.pestel.items), items: s.pestel.items.filter((i) => texto(i.texto)) },

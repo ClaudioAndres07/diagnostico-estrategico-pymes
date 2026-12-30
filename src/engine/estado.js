@@ -70,7 +70,7 @@ export function nuevoProyecto() {
     dafo: { cruzado: [] },
     came: {},
     estrategias: [],
-    mpec: { seleccion: [], afecta: {}, pa: {}, elegidas: [] },
+    mpec: { seleccion: [], afecta: {}, pa: {}, elegidas: [], modo: '', vision: {} },
     plan: { items: [], implementacion: { organizativo: '', humano: '', cultura: '', control: '' } },
   };
 }

@@ -146,7 +146,7 @@ export function iaInterior(modo = 'revision') {
     <p class="sub">Los cálculos no usan inteligencia artificial: el informe sale igual con o sin esto. La IA solo comenta tu diagnóstico, no cambia ningún número.</p>
     ${dentro ? cuerpoClaude() : cuerpoBYOK()}
     <details id="ia-envio" class="ia-envio"><summary>Ver qué se envía</summary>
-      <p class="fuente">Se envía un resumen de lo que escribiste: rubro, comuna, factores con sus pesos, resultados, estrategias y plan. No se envía tu nombre, el nombre del negocio ni datos de contacto. Si escribiste nombres de competidores, esos sí viajan.</p>
+      <p class="fuente">Se envía un resumen de lo que escribiste: rubro, comuna, factores con sus pesos, resultados, visión y estrategias. No se envía tu nombre, el nombre del negocio ni datos de contacto. Si escribiste nombres de competidores, esos sí viajan.</p>
       <pre id="ia-envio-txt" class="copiable" tabindex="0"></pre>
     </details>
     <div class="acciones" style="margin-top:12px">

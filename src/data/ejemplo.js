@@ -1,4 +1,5 @@
 // Caso de demostración FICTICIO para recorrer el flujo completo sin datos reales.
+import { factoresPregunta, marcar, ninguna } from '../engine/preguntas.js';
 import { nuevoProyecto } from '../engine/estado.js';
 import { candidatosMEFE, candidatosMEFI, borradorEstrategia, factoresDAFO, siguienteCombinacion } from '../engine/derivar.js';
 
@@ -184,9 +185,17 @@ export function proyectoEjemploCompleto() {
     ],
   });
   s.plan.implementacion = { organizativo: 'Una persona responsable de la línea artesanal.', humano: 'Capacitar a dos personas del equipo en atención a turistas.', cultura: 'Mantener la calidad como regla: nada sale sin pasar el control.', control: 'Revisión mensual de ventas y reclamos.' };
-  for (const [clave, vals] of Object.entries(AFECTA_PA)) {
-    s.mpec.afecta[clave] = true;
-    s.mpec.pa[clave] = Object.fromEntries(vals.map((v, i) => [`st${i + 1}`, v]));
+  // Se contesta como lo haría una persona: en cada pregunta marca la idea que más ayuda.
+  const ideas = [1, 2, 3, 4].map((n) => ({ id: `st${n}` }));
+  for (const f of factoresPregunta(s)) {
+    const vals = AFECTA_PA[f.clave];
+    if (!vals) {
+      ninguna(s, f.clave);
+      continue;
+    }
+    const max = Math.max(...vals);
+    vals.forEach((v, i) => v === max && marcar(s, f.clave, ideas[i].id, ideas));
   }
+  s.mpec.vision = { st1: 2, st2: 3, st3: 2, st4: 1 };
   return s;
 }

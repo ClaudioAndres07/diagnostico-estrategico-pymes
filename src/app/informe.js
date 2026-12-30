@@ -1,4 +1,5 @@
 // Informe completo del diagnóstico: HTML que sirve tanto para la pantalla como para exportar.
+import { CON_PLAN } from '../engine/progreso.js';
 import { esc, chip } from './dom.js';
 import { perfilChart, barras, medidor14, medidor10 } from './charts.js';
 import { diagnostico, resumenEjecutivo, pendientes } from '../engine/diagnostico.js';
@@ -110,17 +111,19 @@ export function informeHTML(s, d = diagnostico(s)) {
   } else out.push('<p>La MPEC aún no tiene puntajes.</p>');
   if (d.elegidas.length) out.push(`<p class="r-lectura"><b>Estrategia elegida:</b> ${d.elegidas.map((e) => esc(e.nombre)).join('; ')}.</p>`);
 
-  // 5 Plan
-  out.push('<h2>5. Plan de acción</h2>');
-  const planes = s.plan.items.filter((p) => texto(objetivoTexto(p)) || p.acciones.some((a) => texto(a.texto)));
-  out.push(planes.length ? planes.map((p) => {
-    const est = s.estrategias.find((e) => e.id === p.estId);
-    return `<h3>${esc(est?.nombre || 'Plan')}</h3>${texto(objetivoTexto(p)) ? `<p><b>Objetivo:</b> ${esc(objetivoTexto(p))}.</p>` : ''}${ul([p.meta && `<b>Meta:</b> ${esc(p.meta)}`, p.indicador && `<b>Indicador:</b> ${esc(p.indicador)}`, p.responsable && `<b>Responsable:</b> ${esc(p.responsable)}`, p.plazo && `<b>Plazo:</b> ${esc(p.plazo)}`].filter(Boolean))}${tabla(['Acción', 'Responsable', 'Fecha límite', 'Recursos'], p.acciones.filter((a) => texto(a.texto)).map((a) => `<tr>${td(esc(a.texto))}${td(esc(a.responsable) || '–')}${td(esc(a.fecha) || '–')}${td(esc(a.recursos) || '–')}</tr>`))}`;
-  }).join('') : '<p>Sin plan de acción todavía.</p>');
-  const impl = s.plan.implementacion;
-  if (Object.values(impl).some(texto)) out.push(`<h3>Condiciones para implementar</h3>${ul([impl.organizativo && `<b>Organización:</b> ${esc(impl.organizativo)}`, impl.humano && `<b>Personas:</b> ${esc(impl.humano)}`, impl.cultura && `<b>Cultura:</b> ${esc(impl.cultura)}`, impl.control && `<b>Control:</b> ${esc(impl.control)}`].filter(Boolean))}`);
+  // 5 Plan (fuera del recorrido por ahora)
+  if (CON_PLAN) {
+    out.push('<h2>5. Plan de acción</h2>');
+    const planes = s.plan.items.filter((p) => texto(objetivoTexto(p)) || p.acciones.some((a) => texto(a.texto)));
+    out.push(planes.length ? planes.map((p) => {
+      const est = s.estrategias.find((e) => e.id === p.estId);
+      return `<h3>${esc(est?.nombre || 'Plan')}</h3>${texto(objetivoTexto(p)) ? `<p><b>Objetivo:</b> ${esc(objetivoTexto(p))}.</p>` : ''}${ul([p.meta && `<b>Meta:</b> ${esc(p.meta)}`, p.indicador && `<b>Indicador:</b> ${esc(p.indicador)}`, p.responsable && `<b>Responsable:</b> ${esc(p.responsable)}`, p.plazo && `<b>Plazo:</b> ${esc(p.plazo)}`].filter(Boolean))}${tabla(['Acción', 'Responsable', 'Fecha límite', 'Recursos'], p.acciones.filter((a) => texto(a.texto)).map((a) => `<tr>${td(esc(a.texto))}${td(esc(a.responsable) || '–')}${td(esc(a.fecha) || '–')}${td(esc(a.recursos) || '–')}</tr>`))}`;
+    }).join('') : '<p>Sin plan de acción todavía.</p>');
+    const impl = s.plan.implementacion;
+    if (Object.values(impl).some(texto)) out.push(`<h3>Condiciones para implementar</h3>${ul([impl.organizativo && `<b>Organización:</b> ${esc(impl.organizativo)}`, impl.humano && `<b>Personas:</b> ${esc(impl.humano)}`, impl.cultura && `<b>Cultura:</b> ${esc(impl.cultura)}`, impl.control && `<b>Control:</b> ${esc(impl.control)}`].filter(Boolean))}`);
+  }
 
-  out.push(`<h2>Notas del método</h2><p class="fuente">Todos los cálculos se hacen con las fórmulas del modelo de Fred David vistas en el ramo de Estrategia Empresarial: ponderado = peso × calificación; MEFE y MEFI van de 1 a 4 con promedio 2,50; la atractividad de la industria es 10 − riesgo esperado; en la MPEC, PTA = peso × puntaje de atracción. Las valoraciones son juicios de quien hizo el diagnóstico: el resultado es tan bueno como la información que se ingresó.</p>`);
+  out.push(`<h2>Notas del método</h2><p class="fuente">Todos los cálculos se hacen con las fórmulas del modelo de Fred David vistas en el ramo de Estrategia Empresarial: ponderado = peso × calificación; MEFE y MEFI van de 1 a 4 con promedio 2,50; la atractividad de la industria es 10 − riesgo esperado; en la MPEC, PTA = peso × puntaje de atracción. Cuando la comparación se responde con preguntas, la idea marcada en un factor recibe 4 puntos de atracción y las demás 2 (adaptación propia de esta herramienta), y se pregunta por los dos factores de mayor peso de cada tipo. La herramienta propone estrategias; no asegura sus resultados. Las valoraciones son juicios de quien hizo el diagnóstico: el resultado es tan bueno como la información que se ingresó.</p>`);
   return `<div class="r-doc">${out.join('\n')}</div>`;
 }
 

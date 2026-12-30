@@ -51,3 +51,18 @@ Las reglas siguen el material de clases N°1 a N°3 de Estrategia Empresarial. D
 - Validar con el profesor la escala de calificación de la MEFE y si pide matrices adicionales.
 - Confirmar OpenAI con una clave real (la prueba de CORS quedó parcial).
 - Decidir dónde se publica la página web y abrir el PR a la rama principal.
+
+## MPEC respondida con preguntas (adaptación propia)
+
+Pedido del profesor guía: comparar las estrategias sin que la persona tenga que puntuar. Es una adaptación de esta herramienta sobre la MPEC de Fred David, no parte del modelo original.
+
+- Se pregunta por los dos factores de mayor peso de cada tipo (O, A, F, D), hasta 8 preguntas. Los pesos son los de la MEFE y la MEFI.
+- La persona marca con qué idea (una o varias) aprovecha, se protege o mejora más. Regla fija: idea marcada = 4 puntos de atracción, idea no marcada = 2. «Con ninguna cambia» = el factor no afecta la decisión y no se puntúa.
+- El cálculo sigue siendo PTA = peso × atracción y SPTA = suma. Como las no marcadas reciben todas lo mismo, el orden depende solo de lo que la persona marca y del peso de cada factor.
+- La visión y cuánto la acerca cada idea se muestran junto al resultado, pero no cambian el puntaje.
+- Quien quiera más control puede pasar a poner los puntajes de 1 a 4 en todos los factores.
+
+## Alcance: hasta la propuesta de estrategias
+
+El recorrido termina en las estrategias y el informe. El plan de acción queda en el código, apagado con `CON_PLAN` en `src/engine/progreso.js`, para un trabajo posterior.
+

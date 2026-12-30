@@ -12,7 +12,7 @@ import { estadoEtapa } from '../src/engine/etapas.js';
 
 const ids = (s, e) => pantallas(s, e).map((p) => p.id);
 
-test('las cinco etapas cubren los 14 pasos, cada uno una vez', () => {
+test('las etapas cubren todos los pasos, cada uno una vez', () => {
   assert.deepEqual(ETAPAS.flatMap((e) => e.pasos).sort(), PASOS.map((p) => p.id).sort());
 });
 
@@ -68,10 +68,9 @@ test('lo de adentro: áreas, actividades y una pantalla por recurso', () => {
   assert.equal(s.perfil.items.length, n + 1);
 });
 
-test('opciones y plan quedan bloqueados hasta tener con qué trabajar', () => {
+test('opciones queda bloqueada hasta tener con qué trabajar y compara con preguntas', () => {
   const s = nuevoProyecto();
   assert.deepEqual(ids(s, 'opciones'), ['intro']);
-  assert.deepEqual(ids(s, 'plan'), ['intro']);
   alternarFactor(s, 'mefe', 'O', 'Más turistas');
   alternarFactor(s, 'mefi', 'F', 'Buena atención');
   Object.assign(s.mefe.items[0], { imp: 6, cal: 3 });
@@ -79,11 +78,13 @@ test('opciones y plan quedan bloqueados hasta tener con qué trabajar', () => {
   assert.ok(ids(s, 'opciones').includes('cruce:FO'));
   assert.ok(!ids(s, 'opciones').some((i) => i.startsWith('mpec:')));
   s.estrategias.push({ id: 'a', nombre: 'Una' }, { id: 'b', nombre: 'Otra' });
+  assert.equal(ids(s, 'opciones').filter((i) => i.startsWith('pref:')).length, 2);
+  assert.ok(!ids(s, 'opciones').includes('influye'));
+  s.mpec.modo = 'numeros';
   assert.ok(ids(s, 'opciones').includes('influye'));
   assert.equal(ids(s, 'opciones').filter((i) => i.startsWith('mpec:')).length, 0);
   s.mpec.afecta[`mefe:${s.mefe.items[0].id}`] = true;
   assert.equal(ids(s, 'opciones').filter((i) => i.startsWith('mpec:')).length, 1);
-  assert.ok(ids(s, 'plan').includes('estrategia'));
 });
 
 test('cada etapa recuerda dónde quedó y no se sale de los extremos', () => {

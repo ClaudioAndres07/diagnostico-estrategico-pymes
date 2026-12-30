@@ -55,7 +55,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
     <div class="bloques">
       <article class="bloque salvia"><b class="num">01</b><h3>Responde</h3><p>Una pregunta por pantalla, con ideas de tu rubro para elegir. Puedes saltar y volver.</p></article>
       <article class="bloque celeste"><b class="num">02</b><h3>Mira tu resultado</h3><p>Dos puntajes, uno de tu entorno y otro de tu negocio, con su lectura en palabras simples.</p></article>
-      <article class="bloque manteca"><b class="num">03</b><h3>Decide y planifica</h3><p>En el diagnóstico completo cruzas lo que encontraste, comparas estrategias y armas un plan.</p></article>
+      <article class="bloque manteca"><b class="num">03</b><h3>Elige tu estrategia</h3><p>En el diagnóstico completo cruzas lo que encontraste y respondes preguntas cortas para ver qué estrategia conviene primero.</p></article>
     </div>
   </section>
 
@@ -66,7 +66,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
       <li><b>Primer resultado</b><span>Matrices MEFE y MEFI: cuánto aprovechas tu entorno y qué tan fuerte estás por dentro.</span></li>
       <li><b>Estrategias posibles</b><span>Cruces DAFO y CAME a partir de tus propias respuestas.</span></li>
       <li><b>Prioridad</b><span>La matriz MPEC compara las estrategias y muestra cuál conviene primero.</span></li>
-      <li><b>Plan e informe</b><span>Acciones con responsable y plazo, en un informe que puedes descargar.</span></li>
+      <li><b>Informe</b><span>La estrategia propuesta y el porqué, en un informe que puedes descargar.</span></li>
     </ul>
   </section>
 
@@ -84,7 +84,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
       <p>Proyecto de tesis de Ingeniería en Administración de Empresas, Universidad de Tarapacá. Desarrollado por Claudio Andrés Mena Chamorro.</p>
       <div class="sobre-dos">
         <div><h3>Alcances</h3><ul>
-          <li>Sigue el modelo de dirección estratégica de Fred David, desde el análisis externo e interno hasta un plan de acción y un informe.</li>
+          <li>Sigue el modelo de dirección estratégica de Fred David, desde el análisis externo e interno hasta la propuesta de estrategias y un informe.</li>
           <li>Está pensado para pymes, con ideas de respuesta para Arica y Parinacota.</li>
           <li>Funciona completo sin inteligencia artificial. Conectar una es opcional y requiere tu propia clave.</li>
         </ul></div>
@@ -92,7 +92,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
           <li>Los resultados dependen de lo que respondas. La herramienta no verifica esos datos.</li>
           <li>Es una orientación. No reemplaza una asesoría profesional ni un estudio de mercado.</li>
           <li>Es un prototipo y todavía no se ha validado con empresarios ni con expertos.</li>
-          <li>Llega hasta el plan de acción. No acompaña su ejecución ni su control.</li>
+          <li>Llega hasta proponer estrategias. No define las actividades para cumplirlas ni asegura sus resultados.</li>
         </ul></div>
       </div>
     </section>

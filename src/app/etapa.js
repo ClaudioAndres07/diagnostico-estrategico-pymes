@@ -8,6 +8,8 @@ import plan, { objetivoVivo } from './etapas/plan.js';
 import { leer } from '../engine/estado.js';
 import { nuevoItemPlan } from '../engine/plan.js';
 import { uid } from '../engine/util.js';
+import { estrategiasMPEC } from '../engine/progreso.js';
+import { marcar, ninguna } from '../engine/preguntas.js';
 import {
   ETAPAS, actual, agregarCompetidor, agregarPerfil, alternarClave, alternarEntorno, alternarFactor, alternarRecurso,
   avance, estadoEtapa, irA, mover, pantallas, respondida,
@@ -51,7 +53,7 @@ function botonesPie(s, etapa, p) {
   const atras = '<button type="button" class="btn sec" data-act="etapaAtras">← Atrás</button>';
   const volver = '<button type="button" class="btn" data-act="etapaSalir">Volver a las etapas</button>';
   if (p.tipo === 'repaso') {
-    if (etapa.id === 'plan') return `${atras}<button type="button" class="btn" data-go="informe">Ver mi informe →</button>`;
+    if (etapa === ETAPAS[ETAPAS.length - 1]) return `${atras}<button type="button" class="btn" data-go="informe">Ver mi informe →</button>`;
     return `${atras}${volver}`;
   }
   if (p.tipo === 'intro') {
@@ -223,6 +225,17 @@ export const accionesEtapa = {
     }
   }),
   etapaPropioEstrategia: agregarPropio((s, t) => s.estrategias.push({ id: uid(), nombre: t, nivel: '', origen: 'manual' })),
+  etapaPref: responder((s, d) => marcar(s, d.clave, d.e, estrategiasMPEC(s))),
+  etapaNinguna: responder((s, d) => ninguna(s, d.clave)),
+  etapaModo(el) {
+    const s = activo();
+    s.mpec.modo = el.dataset.v;
+    const id = el.dataset.v === 'numeros' ? 'influye' : pantallas(s, 'opciones').find((p) => p.tipo === 'pref')?.id;
+    dep.commit(false);
+    irPantalla(id);
+  },
+  etapaCerca: cambiar((s, d) => (s.mpec.vision = { ...s.mpec.vision, [d.e]: Number(d.v) })),
+  etapaElegirIdea: cambiar((s, d) => (s.mpec.elegidas = [d.id])),
   etapaAfecta: cambiar((s, d) => (s.mpec.afecta[d.clave] = s.mpec.afecta[d.clave] !== true)),
   etapaPA: responder((s, d) => (s.mpec.pa[d.clave] = { ...s.mpec.pa[d.clave], [d.e]: Number(d.v) })),
 

@@ -18,9 +18,9 @@ export function resultadoMPEC(s) {
   const empate = m.completa && m.hayEmpate ? '<div class="aviso">Hay un empate en el primer lugar. Decide con otros criterios: costo, tiempo, riesgo y recursos que tienes.</div>' : '';
   const graf = barras(m.ranking.map((r) => ({ nombre: r.nombre, valor: r.spta })), Math.max(4, ...m.ranking.map((r) => r.spta)));
   const lista = m.ranking
-    .map((r, i) => `<div class="cand"><b>${i + 1}.</b><div class="tx">${esc(r.nombre)} <span class="fuente">${fmt(r.spta)} puntos</span></div><label class="fuente"><input type="checkbox" data-act="elegir" data-id="${r.id}" ${elegidas.includes(r.id) ? 'checked' : ''}> Elegir para el plan</label></div>`)
+    .map((r, i) => `<div class="cand"><b>${i + 1}.</b><div class="tx">${esc(r.nombre)} <span class="fuente">${fmt(r.spta)} puntos</span></div><label class="fuente"><input type="checkbox" data-act="elegir" data-id="${r.id}" ${elegidas.includes(r.id) ? 'checked' : ''}> Elegirla</label></div>`)
     .join('');
-  return `${pend}${empate}${graf}<p class="r-lectura">Mayor puntaje = estrategia más atractiva considerando los factores marcados. Elige la o las que llevarás al plan de acción (la primera queda marcada por defecto si no hay empate).</p>${lista}`;
+  return `${pend}${empate}${graf}<p class="r-lectura">Mayor puntaje = estrategia más atractiva considerando los factores marcados. Marca la o las que vas a seguir (la primera queda marcada por defecto si no hay empate). Es una propuesta: no asegura el resultado.</p>${lista}`;
 }
 
 export default {
