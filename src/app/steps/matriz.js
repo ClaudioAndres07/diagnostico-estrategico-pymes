@@ -9,7 +9,7 @@ const CFG = {
   mefe: {
     clave: 'mefe', tipos: ['O', 'A'], nombres: { O: 'Oportunidad', A: 'Amenaza' }, plural: { O: 'Oportunidades', A: 'Amenazas' },
     candidatos: candidatosMEFE, lectura: lecturaMEFE, nombreCal: 'Cómo responde tu negocio',
-    calOpc: (t) => CALIFICACIONES[t].map((c) => [c.v, `${c.v} · ${c.t}`]),
+    calOpc: (t) => (CALIFICACIONES[t] || []).map((c) => [c.v, `${c.v} · ${c.t}`]),
     intro: 'Reúne en una sola tabla las oportunidades y amenazas más importantes que encontraste. Dale un peso a cada una y califica qué tan bien responde hoy tu negocio.',
     ayuda: '<p>La Matriz de Evaluación de Factores Externos (MEFE) resume tu auditoría externa.</p><ol><li><b>Elige los factores clave</b> entre oportunidades y amenazas. El material del ramo recomienda entre 10 y 20 en total.</li><li><b>Importancia (1 a 10):</b> qué tanto influye el factor en tu éxito. La herramienta la convierte en un <b>peso</b>; todos los pesos suman 1,00.</li><li><b>Calificación (1 a 4):</b> qué tan bien responde tu negocio hoy. 4 = responde muy bien, 3 = por sobre el promedio, 2 = en el promedio, 1 = responde mal. Vale para oportunidades y amenazas.</li><li><b>Ponderado = peso × calificación.</b> El total va de 1 a 4; el promedio es 2,50.</li></ol>',
     nuevoManual: ['O', 'A'],
@@ -17,7 +17,7 @@ const CFG = {
   mefi: {
     clave: 'mefi', tipos: ['F', 'D'], nombres: { F: 'Fortaleza', D: 'Debilidad' }, plural: { F: 'Fortalezas', D: 'Debilidades' },
     candidatos: candidatosMEFI, lectura: lecturaMEFI, nombreCal: 'Impacto en el negocio',
-    calOpc: (t) => CALIFICACIONES[t].map((c) => [c.v, `${c.v} · ${c.t}`]),
+    calOpc: (t) => (CALIFICACIONES[t] || []).map((c) => [c.v, `${c.v} · ${c.t}`]),
     intro: 'Reúne en una sola tabla las fortalezas y debilidades más importantes de tu negocio. Dale un peso a cada una y califica qué tan fuerte o débil es.',
     ayuda: '<p>La Matriz de Evaluación de Factores Internos (MEFI) resume tu auditoría interna.</p><ol><li><b>Elige los factores clave</b> entre fortalezas y debilidades (entre 10 y 20 en total, según el material del ramo).</li><li><b>Importancia (1 a 10):</b> qué tanto influye en el éxito. Se convierte en un <b>peso</b>; todos suman 1,00.</li><li><b>Calificación:</b> fortaleza mayor = 4, fortaleza menor = 3, debilidad menor = 2, debilidad mayor = 1. Una fortaleza solo puede ser 3 o 4, y una debilidad solo 1 o 2.</li><li><b>Ponderado = peso × calificación.</b> El total va de 1 a 4; el promedio es 2,50.</li></ol>',
     nuevoManual: ['F', 'D'],

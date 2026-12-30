@@ -7,14 +7,17 @@ import { CERCANIA, aMano, compararIdeas, marcadas, razones } from '../../engine/
 import { fmt, texto } from '../../engine/util.js';
 import { CUADRANTES, GRUPOS_CAME, NIVELES_ESTRATEGIA, etiquetaFactor, factoresDAFO, siguienteCombinacion } from '../../engine/derivar.js';
 import { ATRACCION } from '../../engine/matrices.js';
-import { estrategiasMPEC } from '../../engine/progreso.js';
+import { CON_CAME, estrategiasMPEC } from '../../engine/progreso.js';
+import { ejemploRubro } from '../../data/ejemplos-rubro.js';
+import { porqueIdea } from '../../engine/porque.js';
+import { noSabe } from '../../engine/pendientes.js';
 import { alternativas, factoresDecision, hayCruce } from '../../engine/etapas.js';
-import { ayudaQ, bloque, bloqueado, chip, eyebrow, faltan, fila, lista, partes, porQue, propio, titulo } from './comun.js';
+import { ayudaQ, bloque, bloqueado, chip, ejemplo, eyebrow, faltan, fila, lista, noSe, partes, porQue, propio, titulo } from './comun.js';
 
 const TIPO = { F: 'fortaleza', D: 'debilidad', O: 'oportunidad', A: 'amenaza' };
 
 const intro = (s) => `${titulo('Tus opciones')}${ayudaQ('Con lo que respondiste armamos ideas, y después eliges cuál conviene.')}
-  ${partes([['Ideas', 'Cruzar lo que tienes con lo que pasa afuera.'], ['Acciones', 'Qué hacer con cada punto importante.'], ['Cuál conviene', 'Preguntas cortas para comparar tus ideas.']])}
+  ${partes([['Ideas', 'Cruzar lo que tienes con lo que pasa afuera.'], ['Cuál conviene', 'Preguntas cortas para comparar tus ideas.']])}
   ${hayCruce(s) ? '' : bloqueado('Para armar ideas primero necesitas tus puntos fuertes y débiles, y las oportunidades y amenazas.', ['adentro', 'afuera'])}`;
 
 const recuerdaVision = (s) => (texto(s.ficha.vision) ? `<p class="vision-nota"><b>Tu meta a futuro:</b> ${esc(s.ficha.vision)}</p>` : '');
@@ -22,8 +25,8 @@ const recuerdaVision = (s) => (texto(s.ficha.vision) ? `<p class="vision-nota"><
 const cambiarModo = (modo, rotulo) => `<button type="button" class="guia-link" data-act="etapaModo" data-v="${modo}">${rotulo}</button>`;
 
 function cuerpoVision(s) {
-  return `${titulo('¿Cómo quieres ver tu negocio en unos años?')}${ayudaQ('Con una o dos frases basta. Las ideas que armes deberían acercarte a eso. Es lo que en el ramo se llama visión.')}
-    ${area('ficha.vision', s.ficha.vision, { rows: 3, ph: 'Ej.: Ser la pastelería que los visitantes buscan cuando llegan a Arica.', aria: 'Cómo quieres ver tu negocio' })}`;
+  return `${titulo('¿Cómo quieres ver tu negocio en unos años?')}${ayudaQ('Con una o dos frases basta. Las ideas que armes deberían acercarte a eso. Esto se llama visión.')}${ejemplo(ejemploRubro(s).vision)}
+    ${area('ficha.vision', s.ficha.vision, { rows: 3, aria: 'Cómo quieres ver tu negocio' })}`;
 }
 
 function cuerpoCruce(s, p) {
@@ -51,7 +54,7 @@ function cuerpoCruce(s, p) {
     .join('');
   const sug = !falta && siguienteCombinacion(s, q.clave);
   return `${eyebrow(p, q.sub.replace('+', 'con'))}${titulo(q.pregunta)}${recuerdaVision(s)}
-    ${falta ? `<div class="aviso">Todavía no tienes ninguna ${TIPO[falta]} en tu lista, así que este cruce se puede saltar.</div>` : ayudaQ('Te proponemos combinar lo que más pesa. La idea la decides tú.')}
+    ${falta ? `<div class="aviso">Todavía no tienes ninguna ${TIPO[falta]} en tu lista, así que este cruce se puede saltar.</div>` : ayudaQ('Te proponemos combinar lo que más pesa. La idea la decides tú.') + ejemplo(ejemploRubro(s).idea)}
     ${falta ? '' : iaConexionBloque()}
     ${tarjetas}
     ${sug ? `<div class="acciones"><button type="button" class="btn ${entradas.length ? 'sec' : ''}" data-act="addCruzado" data-cuad="${q.clave}">${entradas.length ? '+ Otra combinación' : 'Proponme una combinación'}</button></div>` : ''}`;
@@ -61,7 +64,7 @@ function cuerpoLista(s) {
   const comparadas = estrategiasMPEC(s).map((e) => e.id);
   const tarjetas = s.estrategias
     .map(
-      (e) => `<div class="ficha-f"><div class="campos">
+      (e) => `<div class="ficha-f"><p class="fuente">${esc(porqueIdea(s, e.id, estrategiasMPEC(s)).origen)}</p><div class="campos">
         <label class="campo"><span>Idea</span>${area(`estrategias.@${e.id}.nombre`, e.nombre, { rows: 2 })}</label>
         <label class="campo"><span>Nivel (opcional)</span>${sel(`estrategias.@${e.id}.nivel`, e.nivel, NIVELES_ESTRATEGIA.map((n) => [n.v, n.t.split(' (')[0]]), { vacio: 'Elige…' })}</label></div>
         <div class="acciones"><label class="ia-recordar"><input type="checkbox" data-act="selEst" data-id="${e.id}" ${comparadas.includes(e.id) ? 'checked' : ''}> Comparar</label><span style="flex:1"></span>${btnBorrar('estrategias', e.id, 'Quitar idea')}</div></div>`,
@@ -94,7 +97,7 @@ function cuerpoInfluye(s) {
   return `${titulo('¿Qué influye en cuál idea te conviene?')}${ayudaQ('Marca solo lo que cambia la decisión. Después comparas tus ideas en esos puntos.')}
     <p class="guia-cuenta" role="status">Marcaste ${n}</p>
     ${grupo('O', 'Oportunidades')}${grupo('A', 'Amenazas')}${grupo('F', 'Fortalezas')}${grupo('D', 'Debilidades')}
-    ${porQue('<p>Es la matriz MPEC. Cada punto pesa lo mismo que en lo de afuera y lo de adentro, y la idea que suma más es la más atractiva.</p>')}`;
+    ${porQue('<p>Cada punto pesa lo mismo que en lo de afuera y lo de adentro, y la idea que suma más es la más atractiva.</p>', 'matriz MPEC')}`;
 }
 
 function cuerpoMpec(s, p) {
@@ -118,11 +121,12 @@ function cuerpoPref(s, p) {
   const sel = marcadas(s, p.clave, ideas);
   return `${eyebrow(p, `Cuál conviene · ${TIPO[f.tipo]}`)}${titulo(f.texto, true)}${ayudaQ(PREGUNTA[f.tipo])}
     ${recuerdaVision(s)}
-    <div class="guia-opciones">${ideas.map((e) => `<button type="button" class="guia-op" aria-pressed="${sel.includes(e.id)}" data-act="etapaPref" data-clave="${p.clave}" data-e="${e.id}">${esc(e.nombre)}</button>`).join('')}
-      <button type="button" class="guia-op neutra" aria-pressed="${s.mpec.afecta[p.clave] === false}" data-act="etapaNinguna" data-clave="${p.clave}">Con ninguna cambia</button></div>
+    <div class="guia-opciones">${ideas.map((e) => `<button type="button" class="guia-op" aria-pressed="${sel.includes(e.id)}" data-act="etapaPref" data-clave="${p.clave}" data-nk="pref:${p.clave}" data-e="${e.id}">${esc(e.nombre)}</button>`).join('')}
+      <button type="button" class="guia-op neutra" aria-pressed="${s.mpec.afecta[p.clave] === false}" data-act="etapaNinguna" data-clave="${p.clave}" data-nk="pref:${p.clave}">Con ninguna cambia</button></div>
+    ${noSe(s, `pref:${p.clave}`)}
     <p class="fuente">Puedes marcar más de una.</p>
     ${aMano(s, p.clave) ? '<p class="aviso">Aquí pusiste puntajes a mano. Si tocas una idea, se reemplazan.</p>' : ''}
-    ${porQue('<p>Es la matriz MPEC en preguntas. La idea que marcas vale 4 de atracción y las demás 2, y cada punto pesa lo mismo que en lo de afuera y lo de adentro. Preguntamos por los que más pesan.</p>')}
+    ${porQue('<p>Con estas respuestas ordenamos tus ideas. La que marcas suma 4 puntos y las demás 2, multiplicados por lo que pesa ese punto. Preguntamos por los que más pesan.</p>', 'matriz MPEC')}
     ${cambiarModo('numeros', 'Prefiero poner los puntajes yo')}`;
 }
 
@@ -142,19 +146,25 @@ function propuesta(s) {
   const elegida = estrategiasElegidas(s, m)[0];
   const primera = elegida || m.ranking[0];
   const porque = razones(s, primera.id, ideas).slice(0, 3);
+  const origen = porqueIdea(s, primera.id, ideas).origen;
+  const dudas = Object.keys(s.nose || {}).filter((k) => k.startsWith('pref:')).length;
   const cerca = CERCANIA.find((c) => c.v === s.mpec.vision?.[primera.id]);
   const faltan = m.sinResponder || m.pendientes;
   return `<section class="propuesta">
     <p class="guia-tipo">${elegida ? 'Te proponemos partir por' : m.hayEmpate ? 'Hay un empate' : 'Por ahora va primera'}</p>
     <h2>${m.hayEmpate && !elegida ? m.ranking.filter((r) => r.spta === m.ranking[0].spta).map((r) => esc(r.nombre)).join(' / ') : esc(primera.nombre)}</h2>
     ${m.hayEmpate && !elegida ? '<p>Elige tú: mira el costo, el tiempo, el riesgo y cuál te acerca más a tu meta.</p>' : ''}
-    ${porque.length && !(m.hayEmpate && !elegida) ? `<p><b>Porque va primera en:</b></p><ul>${porque.map((f) => `<li>${esc(f.texto)}</li>`).join('')}</ul>` : ''}
+    ${m.hayEmpate && !elegida ? '' : `<p>${esc(origen)}</p>`}
+    ${porque.length && !(m.hayEmpate && !elegida) ? `<p><b>Y va primera porque te sirve más en:</b></p><ul>${porque.map((f) => `<li>${esc(f.texto)}</li>`).join('')}</ul>` : ''}
     ${cerca && (elegida || !m.hayEmpate) ? `<p>Dijiste que te acerca <b>${cerca.t.toLowerCase()}</b> a tu meta.</p>` : ''}
-    ${faltan ? `<p class="aviso">Todavía faltan respuestas, así que puede cambiar.</p>` : ''}
+    ${faltan ? `<p class="aviso">${dudas ? `Respondiste «No sé» en ${dudas} ${dudas === 1 ? 'pregunta' : 'preguntas'} de comparación.` : 'Todavía faltan respuestas.'} La propuesta puede cambiar cuando las contestes.</p>` : ''}
     <p class="fuente">Es una propuesta para ayudarte a decidir. No asegura el resultado.</p></section>
     <details class="por-que"><summary>Ver los puntajes y elegir otra</summary>
       ${barras(m.ranking.map((r) => ({ nombre: r.nombre, valor: r.spta })), Math.max(4, ...m.ranking.map((r) => r.spta)))}
-      <div class="guia-opciones">${m.ranking.map((r) => `<button type="button" class="guia-op" aria-pressed="${elegida?.id === r.id}" data-act="etapaElegirIdea" data-id="${r.id}">${esc(r.nombre)}<small>${fmt(r.spta)} puntos</small></button>`).join('')}</div>
+      <div class="guia-opciones">${m.ranking.map((r) => {
+        const pq = porqueIdea(s, r.id, ideas);
+        return `<button type="button" class="guia-op" aria-pressed="${elegida?.id === r.id}" data-act="etapaElegirIdea" data-id="${r.id}">${esc(r.nombre)}<small>${fmt(r.spta)} puntos. ${esc(pq.origen)}${pq.mejorEn.length ? ` Va mejor en: ${esc(pq.mejorEn.join(', '))}.` : ''}</small></button>`;
+      }).join('')}</div>
     </details>`;
 }
 
@@ -162,11 +172,11 @@ function cuerpoRepaso(s) {
   const acciones = Object.values(s.came).filter((t) => t.trim()).length;
   const numeros = s.mpec.modo === 'numeros';
   return `${titulo('Lo que te proponemos')}
-    ${faltan(s, 'opciones', [['Ideas', 'dafo', ['cruce', 'lista'], 'cruce:FO'], ['Acciones', 'came', ['came'], 'lista'], ['Cuál conviene', 'mpec', ['pref', 'influye', 'mpec'], 'lista']])}
+    ${faltan(s, 'opciones', [['Ideas', 'dafo', ['cruce', 'lista'], 'cruce:FO'], ...(CON_CAME ? [['Acciones', 'came', ['came'], 'lista']] : []), ['Cuál conviene', 'mpec', ['pref', 'influye', 'mpec'], 'lista']])}
     ${propuesta(s)}
     ${alternativas(s).length >= 2 ? (numeros ? cambiarModo('preguntas', 'Volver a las preguntas simples') : cambiarModo('numeros', 'Prefiero poner los puntajes yo')) : ''}
     ${bloque('Tus ideas', lista(alternativas(s).map((e) => e.nombre)), 'lista')}
-    ${bloque('Tus acciones', `<p>Anotaste <b>${acciones}</b> ${acciones === 1 ? 'acción' : 'acciones'}.</p>`, s.came && factoresDAFO(s).D.length ? 'came:D' : 'lista')}`;
+    ${CON_CAME ? bloque('Tus acciones', `<p>Anotaste <b>${acciones}</b> ${acciones === 1 ? 'acción' : 'acciones'}.</p>`, factoresDAFO(s).D.length ? 'came:D' : 'lista') : ''}`;
 }
 
 export default {

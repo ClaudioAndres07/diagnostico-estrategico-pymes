@@ -1,11 +1,12 @@
 // Recorrido por etapas: cinco etapas que agrupan los 14 pasos, y las pantallas de cada una
 // (un tema por pantalla). Todo escribe en el mismo estado que usa la vista de pasos.
-import { CON_PLAN, PASOS, progreso, estrategiasMPEC } from './progreso.js';
+import { CON_CAME, CON_PLAN, enRecorrido, PASOS, progreso, estrategiasMPEC } from './progreso.js';
 import { contestada, factoresPregunta } from './preguntas.js';
 import { AREAS_INTERNAS, DIMENSIONES, empresasMPC } from './estado.js';
 import { FUERZAS, TODAS_ACTIVIDADES, vrio } from './matrices.js';
 import { CUADRANTES, GRUPOS_CAME, candidatosMEFE, candidatosMEFI, factoresDAFO, factoresMPEC } from './derivar.js';
 import { objetivoTexto } from './plan.js';
+import { noSabe } from './pendientes.js';
 import { uid, texto } from './util.js';
 
 const TODAS_LAS_ETAPAS = [
@@ -16,9 +17,10 @@ const TODAS_LAS_ETAPAS = [
   { id: 'plan', nombre: 'Tu plan', sub: 'Qué hacer primero y tu informe', tecnico: 'Plan de acción e informe', pasos: ['plan', 'informe'] },
 ];
 
-export const ETAPAS = CON_PLAN
+export const ETAPAS = (CON_PLAN
   ? TODAS_LAS_ETAPAS
-  : TODAS_LAS_ETAPAS.filter((e) => e.id !== 'plan').map((e) => (e.id === 'opciones' ? { ...e, sub: 'Estrategias que te proponemos', tecnico: 'DAFO, CAME, MPEC e informe', pasos: [...e.pasos, 'informe'] } : e));
+  : TODAS_LAS_ETAPAS.filter((e) => e.id !== 'plan').map((e) => (e.id === 'opciones' ? { ...e, sub: 'Estrategias que te proponemos', tecnico: 'DAFO, MPEC e informe', pasos: [...e.pasos, 'informe'] } : e))
+).map((e) => ({ ...e, pasos: e.pasos.filter(enRecorrido) }));
 
 /** 'listo', 'en-curso' o 'pendiente', más el primer paso que falta y los minutos que quedan. */
 export function estadoEtapa(s, etapa, pr = progreso(s)) {
@@ -102,7 +104,7 @@ const PANTALLAS = {
   opciones: (s) => {
     if (!hayCruce(s)) return [intro('Tus opciones')];
     const f = factoresDAFO(s);
-    const came = GRUPOS_CAME.filter((g) => f[g.clave].length);
+    const came = CON_CAME ? GRUPOS_CAME.filter((g) => f[g.clave].length) : [];
     const comparar = alternativas(s).length >= 2;
     const mpecs = comparar ? factoresDecision(s).filter((x) => s.mpec.afecta[x.clave] === true) : [];
     const numeros = s.mpec.modo === 'numeros';
@@ -167,37 +169,37 @@ export function respondida(s, p) {
       return ['mision', 'vision', 'valores', 'objetivoDiagnostico'].some((k) => T(s.ficha[k]));
     case 'pes': {
       const items = s.pestel.items.filter((i) => i.dim === p.clave);
-      return items.length > 0 && items.every((i) => hay(i.val));
+      return items.length > 0 && items.every((i) => hay(i.val) || noSabe(s, `pes:${i.id}`));
     }
     case 'por':
-      return hay(s.porter.fuerzas[p.clave].riesgo);
+      return hay(s.porter.fuerzas[p.clave].riesgo) || noSabe(s, `por:${p.clave}`);
     case 'comp':
       return competidores(s);
     case 'claves':
       return s.mpc.factores.length > 0;
     case 'cla': {
       const f = s.mpc.factores.find((x) => x.id === p.clave);
-      return !!f && empresasMPC(s).every((e) => hay(f.ratings?.[e.id]));
+      return !!f && empresasMPC(s).every((e) => hay(f.ratings?.[e.id]) || noSabe(s, `cla:${f.id}:${e.id}`));
     }
     case 'elegir':
       return s[p.m].items.length > 0;
     case 'fac': {
       const it = s[p.m].items.find((x) => x.id === p.clave);
-      return !!it && hay(it.imp) && hay(it.cal);
+      return !!it && ((hay(it.imp) && hay(it.cal)) || noSabe(s, `fac:${it.id}`));
     }
     case 'area': {
       const items = s.perfil.items.filter((i) => i.area === p.clave && T(i.texto));
-      return items.length > 0 && items.every((i) => hay(i.val));
+      return items.length > 0 && items.every((i) => hay(i.val) || noSabe(s, `area:${i.id}`));
     }
     case 'act':
-      return !!s.cadena.actividades[p.clave]?.comp;
+      return !!s.cadena.actividades[p.clave]?.comp || noSabe(s, `act:${p.clave}`);
     case 'eslabones':
       return T(s.cadena.horizontales) || T(s.cadena.verticales);
     case 'recursos':
       return s.vrio.items.some((i) => T(i.texto));
     case 'rec': {
       const it = s.vrio.items.find((x) => x.id === p.clave);
-      return !!it && vrio(it).completa;
+      return !!it && (vrio(it).completa || ['v', 'r', 'i', 'o'].some((k) => noSabe(s, `vrio:${it.id}:${k}`)));
     }
     case 'cruce':
       return s.dafo.cruzado.some((x) => x.cuad === p.clave && T(x.texto));
@@ -210,7 +212,7 @@ export function respondida(s, p) {
     case 'cerca':
       return estrategiasMPEC(s).every((e) => hay(s.mpec.vision?.[e.id]));
     case 'pref':
-      return contestada(s, p.clave, estrategiasMPEC(s));
+      return contestada(s, p.clave, estrategiasMPEC(s)) || noSabe(s, `pref:${p.clave}`);
     case 'influye':
       return factoresDecision(s).some((x) => s.mpec.afecta[x.clave] === true);
     case 'mpec':
@@ -248,7 +250,7 @@ export function minutos(s, etapa, desde = 0) {
   }
   if (etapa === 'opciones') {
     const comparacion = s.mpec.modo === 'numeros' ? MIN.influye + 8 * MIN.mpec : 8 * MIN.pref;
-    if (!hayCruce(s)) m = MIN.vision + 4 * MIN.cruce + MIN.lista + 4 * MIN.came + comparacion;
+    if (!hayCruce(s)) m = MIN.vision + 4 * MIN.cruce + MIN.lista + (CON_CAME ? 4 * MIN.came : 0) + comparacion;
     else if (tiene('lista') && alternativas(s).length < 2) m += comparacion;
     else if (tiene('influye') && !tiene('mpec')) m += 8 * MIN.mpec;
   }

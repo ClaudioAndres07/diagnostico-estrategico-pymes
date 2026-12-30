@@ -105,7 +105,7 @@ function cuerpoResultado(s) {
   return `<h1 class="guia-q">Tu primer resultado</h1>
     <p class="guia-ayuda">Así queda tu negocio frente a su entorno y por dentro. Más de 2,5 es por sobre el promedio.</p>
     ${aviso.map((a) => `<div class="aviso">${esc(a)}</div>`).join('')}
-    <div class="guia-res">${medidorRes('Tu entorno', 'MEFE: oportunidades y amenazas', r.mefe, lecturaMEFE(r.mefe.total))}${medidorRes('Tu negocio por dentro', 'MEFI: fortalezas y debilidades', r.mefi, lecturaMEFI(r.mefi.total))}</div>
+    <div class="guia-res">${medidorRes('Tu entorno', 'Oportunidades y amenazas', r.mefe, lecturaMEFE(r.mefe.total))}${medidorRes('Tu negocio por dentro', 'Fortalezas y debilidades', r.mefi, lecturaMEFI(r.mefi.total))}</div>
     <div class="guia-siguiente-pasos"><h2>¿Y ahora?</h2>
       <button type="button" class="btn" data-act="guiaProfundizar">Seguir con el diagnóstico completo →</button>
       <button type="button" class="btn sec" data-act="guiaInforme">Ver el informe</button></div>`;
@@ -115,7 +115,7 @@ function etiquetaSiguiente(s, p) {
   if (p.tipo === 'resultado') return '';
   if (p.tipo === 'texto' && !PREGUNTAS_TEXTO[p.id].obligatoria && !respondida(s, p)) return 'Saltar por ahora →';
   if ((p.tipo === 'sel' || p.tipo === 'factor') && !respondida(s, p)) return 'Saltar por ahora →';
-  return 'Siguiente →';
+  return 'Continuar →';
 }
 
 export function guiaHTML(s) {
@@ -132,11 +132,11 @@ export function guiaHTML(s) {
   else if (p.tipo === 'factor') cuerpo = cuerpoFactor(s, p);
   else cuerpo = cuerpoResultado(s);
   const puede = puedeAvanzar(s, p);
-  return `<header class="guia-top"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="guiaExperto">Ver etapas</button></header>
+  return `<header class="guia-top">${primera ? '<button type="button" class="volver" data-go="inicio"><span aria-hidden="true">←</span> Volver</button>' : '<button type="button" class="volver" data-act="guiaAtras"><span aria-hidden="true">←</span> Volver</button>'}<span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="guiaExperto">Ver etapas</button></header>
     <div class="guia-prog"><div class="guia-prog-t"><span class="guia-seccion">${esc(p.bloque)}</span><span>${av.enResultado ? 'Listo' : `Pregunta ${av.n} de ${av.total} · quedan ≈ ${av.minutos} min`}</span></div>
       <div class="guia-barra" role="progressbar" aria-label="Avance del recorrido guiado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>
     <main class="guia-main"><div class="guia-card" data-pantalla="${esc(p.id)}">${cuerpo}</div></main>
-    <div class="guia-acciones"><button type="button" class="btn sec" data-act="guiaAtras" ${primera ? 'disabled' : ''}>← Atrás</button>${p.tipo === 'resultado' ? '' : `<button type="button" class="btn" id="guia-sig" data-act="guiaSiguiente" ${puede ? '' : 'disabled'}>${esc(etiquetaSiguiente(s, p))}</button>`}</div>`;
+    <div class="guia-acciones">${p.tipo === 'resultado' ? '' : `<button type="button" class="btn" id="guia-sig" data-act="guiaSiguiente" ${puede ? '' : 'disabled'}>${esc(etiquetaSiguiente(s, p))}</button>`}</div>`;
 }
 
 /** Mientras la persona escribe: actualiza solo el botón, sin volver a dibujar la pantalla. */

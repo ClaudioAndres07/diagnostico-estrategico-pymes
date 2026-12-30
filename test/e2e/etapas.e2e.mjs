@@ -24,6 +24,7 @@ async function paso(nombre, fn) {
 
 for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escritorio', { width: 1280, height: 860 }]]) {
   const ctx = await navegador.newContext({ viewport: vista, hasTouch: nombre === 'celular', reducedMotion: 'reduce' });
+  await ctx.addInitScript(() => { try { localStorage.setItem('dep.aviso.v1', 'prueba'); } catch {} });
   const page = await ctx.newPage();
   page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errores.push(m.text()); });
   page.on('pageerror', (e) => errores.push('pageerror: ' + e.message));
@@ -135,7 +136,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await abrir('negocio');
     await sig(); await esperar('nombre');
     await page.fill('input[data-b="ficha.negocio"]', 'Café Prueba');
-    assert.match(await page.textContent('#etapa-sig'), /Siguiente/);
+    assert.match(await page.textContent('#etapa-sig'), /Continuar/);
     await page.press('input[data-b="ficha.negocio"]', 'Enter');
     await esperar('rubro');
     await clic('.guia-op >> nth=1');
@@ -169,8 +170,8 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     for (let i = 0; i < 3; i++) {
       await page.waitForSelector('.etapa-card[data-pantalla^="rec:"]');
       const antes = await pantalla();
-      await page.locator('.guia-pregunta').nth(0).locator('button:has-text("Sí")').click();
-      await page.locator('.guia-pregunta').nth(1).locator('button:has-text("No")').click();
+      await page.locator('.guia-pregunta').nth(0).locator('.escala button:has-text("Sí")').click();
+      await page.locator('.guia-pregunta').nth(1).locator('.escala button:has-text("No")').click();
       assert.equal(await page.locator('.guia-pregunta').count(), 2, 'con un No no se sigue preguntando');
       await sig();
       await page.waitForFunction((a) => document.querySelector('.etapa-card').dataset.pantalla !== a, antes);

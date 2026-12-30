@@ -10,6 +10,7 @@ import { nuevoItemPlan } from '../engine/plan.js';
 import { uid } from '../engine/util.js';
 import { estrategiasMPEC } from '../engine/progreso.js';
 import { marcar, ninguna } from '../engine/preguntas.js';
+import { marcarNoSe, noSabe } from '../engine/pendientes.js';
 import {
   ETAPAS, actual, agregarCompetidor, agregarPerfil, alternarClave, alternarEntorno, alternarFactor, alternarRecurso,
   avance, estadoEtapa, irA, mover, pantallas, respondida,
@@ -17,7 +18,7 @@ import {
 
 const PANTALLAS = { negocio, afuera, adentro, opciones, plan };
 
-let dep = { proyecto: () => null, commit: () => {}, tocar: () => {}, ir: () => {}, enEtapa: () => false };
+let dep = { proyecto: () => null, commit: () => {}, tocar: () => {}, ir: () => {}, enEtapa: () => false, volver: (fn) => fn() };
 const activo = () => dep.proyecto();
 
 const etapaDe = (s) => ETAPAS.find((e) => e.id === s.ui?.etapa) || ETAPAS[0];
@@ -50,21 +51,20 @@ export function montarEtapa(o) {
 export const tituloEtapa = (s) => etapaDe(s).nombre;
 
 function botonesPie(s, etapa, p) {
-  const atras = '<button type="button" class="btn sec" data-act="etapaAtras">← Atrás</button>';
   const volver = '<button type="button" class="btn" data-act="etapaSalir">Volver a las etapas</button>';
   if (p.tipo === 'repaso') {
-    if (etapa === ETAPAS[ETAPAS.length - 1]) return `${atras}<button type="button" class="btn" data-go="informe">Ver mi informe →</button>`;
-    return `${atras}${volver}`;
+    if (etapa === ETAPAS[ETAPAS.length - 1]) return '<button type="button" class="btn" data-go="informe">Ver mi informe →</button>';
+    return volver;
   }
   if (p.tipo === 'intro') {
     if (pantallas(s, etapa.id).length === 1) return volver;
     const hecha = estadoEtapa(s, etapa).estado !== 'pendiente';
     return `${hecha ? '<button type="button" class="btn sec" data-act="etapaSaltar" data-a="repaso">Ver repaso</button>' : ''}<button type="button" class="btn" data-act="etapaSiguiente">Comenzar →</button>`;
   }
-  return `${atras}<button type="button" class="btn" id="etapa-sig" data-act="etapaSiguiente">${etiquetaSiguiente(s, p)}</button>`;
+  return `<button type="button" class="btn" id="etapa-sig" data-act="etapaSiguiente">${etiquetaSiguiente(s, p)}</button>`;
 }
 
-const etiquetaSiguiente = (s, p) => (respondida(s, p) ? 'Siguiente →' : 'Saltar por ahora →');
+const etiquetaSiguiente = (s, p) => (respondida(s, p) ? 'Continuar →' : 'Saltar por ahora →');
 
 export function etapaHTML(s) {
   const etapa = etapaDe(s);
@@ -72,7 +72,7 @@ export function etapaHTML(s) {
   const av = avance(s, etapa.id);
   const def = PANTALLAS[etapa.id];
   const cuerpo = p.tipo === 'intro' ? def.intro(s) : def.cuerpos[p.tipo](s, p);
-  return `<header class="guia-top"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="etapaSalir">Sigo después</button></header>
+  return `<header class="guia-top"><button type="button" class="volver" data-act="etapaAtras"><span aria-hidden="true">←</span> Volver</button><span class="guardado" id="guardado" role="status"></span><button type="button" class="btn sec mini" data-act="etapaSalir">Mis etapas</button></header>
     <div class="guia-prog"><div class="guia-prog-t"><span class="guia-seccion">${esc(p.bloque)}</span><span>${p.tipo === 'repaso' ? 'Listo' : av.minutos ? `quedan ≈ ${av.minutos} min` : 'Ya respondido'}</span></div>
       <div class="guia-barra" role="progressbar" aria-label="Avance de la etapa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${av.pct}"><i style="width:${av.pct}%"></i></div></div>
     <main class="guia-main"><div class="guia-card etapa-card" data-etapa="${etapa.id}" data-pantalla="${esc(p.id)}">${cuerpo}</div></main>
@@ -120,6 +120,7 @@ function avanzarSolo(p) {
 
 /** Cambia una respuesta y vuelve a dibujar sin mover la pantalla. */
 const cambiar = (fn) => (el) => {
+  if (el.dataset.nk) marcarNoSe(activo(), el.dataset.nk, false);
   fn(activo(), el.dataset, el);
   dep.commit(true);
 };
@@ -129,6 +130,7 @@ const responder = (fn) => (el) => {
   const s = activo();
   const p = pantallaDe(s);
   const antes = respondida(s, p);
+  if (el.dataset.nk) marcarNoSe(s, el.dataset.nk, false);
   fn(s, el.dataset);
   dep.commit(true);
   if (!antes && respondida(s, pantallaDe(s))) avanzarSolo(p);
@@ -144,9 +146,34 @@ const agregarPropio = (fn) => (el) => {
 };
 
 const porId = (lista, id) => lista.find((x) => x.id === id);
+
+function borrarRespuesta(s, nk) {
+  const [tipo, a, b] = nk.split(':');
+  if (tipo === 'pes') porId(s.pestel.items, a).val = null;
+  if (tipo === 'por') s.porter.fuerzas[a].riesgo = null;
+  if (tipo === 'cla') delete porId(s.mpc.factores, a).ratings?.[b];
+  if (tipo === 'area') porId(s.perfil.items, a).val = null;
+  if (tipo === 'act') s.cadena.actividades[a] = { ...s.cadena.actividades[a], comp: '' };
+  if (tipo === 'vrio') porId(s.vrio.items, a)[b] = null;
+  if (tipo === 'fac') {
+    const it = porId(s.mefe.items, a) || porId(s.mefi.items, a);
+    it.imp = null;
+    it.cal = null;
+  }
+  if (tipo === 'pref') {
+    delete s.mpec.afecta[a];
+    delete s.mpec.pa[a];
+  }
+}
 const sinId = (lista, id) => lista.filter((x) => x.id !== id);
 
 export const accionesEtapa = {
+  // Desde el informe, directo a una pregunta sin responder.
+  infIr(el) {
+    const s = activo();
+    if (irA(s, el.dataset.etapa, el.dataset.a)) abrirPantalla();
+    else this.etapaAbrir(el);
+  },
   etapaAbrir(el) {
     const s = activo();
     const id = el.dataset.etapa;
@@ -158,10 +185,15 @@ export const accionesEtapa = {
     mover(s, etapaDe(s).id, 1);
     abrirPantalla();
   },
+  // Vuelve a la pantalla anterior; si no hay historial, a la anterior del recorrido o al panel.
   etapaAtras() {
-    const s = activo();
-    mover(s, etapaDe(s).id, -1);
-    abrirPantalla();
+    dep.volver(() => {
+      const s = activo();
+      const etapa = etapaDe(s).id;
+      if (pantallas(s, etapa)[0].id === pantallaDe(s).id) return dep.ir('panel');
+      mover(s, etapa, -1);
+      abrirPantalla();
+    });
   },
   etapaSaltar(el) {
     irPantalla(el.dataset.a);
@@ -212,6 +244,22 @@ export const accionesEtapa = {
   etapaRecurso: cambiar((s, d) => alternarRecurso(s, d.texto)),
   etapaPropioRecurso: agregarPropio((s, t) => alternarRecurso(s, t)),
   etapaVrio: cambiar((s, d) => (porId(s.vrio.items, d.id)[d.k] = d.v === 'si')),
+
+  // «No sé»: borra la respuesta que hubiera (no suma en los cálculos) y la anota para el informe.
+  etapaNoSe: (el) => {
+    const s = activo();
+    const nk = el.dataset.nk;
+    if (noSabe(s, nk)) {
+      marcarNoSe(s, nk, false);
+      return dep.commit(true);
+    }
+    const p = pantallaDe(s);
+    const antes = respondida(s, p);
+    borrarRespuesta(s, nk);
+    marcarNoSe(s, nk);
+    dep.commit(true);
+    if ((p.tipo === 'fac' || p.tipo === 'pref') && !antes) avanzarSolo(p);
+  },
 
   // Tus opciones
   etapaComparar: cambiar((s, d) => {

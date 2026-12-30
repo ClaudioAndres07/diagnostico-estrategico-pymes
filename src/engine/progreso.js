@@ -7,6 +7,9 @@ import { objetivoTexto } from './plan.js';
 
 // El recorrido llega hasta proponer estrategias. El plan de acción queda guardado para una etapa posterior.
 export const CON_PLAN = false;
+// En prueba: sin la CAME como paso aparte, las estrategias se deciden solo con la MPEC.
+export const CON_CAME = false;
+export const enRecorrido = (id) => (CON_PLAN || id !== 'plan') && (CON_CAME || id !== 'came');
 
 const TODOS_LOS_PASOS = [
   { id: 'ficha', min: 8, fase: 'Tu negocio', titulo: 'Ficha del negocio', corto: 'Ficha' },
@@ -25,7 +28,7 @@ const TODOS_LOS_PASOS = [
   { id: 'informe', min: 3, fase: 'Resultado', titulo: 'Informe del diagnóstico', corto: 'Informe' },
 ];
 
-export const PASOS = TODOS_LOS_PASOS.filter((p) => CON_PLAN || p.id !== 'plan');
+export const PASOS = TODOS_LOS_PASOS.filter((p) => enRecorrido(p.id));
 
 const T = (x) => !!texto(x);
 
@@ -84,7 +87,7 @@ export function progreso(s) {
   r.plan = !pl.length ? { estado: 'vacio', detalle: 'Sin plan' } : plOk.length && plOk.length === s.plan.items.length ? { estado: 'completo', detalle: `${plOk.length} plan(es)` } : { estado: 'parcial', detalle: 'Faltan objetivo o acciones' };
 
   const baseLista = r.mefe.estado !== 'vacio' && r.mefi.estado !== 'vacio';
-  r.informe = baseLista ? { estado: Object.entries(r).filter(([k]) => k !== 'informe' && (CON_PLAN || k !== 'plan')).every(([, v]) => v.estado === 'completo') ? 'completo' : 'parcial', detalle: 'Se arma con lo que hayas completado' } : { estado: 'vacio', detalle: 'Necesita al menos la MEFE y la MEFI' };
+  r.informe = baseLista ? { estado: Object.entries(r).filter(([k]) => k !== 'informe' && enRecorrido(k)).every(([, v]) => v.estado === 'completo') ? 'completo' : 'parcial', detalle: 'Se arma con lo que hayas completado' } : { estado: 'vacio', detalle: 'Necesita al menos la MEFE y la MEFI' };
   return r;
 }
 

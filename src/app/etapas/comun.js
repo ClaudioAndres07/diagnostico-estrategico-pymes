@@ -4,6 +4,7 @@ import { NIVELES_IMP, OPCIONES_CAL } from '../../engine/guiado.js';
 import { requisitos } from '../../engine/requisitos.js';
 import { ETAPAS, MAX_COMPETIDORES, estadoEtapa, opcionesMatriz, pantallas, respondida } from '../../engine/etapas.js';
 import { empresasMPC } from '../../engine/estado.js';
+import { noSabe } from '../../engine/pendientes.js';
 
 export const fila = (opciones, valor, act, datos, etiqueta) =>
   `<div class="escala n${opciones.length}" role="group" aria-label="${esc(etiqueta)}">${opciones
@@ -16,7 +17,14 @@ export const chip = (textoChip, elegido, act, datos = '') =>
 export const propio = (act, datos = '', boton = 'Agregar', etiqueta = '¿Falta algo? Escríbelo') =>
   `<div class="guia-propio"><label for="etapa-propio">${esc(etiqueta)}</label><div class="guia-propio-fila"><input id="etapa-propio" type="text" maxlength="140" autocomplete="off" placeholder="Escribe aquí"><button type="button" class="btn sec" data-act="${act}" ${datos}>${boton}</button></div></div>`;
 
-export const porQue = (html) => `<details class="por-que"><summary>¿Por qué te preguntamos esto?</summary>${html}</details>`;
+/** Botón «No sé»: deja la pregunta anotada como pendiente en el informe. */
+export const noSe = (s, clave, rotulo = 'No sé') =>
+  `<div class="nose"><button type="button" aria-pressed="${noSabe(s, clave)}" data-act="etapaNoSe" data-nk="${esc(clave)}">${rotulo}</button></div>`;
+
+/** Ejemplo visible con el rubro de la persona (no desaparece al escribir). */
+export const ejemplo = (t) => `<p class="ejemplo"><b>Por ejemplo:</b> ${esc(t)}</p>`;
+
+export const porQue = (html, tecnico) => `<details class="por-que"><summary>¿Por qué te preguntamos esto?</summary>${html}${tecnico ? `<p class="fuente">En administración esto se llama ${tecnico}.</p>` : ''}</details>`;
 
 export const eyebrow = (p, nombre) => `<p class="guia-tipo">${esc(nombre)}${p.de ? ` · ${p.n} de ${p.de}` : ''}</p>`;
 
@@ -90,7 +98,8 @@ export function cuerpoFac(s, p) {
   const it = s[p.m].items.find((x) => x.id === p.clave);
   const cal = OPCIONES_CAL[it.tipo];
   return `${eyebrow(p, TIPO[it.tipo])}${titulo(it.texto, true)}
-    <fieldset class="guia-pregunta"><legend>¿Qué tan importante es para tu negocio?</legend>${fila(NIVELES_IMP.map((n) => [n.v, n.t]), it.imp, 'etapaImp', `data-m="${p.m}" data-id="${it.id}"`, 'Importancia')}
+    <fieldset class="guia-pregunta"><legend>¿Qué tan importante es para tu negocio?</legend>${fila(NIVELES_IMP.map((n) => [n.v, n.t]), it.imp, 'etapaImp', `data-m="${p.m}" data-id="${it.id}" data-nk="fac:${it.id}"`, 'Importancia')}
       ${it.imp !== null && !NIVELES_IMP.some((n) => n.v === it.imp) ? `<p class="fuente">Antes le pusiste ${it.imp} de 10. Si eliges un nivel, se reemplaza.</p>` : ''}</fieldset>
-    <fieldset class="guia-pregunta"><legend>${esc(cal.pregunta)}</legend><div class="guia-opciones">${cal.op.map(([v, t]) => `<button type="button" class="guia-op" aria-pressed="${it.cal === v}" data-act="etapaCal" data-m="${p.m}" data-id="${it.id}" data-v="${v}">${esc(t)}</button>`).join('')}</div></fieldset>`;
+    <fieldset class="guia-pregunta"><legend>${esc(cal.pregunta)}</legend><div class="guia-opciones">${cal.op.map(([v, t]) => `<button type="button" class="guia-op" aria-pressed="${it.cal === v}" data-act="etapaCal" data-m="${p.m}" data-id="${it.id}" data-nk="fac:${it.id}" data-v="${v}">${esc(t)}</button>`).join('')}</div></fieldset>
+    ${noSe(s, `fac:${it.id}`, 'No sé responder esto')}`;
 }

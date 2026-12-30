@@ -66,3 +66,13 @@ Pedido del profesor guía: comparar las estrategias sin que la persona tenga que
 
 El recorrido termina en las estrategias y el informe. El plan de acción queda en el código, apagado con `CON_PLAN` en `src/engine/progreso.js`, para un trabajo posterior.
 
+
+## Versión de prueba (30 dic)
+
+- La CAME deja de ser un paso (`CON_CAME = false`): el DAFO cruzado genera las estrategias y la MPEC las ordena. No se borra del código.
+- «No sé» no suma en ningún cálculo; queda anotado y el informe lo lista junto a lo no respondido.
+- El botón «Volver» y el atrás del navegador recorren las mismas pantallas, siguiendo el patrón de GOV.UK (enlace para volver arriba en cada pregunta).
+- La encuesta final (SUS en español de Castilla y otros, 2023) no tiene servidor: la persona ve el texto completo y lo envía desde su propio correo. No incluye respuestas sobre su negocio.
+- Los respaldos se validan al cargar (forma, números e identificadores).
+- Respaldos dañados: `migrar()` repasa también cada elemento de listas y mapas; si aun así una pantalla falla, la app vuelve al inicio en vez de quedar en blanco.
+- Encuesta: se informa quién la recibe, para qué y cómo pedir su borrado. Se guarda hasta el 30 de septiembre de 2027 (decidido por Claudio).
