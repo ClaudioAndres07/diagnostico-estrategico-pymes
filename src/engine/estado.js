@@ -167,6 +167,9 @@ function ordenarContenido(p) {
     const padre = segs.reduce((o, k) => o[k], p);
     padre[ultimo] = (Array.isArray(padre[ultimo]) ? padre[ultimo] : []).filter(esObjeto).map((x) => elemento(molde, x));
   }
+  // Un factor sin un tipo válido no cuenta en ninguna matriz y rompería el informe.
+  p.mefe.items = p.mefe.items.filter((x) => x.tipo === 'O' || x.tipo === 'A');
+  p.mefi.items = p.mefi.items.filter((x) => x.tipo === 'F' || x.tipo === 'D');
   p.came = mapa(p.came, cadenaDe);
   p.cadena.actividades = mapa(p.cadena.actividades, (a) => mapa(a, cadenaDe));
   p.cadena.horizontales = cadenaDe(p.cadena.horizontales);

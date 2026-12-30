@@ -8,12 +8,12 @@ import { proyectoEjemploCompleto } from '../src/data/ejemplo.js';
 import { diagnostico } from '../src/engine/diagnostico.js';
 
 test('un respaldo dañado o alterado queda con una forma segura', () => {
-  const p = migrar({ id: '"><img src=x>', ficha: { negocio: 5, abell: 'x' }, pestel: { items: 5 }, mefe: { items: [7, { id: 'a"b', tipo: '<b>', imp: '"><i>', cal: 3 }] }, estrategias: 'no' });
+  const p = migrar({ id: '"><img src=x>', ficha: { negocio: 5, abell: 'x' }, pestel: { items: 5 }, mefe: { items: [7, { id: 'a"b', tipo: 'O', imp: '"><i>', cal: 3 }, { tipo: '__proto__' }] }, estrategias: 'no' });
   assert.match(p.id, /^[\w:-]+$/);
   assert.equal(p.ficha.negocio, '5');
   assert.deepEqual(p.pestel.items, []);
   assert.deepEqual(p.estrategias, []);
-  assert.deepEqual(p.mefe.items, [{ id: 'ab', tipo: 'b', imp: null, cal: 3, texto: '' }]);
+  assert.deepEqual(p.mefe.items, [{ id: 'ab', tipo: 'O', imp: null, cal: 3, texto: '' }]);
   assert.doesNotThrow(() => diagnostico(p));
 });
 
@@ -44,10 +44,10 @@ test('elementos de listas dañados quedan con campos seguros', () => {
   const a = migrar({ ficha: {}, plan: { items: [{}] } });
   assert.deepEqual(a.plan.items[0].acciones, []);
   assert.ok(a.plan.items[0].id);
-  const b = migrar({ ficha: { competidores: [{ nombre: [] }] }, came: { x: {} }, encuesta: { codigo: 5 }, mefe: { items: [{ tipo: [] }] } });
+  const b = migrar({ ficha: { competidores: [{ nombre: [] }] }, came: { x: {} }, encuesta: { codigo: 5 }, mefe: { items: [{ tipo: [] }] }, mefi: { items: [{ tipo: null }] } });
   assert.equal(b.ficha.competidores[0].nombre, '');
   assert.equal(b.came.x, '');
   assert.equal(b.encuesta.codigo, '5');
-  assert.equal(b.mefe.items[0].tipo, '');
+  assert.deepEqual([b.mefe.items, b.mefi.items], [[], []]);
   for (const p of [a, b]) assert.doesNotThrow(() => diagnostico(p));
 });
