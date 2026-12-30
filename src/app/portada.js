@@ -13,7 +13,7 @@ const PREGUNTAS = [
 const SECCIONES = [
   ['por-que', 'Por qué'],
   ['como', 'Cómo funciona'],
-  ['recibes', 'Qué recibe'],
+  ['recibes', 'Resultados'],
   ['empezar', 'Empezar'],
 ];
 
@@ -27,7 +27,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
     <section class="portada heroe" id="heroe">
       <div class="portada-barra">
         <span class="marca">Diagnóstico estratégico</span>
-        <nav aria-label="Secciones">${cantidad ? `<button type="button" data-act="bajar" data-a="mis">Mis diagnósticos (${cantidad})</button>` : ''}<button type="button" class="solo-ancho" data-act="bajar" data-a="como">Cómo funciona</button><button type="button" class="solo-ancho" data-act="bajar" data-a="recibes">Qué recibe</button></nav>
+        <nav aria-label="Secciones">${cantidad ? `<button type="button" data-act="bajar" data-a="mis">Mis diagnósticos (${cantidad})</button>` : ''}<button type="button" class="solo-ancho" data-act="bajar" data-a="como">Cómo funciona</button><button type="button" class="solo-ancho" data-act="bajar" data-a="recibes">Resultados</button></nav>
       </div>
       <h1>Defina el rumbo de su negocio con un método claro.</h1>
       <p><span class="caos">Muchas dudas y poco tiempo para pensarlas.</span><span class="orden">Responda preguntas sencillas y reciba una propuesta de estrategia.</span></p>
@@ -60,7 +60,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
   </section>
 
   <section class="seccion revelar" id="recibes" data-seccion="recibes">
-    <h2>Lo que recibe</h2>
+    <h2>Resultados que obtendrá</h2>
     <p>Sigue el modelo de dirección estratégica de Fred David.</p>
     <ul class="recibes">
       <li><b>Primer resultado</b><span>Dos puntajes: cuánto aprovecha su entorno y qué tan fuerte está su empresa.</span></li>
