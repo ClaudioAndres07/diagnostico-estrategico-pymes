@@ -28,7 +28,7 @@ export function sinResponder(s) {
     agregar('afuera', `pes:${i.dim}`, `Entorno ${d?.nombre.toLowerCase() || ''}`.trim(), i.texto, [`pes:${i.id}`]);
   }
   for (const [k, f] of Object.entries(s.porter.fuerzas)) {
-    if (!hay(f.riesgo)) agregar('afuera', `por:${k}`, 'Tu industria', NOMBRES_FUERZAS[k], [`por:${k}`]);
+    if (!hay(f.riesgo)) agregar('afuera', `por:${k}`, 'Su industria', NOMBRES_FUERZAS[k], [`por:${k}`]);
   }
   const empresas = empresasMPC(s);
   if (empresas.length > 1) {
@@ -46,7 +46,7 @@ export function sinResponder(s) {
     if (!s.cadena.actividades[a.clave]?.comp) agregar('adentro', `act:${a.clave}`, 'Cómo trabajas', a.nombre, [`act:${a.clave}`]);
   }
   for (const i of s.vrio.items) {
-    if (texto(i.texto) && !vrio(i).completa) agregar('adentro', `rec:${i.id}`, 'Lo que tienes', i.texto, ['v', 'r', 'i', 'o'].map((k) => `vrio:${i.id}:${k}`));
+    if (texto(i.texto) && !vrio(i).completa) agregar('adentro', `rec:${i.id}`, 'Sus recursos', i.texto, ['v', 'r', 'i', 'o'].map((k) => `vrio:${i.id}:${k}`));
   }
   for (const [m, etapa] of [['mefe', 'afuera'], ['mefi', 'adentro']]) {
     for (const i of s[m].items) {

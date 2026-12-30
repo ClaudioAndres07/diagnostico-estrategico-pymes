@@ -6,10 +6,10 @@ import { medidor10 } from '../charts.js';
 
 export const PREGUNTAS = {
   rivalidad: ['¿Cuántos competidores hay y qué tan parejos están?', '¿Crece el mercado o todos pelean por los mismos clientes?', '¿Es fácil para un cliente cambiarse a otro negocio?', '¿Qué tan parecidos son los productos entre sí?'],
-  entrantes: ['¿Cuánto cuesta y cuánto se demora abrir un negocio como el tuyo?', '¿Hay permisos, marcas o contactos difíciles de conseguir?', '¿Cómo reaccionarían los competidores actuales ante alguien nuevo?'],
-  sustitutos: ['¿Qué otros productos cumplen la misma función que el tuyo?', '¿Son más baratos o mejores?', '¿Cuesta mucho al cliente cambiarse a ellos?'],
-  proveedores: ['¿Cuántos proveedores tienes para tus insumos principales?', '¿Podrías cambiarte fácilmente si suben los precios?', '¿Hay insumos que solo vende uno o dos proveedores?'],
-  clientes: ['¿Tus ventas dependen de pocos clientes grandes?', '¿Los clientes comparan precios y presionan por descuentos?', '¿Es fácil para ellos encontrar lo mismo en otra parte?'],
+  entrantes: ['¿Cuánto cuesta y cuánto se demora abrir un negocio como el suyo?', '¿Hay permisos, marcas o contactos difíciles de conseguir?', '¿Cómo reaccionarían los competidores actuales ante alguien nuevo?'],
+  sustitutos: ['¿Qué otros productos cumplen la misma función que el suyo?', '¿Son más baratos o mejores?', '¿Cuesta mucho al cliente cambiarse a ellos?'],
+  proveedores: ['¿Cuántos proveedores tiene para sus insumos principales?', '¿Podría cambiarse fácilmente si suben los precios?', '¿Hay insumos que solo vende uno o dos proveedores?'],
+  clientes: ['¿Sus ventas dependen de pocos clientes grandes?', '¿Los clientes comparan precios y presionan por descuentos?', '¿Es fácil para ellos encontrar lo mismo en otra parte?'],
 };
 
 const RIESGO = Array.from({ length: 11 }, (_, i) => ({ v: i, t: String(i), cls: i <= 3 ? 'pos' : i >= 7 ? 'neg' : 'mid' }));
@@ -29,7 +29,7 @@ export function resultadoPorter(s) {
 
 export default {
   id: 'porter',
-  intro: 'Analiza la industria en la que compites con las cinco fuerzas de Porter. Para cada fuerza dime qué tan importante es para tu negocio y cuánto riesgo representa hoy.',
+  intro: 'Analice la industria en la que compite con las cinco fuerzas de Porter. Para cada fuerza indique qué tan importante es para su negocio y cuánto riesgo representa hoy.',
   render(s) {
     const tarjetas = FUERZAS.map((k) => {
       const f = s.porter.fuerzas[k];
@@ -38,14 +38,14 @@ export default {
         <div class="rango-fila">
           <div class="etiqueta">Riesgo que representa hoy <span class="fuente">(0 = muy bajo, 10 = muy alto)</span></div>
           ${seg(`porter.fuerzas.${k}.riesgo`, f.riesgo, RIESGO, { cls: 'sem', aria: 'Riesgo de 0 a 10' })}
-          <label class="campo" style="flex-direction:row;align-items:center;gap:10px"><span>Importancia para tu negocio (1 a 10)</span>${num(`porter.fuerzas.${k}.imp`, f.imp, { min: 1, max: 10, aria: 'Importancia de 1 a 10' })}</label>
-          <label class="campo"><span>Por qué (opcional)</span>${txt(`porter.fuerzas.${k}.nota`, f.nota, { ph: 'Una frase que justifique tu evaluación', max: 200 })}</label>
+          <label class="campo" style="flex-direction:row;align-items:center;gap:10px"><span>Importancia para su negocio (1 a 10)</span>${num(`porter.fuerzas.${k}.imp`, f.imp, { min: 1, max: 10, aria: 'Importancia de 1 a 10' })}</label>
+          <label class="campo"><span>Por qué (opcional)</span>${txt(`porter.fuerzas.${k}.nota`, f.nota, { ph: 'Una frase que justifique su evaluación', max: 200 })}</label>
         </div></div>`;
     }).join('');
     return `
-    ${ayuda('¿Cómo funciona esto?', '<p>Michael Porter propone que la rentabilidad de una industria depende de cinco fuerzas: rivalidad entre competidores, entrada de nuevos competidores, productos sustitutos, poder de los proveedores y poder de los clientes.</p><p>Para cada una marcas el <b>riesgo</b> (0 a 10) y la <b>importancia</b> (1 a 10). La herramienta convierte las importancias en pesos que suman 100%, calcula el riesgo esperado y obtiene <b>atractividad = 10 − riesgo</b>. Entre 0 y 3,33 es baja, entre 3,34 y 6,66 es media y desde 6,67 es alta.</p>')}
+    ${ayuda('¿Cómo funciona esto?', '<p>Michael Porter propone que la rentabilidad de una industria depende de cinco fuerzas: rivalidad entre competidores, entrada de nuevos competidores, productos sustitutos, poder de los proveedores y poder de los clientes.</p><p>Para cada una se marca el <b>riesgo</b> (0 a 10) y la <b>importancia</b> (1 a 10). La herramienta convierte las importancias en pesos que suman 100%, calcula el riesgo esperado y obtiene <b>atractividad = 10 − riesgo</b>. Entre 0 y 3,33 es baja, entre 3,34 y 6,66 es media y desde 6,67 es alta.</p>')}
     ${tarjetas}
-    <div class="tarjeta"><h3>Atractividad de tu industria</h3>${live('porter-res', resultadoPorter(s))}</div>`;
+    <div class="tarjeta"><h3>Atractividad de su industria</h3>${live('porter-res', resultadoPorter(s))}</div>`;
   },
   lives: { 'porter-res': resultadoPorter },
 };

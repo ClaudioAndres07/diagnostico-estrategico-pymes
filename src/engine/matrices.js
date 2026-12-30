@@ -205,17 +205,17 @@ export function mpc(factores, empresas) {
 
 export const ACTIVIDADES = {
   primarias: [
-    { clave: 'log_entrada', nombre: 'Logística interna', pregunta: '¿Cómo recibes, guardas y controlas tus insumos y materias primas?' },
-    { clave: 'operaciones', nombre: 'Operaciones o producción', pregunta: '¿Cómo transformas los insumos en tu producto o servicio?' },
-    { clave: 'log_salida', nombre: 'Logística externa', pregunta: '¿Cómo almacenas y entregas lo que vendes a tus clientes?' },
-    { clave: 'marketing', nombre: 'Marketing y ventas', pregunta: '¿Cómo das a conocer tu negocio y consigues ventas?' },
-    { clave: 'posventa', nombre: 'Servicio posventa', pregunta: '¿Qué haces después de vender (reclamos, garantías, seguimiento)?' },
+    { clave: 'log_entrada', nombre: 'Logística interna', pregunta: '¿Cómo recibe, guarda y controla sus insumos y materias primas?' },
+    { clave: 'operaciones', nombre: 'Operaciones o producción', pregunta: '¿Cómo transforma los insumos en su producto o servicio?' },
+    { clave: 'log_salida', nombre: 'Logística externa', pregunta: '¿Cómo almacena y entrega lo que vende a sus clientes?' },
+    { clave: 'marketing', nombre: 'Marketing y ventas', pregunta: '¿Cómo da a conocer su negocio y consigue ventas?' },
+    { clave: 'posventa', nombre: 'Servicio posventa', pregunta: '¿Qué hace después de vender (reclamos, garantías, seguimiento)?' },
   ],
   apoyo: [
-    { clave: 'compras', nombre: 'Aprovisionamiento y compras', pregunta: '¿Cómo eliges proveedores y compras lo que necesitas?' },
-    { clave: 'tecnologia', nombre: 'Desarrollo de tecnología', pregunta: '¿Qué mejoras o tecnología usas en el producto, el proceso o la gestión?' },
+    { clave: 'compras', nombre: 'Aprovisionamiento y compras', pregunta: '¿Cómo elige proveedores y compra lo que necesita?' },
+    { clave: 'tecnologia', nombre: 'Desarrollo de tecnología', pregunta: '¿Qué mejoras o tecnología usa en el producto, el proceso o la gestión?' },
     { clave: 'rrhh', nombre: 'Recursos humanos', pregunta: '¿Cómo buscas, formas y motivas a las personas del negocio?' },
-    { clave: 'infraestructura', nombre: 'Infraestructura y administración', pregunta: '¿Cómo llevas la administración, las finanzas y el control de calidad?' },
+    { clave: 'infraestructura', nombre: 'Infraestructura y administración', pregunta: '¿Cómo lleva la administración, las finanzas y el control de calidad?' },
   ],
 };
 
@@ -309,7 +309,7 @@ export const TIPOS_RECURSO = [
   { v: 'tecnologico', t: 'Tecnológico (sistemas, patentes)' },
   { v: 'organizativo', t: 'Organizativo (marca, reputación)' },
   { v: 'humano', t: 'Humano (conocimiento, experiencia)' },
-  { v: 'capacidad', t: 'Capacidad (algo que sabes hacer bien)' },
+  { v: 'capacidad', t: 'Capacidad (algo que sabe hacer bien)' },
 ];
 
 /* ------------------------------------------------------------------ */

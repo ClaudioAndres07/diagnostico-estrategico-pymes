@@ -10,16 +10,16 @@ import { noSabe } from './pendientes.js';
 import { uid, texto } from './util.js';
 
 const TODAS_LAS_ETAPAS = [
-  { id: 'negocio', nombre: 'Tu negocio', sub: 'Quién eres y a quién vendes', tecnico: 'Ficha del negocio', pasos: ['ficha'] },
-  { id: 'afuera', nombre: 'Lo de afuera', sub: 'Entorno y competencia', tecnico: 'PESTEL, Porter, competidores y MEFE', pasos: ['pestel', 'porter', 'mpc', 'mefe'] },
-  { id: 'adentro', nombre: 'Lo de adentro', sub: 'En qué eres fuerte y en qué no', tecnico: 'Áreas, cadena de valor, VRIO y MEFI', pasos: ['perfil', 'cadena', 'recursos', 'mefi'] },
-  { id: 'opciones', nombre: 'Tus opciones', sub: 'Estrategias posibles y cuál conviene', tecnico: 'DAFO, CAME y MPEC', pasos: ['dafo', 'came', 'mpec'] },
-  { id: 'plan', nombre: 'Tu plan', sub: 'Qué hacer primero y tu informe', tecnico: 'Plan de acción e informe', pasos: ['plan', 'informe'] },
+  { id: 'negocio', nombre: 'Datos del negocio', sub: 'Qué hace y a quién vende', tecnico: 'Ficha del negocio', pasos: ['ficha'] },
+  { id: 'afuera', nombre: 'Su entorno', sub: 'Entorno y competencia', tecnico: 'PESTEL, Porter, competidores y MEFE', pasos: ['pestel', 'porter', 'mpc', 'mefe'] },
+  { id: 'adentro', nombre: 'Su empresa', sub: 'Fortalezas y debilidades', tecnico: 'Áreas, cadena de valor, VRIO y MEFI', pasos: ['perfil', 'cadena', 'recursos', 'mefi'] },
+  { id: 'opciones', nombre: 'Sus estrategias', sub: 'Estrategias posibles y cuál conviene', tecnico: 'DAFO, CAME y MPEC', pasos: ['dafo', 'came', 'mpec'] },
+  { id: 'plan', nombre: 'Su plan', sub: 'Qué hacer primero y su informe', tecnico: 'Plan de acción e informe', pasos: ['plan', 'informe'] },
 ];
 
 export const ETAPAS = (CON_PLAN
   ? TODAS_LAS_ETAPAS
-  : TODAS_LAS_ETAPAS.filter((e) => e.id !== 'plan').map((e) => (e.id === 'opciones' ? { ...e, sub: 'Estrategias que te proponemos', tecnico: 'DAFO, MPEC e informe', pasos: [...e.pasos, 'informe'] } : e))
+  : TODAS_LAS_ETAPAS.filter((e) => e.id !== 'plan').map((e) => (e.id === 'opciones' ? { ...e, sub: 'Estrategias propuestas', tecnico: 'DAFO, MPEC e informe', pasos: [...e.pasos, 'informe'] } : e))
 ).map((e) => ({ ...e, pasos: e.pasos.filter(enRecorrido) }));
 
 /** 'listo', 'en-curso' o 'pendiente', más el primer paso que falta y los minutos que quedan. */
@@ -70,20 +70,20 @@ export const factoresDecision = (s) => [...factoresMPEC(s)].sort((a, b) => b.pes
 
 const PANTALLAS = {
   negocio: (s) => [
-    intro('Tu negocio'),
+    intro('Datos del negocio'),
     { id: 'nombre', tipo: 'txt', clave: 'negocio', bloque: 'Lo básico' },
     { id: 'rubro', tipo: 'ops', clave: 'rubro', bloque: 'Lo básico' },
     { id: 'comuna', tipo: 'ops', clave: 'comuna', bloque: 'Lo básico' },
     ...serie(['que', 'quien', 'como'], (k) => ({ id: k, tipo: 'txt', clave: k, bloque: 'A quién y qué' })),
     { id: 'comp', tipo: 'comp', bloque: 'Competencia' },
-    { id: 'datos', tipo: 'datos', bloque: 'Si quieres agregar' },
-    { id: 'proposito', tipo: 'proposito', bloque: 'Si quieres agregar' },
+    { id: 'datos', tipo: 'datos', bloque: 'Si desea agregar' },
+    { id: 'proposito', tipo: 'proposito', bloque: 'Si desea agregar' },
     repaso,
   ],
   afuera: (s) => [
-    intro('Lo de afuera'),
+    intro('Su entorno'),
     ...serie(DIMENSIONES, (d) => ({ id: `pes:${d.clave}`, tipo: 'pes', clave: d.clave, bloque: 'Entorno' })),
-    ...serie(FUERZAS, (k) => ({ id: `por:${k}`, tipo: 'por', clave: k, bloque: 'Tu industria' })),
+    ...serie(FUERZAS, (k) => ({ id: `por:${k}`, tipo: 'por', clave: k, bloque: 'Su industria' })),
     { id: 'comp', tipo: 'comp', bloque: 'Competencia' },
     ...(competidores(s)
       ? [{ id: 'claves', tipo: 'claves', bloque: 'Competencia' }, ...serie(s.mpc.factores, (f) => ({ id: `cla:${f.id}`, tipo: 'cla', clave: f.id, bloque: 'Competencia' }))]
@@ -96,13 +96,13 @@ const PANTALLAS = {
     ...serie(AREAS_INTERNAS, (a) => ({ id: `area:${a.clave}`, tipo: 'area', clave: a.clave, bloque: 'Áreas del negocio' })),
     ...serie(TODAS_ACTIVIDADES, (a) => ({ id: `act:${a.clave}`, tipo: 'act', clave: a.clave, bloque: 'Cómo trabajas' })),
     { id: 'eslabones', tipo: 'eslabones', bloque: 'Cómo trabajas' },
-    { id: 'recursos', tipo: 'recursos', bloque: 'Lo que tienes' },
-    ...serie(s.vrio.items.filter((i) => T(i.texto)), (i) => ({ id: `rec:${i.id}`, tipo: 'rec', clave: i.id, bloque: 'Lo que tienes' })),
+    { id: 'recursos', tipo: 'recursos', bloque: 'Sus recursos' },
+    ...serie(s.vrio.items.filter((i) => T(i.texto)), (i) => ({ id: `rec:${i.id}`, tipo: 'rec', clave: i.id, bloque: 'Sus recursos' })),
     ...pantallasMatriz(s, 'mefi', 'Lo más importante'),
     repaso,
   ],
   opciones: (s) => {
-    if (!hayCruce(s)) return [intro('Tus opciones')];
+    if (!hayCruce(s)) return [intro('Sus estrategias')];
     const f = factoresDAFO(s);
     const came = CON_CAME ? GRUPOS_CAME.filter((g) => f[g.clave].length) : [];
     const comparar = alternativas(s).length >= 2;
@@ -112,7 +112,7 @@ const PANTALLAS = {
       ? [{ id: 'influye', tipo: 'influye', bloque: 'Cuál conviene' }, ...serie(mpecs, (x) => ({ id: `mpec:${x.clave}`, tipo: 'mpec', clave: x.clave, bloque: 'Cuál conviene' }))]
       : serie(factoresPregunta(s), (x) => ({ id: `pref:${x.clave}`, tipo: 'pref', clave: x.clave, bloque: 'Cuál conviene' }));
     return [
-      intro('Tus opciones'),
+      intro('Sus estrategias'),
       { id: 'vision', tipo: 'vision', bloque: 'Ideas' },
       ...serie(CUADRANTES, (q) => ({ id: `cruce:${q.clave}`, tipo: 'cruce', clave: q.clave, bloque: 'Ideas' })),
       { id: 'lista', tipo: 'lista', bloque: 'Ideas' },
@@ -123,10 +123,10 @@ const PANTALLAS = {
     ];
   },
   plan: (s) => {
-    if (!alternativas(s).length && !s.plan.items.length) return [intro('Tu plan')];
+    if (!alternativas(s).length && !s.plan.items.length) return [intro('Su plan')];
     return [
-      intro('Tu plan'),
-      { id: 'estrategia', tipo: 'estrategia', bloque: 'Qué vas a hacer' },
+      intro('Su plan'),
+      { id: 'estrategia', tipo: 'estrategia', bloque: 'Qué va a hacer' },
       ...s.plan.items.flatMap((p, i) => [
         { id: `objetivo:${p.id}`, tipo: 'objetivo', clave: p.id, bloque: 'Objetivo' },
         { id: `meta:${p.id}`, tipo: 'meta', clave: p.id, bloque: 'Meta' },

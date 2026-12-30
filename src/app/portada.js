@@ -5,19 +5,19 @@ import { escenaPortada, escenasPorQue } from './ilustraciones.js';
 import { iniciarPintura, completarPintura, detenerPintura } from './pintar.js';
 
 const PREGUNTAS = [
-  { q: '¿Qué podría quitarte clientes este año?', r: 'Te enteras cuando ya se fueron.', d: 'Abre un local al lado, suben los costos o cambian las costumbres, y no alcanzaste a prepararte.' },
-  { q: '¿En qué eres mejor que otros, y en qué no?', r: 'Trabajas todo el día y no sabes qué falla.', d: 'Mientras atiendes lo urgente, lo que te hace perder ventas sigue igual.' },
-  { q: 'Si solo pudieras hacer una cosa, ¿cuál sería?', r: 'Muchas ideas, poca plata y poco tiempo.', d: 'Si eliges al ojo, puedes gastar meses en lo que no era.' },
+  { q: '¿Qué podría quitarle clientes este año?', r: 'Muchos lo descubren cuando ya han perdido clientes.', d: 'Abre un local cercano, suben los costos o cambian las costumbres, y no hubo tiempo de prepararse.' },
+  { q: '¿En qué es mejor que otros, y en qué no?', r: 'Se trabaja mucho, pero no está claro qué falla.', d: 'Mientras se atiende lo urgente, lo que hace perder ventas sigue igual.' },
+  { q: 'Si solo pudiera hacer una cosa, ¿cuál sería?', r: 'Muchas ideas, pocos recursos y poco tiempo.', d: 'Si elige sin un criterio, puede gastar meses en lo que no correspondía.' },
 ];
 
 const SECCIONES = [
   ['por-que', 'Por qué'],
   ['como', 'Cómo funciona'],
-  ['recibes', 'Qué recibes'],
+  ['recibes', 'Resultados'],
   ['empezar', 'Empezar'],
 ];
 
-const botones = () => `<div class="acciones"><button type="button" class="btn manteca grande" data-act="guiaIniciar">Comenzar mi diagnóstico</button><button type="button" class="btn sec grande" data-act="ejemplo">Ver una demo</button></div>`;
+const botones = () => `<div class="acciones"><button type="button" class="btn manteca grande" data-act="guiaIniciar">Comenzar diagnóstico</button><button type="button" class="btn sec grande" data-act="ejemplo">Ver un ejemplo</button></div>`;
 
 /** `lista` es el HTML de los diagnósticos guardados (vacío si no hay). */
 export function portadaHTML({ lista, cantidad, almacen }) {
@@ -27,10 +27,10 @@ export function portadaHTML({ lista, cantidad, almacen }) {
     <section class="portada heroe" id="heroe">
       <div class="portada-barra">
         <span class="marca">Diagnóstico estratégico</span>
-        <nav aria-label="Secciones">${cantidad ? `<button type="button" data-act="bajar" data-a="mis">Mis diagnósticos (${cantidad})</button>` : ''}<button type="button" class="solo-ancho" data-act="bajar" data-a="como">Cómo funciona</button><button type="button" class="solo-ancho" data-act="bajar" data-a="recibes">Qué recibes</button></nav>
+        <nav aria-label="Secciones">${cantidad ? `<button type="button" data-act="bajar" data-a="mis">Mis diagnósticos (${cantidad})</button>` : ''}<button type="button" class="solo-ancho" data-act="bajar" data-a="como">Cómo funciona</button><button type="button" class="solo-ancho" data-act="bajar" data-a="recibes">Resultados</button></nav>
       </div>
-      <h1>Deja de improvisar. Dale rumbo a tu negocio.</h1>
-      <p><span class="caos">Muchas dudas y poco tiempo para pensarlas.</span><span class="orden">Responde preguntas sencillas y descubre qué hacer primero.</span></p>
+      <h1>Defina el rumbo de su negocio con un método claro.</h1>
+      <p><span class="caos">Muchas dudas y poco tiempo para pensarlas.</span><span class="orden">Responda preguntas sencillas y reciba una propuesta de estrategia para avanzar hacia la visión de su negocio.</span></p>
       ${botones()}
       <p class="nota">Proyecto académico para pymes. Sin cuentas ni conocimientos de estrategia.</p>
       ${escenaPortada()}
@@ -38,7 +38,7 @@ export function portadaHTML({ lista, cantidad, almacen }) {
   </div>
   <div class="franjas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div id="msg-inicio" role="status" class="fuente seccion-msg"></div>
-  ${cantidad ? `<section class="seccion" id="mis"><h2>Tus diagnósticos</h2><div class="proy-lista">${lista}</div></section>` : ''}
+  ${cantidad ? `<section class="seccion" id="mis"><h2>Sus diagnósticos</h2><div class="proy-lista">${lista}</div></section>` : ''}
 
   <section class="porque" id="por-que" data-seccion="por-que">
     <div class="porque-fijo">
@@ -50,30 +50,30 @@ export function portadaHTML({ lista, cantidad, almacen }) {
   </section>
 
   <section class="seccion revelar" id="como" data-seccion="como">
-    <h2>Se responde de a poco. El análisis se arma solo.</h2>
+    <h2>Responda paso a paso y obtenga su análisis.</h2>
     <p>No hay que saber qué es una matriz. La herramienta pregunta en palabras simples y hace los cálculos.</p>
     <div class="bloques">
-      <article class="bloque salvia"><b class="num">01</b><h3>Responde</h3><p>Una pregunta por pantalla, con ideas de tu rubro para elegir. Puedes saltar y volver.</p></article>
-      <article class="bloque celeste"><b class="num">02</b><h3>Mira tu resultado</h3><p>Dos puntajes, uno de tu entorno y otro de tu negocio, con su lectura en palabras simples.</p></article>
-      <article class="bloque manteca"><b class="num">03</b><h3>Elige tu estrategia</h3><p>En el diagnóstico completo cruzas lo que encontraste y respondes preguntas cortas para ver qué estrategia conviene primero.</p></article>
+      <article class="bloque salvia"><b class="num">01</b><h3>Responda</h3><p>Una pregunta por pantalla, con ideas de su rubro para elegir. Puede saltar y volver.</p></article>
+      <article class="bloque celeste"><b class="num">02</b><h3>Revise su resultado</h3><p>Dos puntajes, uno de su entorno y otro de su empresa, con su lectura en palabras simples.</p></article>
+      <article class="bloque manteca"><b class="num">03</b><h3>Elija su estrategia</h3><p>En el diagnóstico completo se cruza lo encontrado y, con preguntas cortas, se ve qué estrategia conviene primero.</p></article>
     </div>
   </section>
 
   <section class="seccion revelar" id="recibes" data-seccion="recibes">
-    <h2>Lo que te llevas</h2>
+    <h2>Resultados que obtendrá</h2>
     <p>Sigue el modelo de dirección estratégica de Fred David.</p>
     <ul class="recibes">
-      <li><b>Primer resultado</b><span>Dos puntajes: cuánto aprovechas lo que pasa afuera y qué tan fuerte estás por dentro.</span></li>
-      <li><b>Estrategias posibles</b><span>Ideas que unen tus puntos fuertes y débiles con lo que pasa afuera.</span></li>
-      <li><b>Prioridad</b><span>Comparas tus ideas con preguntas cortas y ves cuál conviene primero.</span></li>
-      <li><b>Informe</b><span>La estrategia propuesta y el porqué, en un informe que puedes descargar.</span></li>
+      <li><b>Primer resultado</b><span>Dos puntajes: cuánto aprovecha su entorno y qué tan fuerte está su empresa.</span></li>
+      <li><b>Estrategias posibles</b><span>Ideas que unen sus fortalezas y debilidades con lo que ocurre en su entorno.</span></li>
+      <li><b>Prioridad</b><span>Compara sus ideas con preguntas cortas y ve cuál conviene primero.</span></li>
+      <li><b>Informe</b><span>La estrategia propuesta y el porqué, en un informe que puede descargar.</span></li>
     </ul>
   </section>
 
   <section class="seccion revelar" id="empezar" data-seccion="empezar">
     <div class="cierre">
-      <h2>Parte por lo que ya sabes de tu negocio.</h2>
-      <p>La ruta rápida toma unos 10 minutos. Si prefieres mirar antes, la demo muestra un negocio de ejemplo ya completo.</p>
+      <h2>Comience por lo que ya sabe de su negocio.</h2>
+      <p>La ruta rápida toma unos 10 minutos. Si prefiere mirar antes, el ejemplo muestra un negocio de ejemplo ya completo.</p>
       ${botones()}
     </div>
   </section>
@@ -86,18 +86,18 @@ export function portadaHTML({ lista, cantidad, almacen }) {
         <div><h3>Alcances</h3><ul>
           <li>Sigue el modelo de dirección estratégica de Fred David, desde el análisis externo e interno hasta la propuesta de estrategias y un informe.</li>
           <li>Está pensado para pymes, con ideas de respuesta para Arica y Parinacota.</li>
-          <li>Funciona completo sin inteligencia artificial. Conectar una es opcional y requiere tu propia clave.</li>
+          <li>Funciona completo sin inteligencia artificial. Conectar una es opcional y requiere una clave propia.</li>
         </ul></div>
         <div><h3>Limitaciones</h3><ul>
-          <li>Los resultados dependen de lo que respondas. La herramienta no verifica esos datos.</li>
+          <li>Los resultados dependen de lo que usted responda. La herramienta no verifica esos datos.</li>
           <li>Es una orientación. No reemplaza una asesoría profesional ni un estudio de mercado.</li>
           <li>Es un prototipo y todavía no se ha validado con empresarios ni con expertos.</li>
           <li>Llega hasta proponer estrategias. No define las actividades para cumplirlas ni asegura sus resultados.</li>
         </ul></div>
       </div>
     </section>
-    <div class="acciones"><button type="button" class="btn sec" data-go="datos">Tus datos</button><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><label class="btn sec" style="cursor:pointer">Cargar mi copia<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
-    ${almacen ? '<p class="fuente">Tus respuestas se guardan en este navegador y solo salen de él si tú conectas una IA. Puedes guardar una copia, cargarla en otro equipo o borrar todo.</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Guarda tu copia para no perder tu trabajo.</div>'}
+    <div class="acciones"><button type="button" class="btn sec" data-go="datos">Sus datos</button><button type="button" class="btn sec" data-act="nuevo">Usar la vista experta</button><label class="btn sec" style="cursor:pointer">Cargar una copia<input type="file" id="archivo-respaldo" accept=".json,application/json" hidden></label></div>
+    ${almacen ? '<p class="fuente">Sus respuestas se guardan en este navegador y solo salen de él si usted conecta una IA. Puede guardar una copia, cargarla en otro equipo o borrar todo.</p>' : '<div class="aviso">Este navegador no permite guardar automáticamente. Guarde una copia para no perder su trabajo.</div>'}
   </footer>
 
   <div class="dock" id="dock" hidden><span id="dock-n">01</span><span id="dock-t">Por qué</span><button type="button" class="btn manteca mini" data-act="guiaIniciar">Comenzar</button></div>

@@ -109,15 +109,15 @@ function cuerpoBYOK() {
     <div class="ia-clave">
       <label for="ia-clave">Clave de API de ${esc(p.nombre)}</label>
       <div class="ia-clave-fila">
-        <input id="ia-clave" data-ia-clave type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí tu clave" aria-describedby="ia-estado" ${clave ? `value="${esc(clave)}"` : ''}>
+        <input id="ia-clave" data-ia-clave type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pegue aquí su clave" aria-describedby="ia-estado" ${clave ? `value="${esc(clave)}"` : ''}>
         <button type="button" class="btn sec" data-act="iaComprobar" ${e === 'comprobando' ? 'disabled' : ''}>Comprobar conexión</button>
       </div>
-      <p class="fuente">La clave se usa solo desde este navegador y se envía únicamente al proveedor que elegiste. Se pierde al cerrar la página, salvo que marques recordarla.</p>
+      <p class="fuente">La clave se usa solo desde este navegador y se envía únicamente al proveedor que eligió. Se pierde al cerrar la página, salvo que marque recordarla.</p>
     </div>
     <div id="ia-estado" role="status" aria-live="polite">${estadoHTML()}</div>
     ${modelos ? `<label class="ia-modelo" for="ia-modelo">Modelo <select id="ia-modelo" data-ia-modelo>${modelos.map((m) => `<option value="${esc(m.id)}" ${m.id === est.modelo[p.id] ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select></label>` : ''}
     <label class="ia-recordar"><input type="checkbox" data-act="iaRecordar" ${est.recordar ? 'checked' : ''}> Recordar la clave en este dispositivo</label>
-    ${est.recordar ? '<p class="fuente">Quedará guardada en este navegador, aparte de tu diagnóstico, y no se incluye en respaldos ni informes. No lo uses en un computador compartido.</p>' : ''}
+    ${est.recordar ? '<p class="fuente">Quedará guardada en este navegador, aparte de su diagnóstico, y no se incluye en respaldos ni informes. No use esta opción en un computador compartido.</p>' : ''}
     ${clave ? `<button type="button" class="btn peligro mini" data-act="iaOlvidar">Olvidar clave (${esc(mascara(clave))})</button>` : ''}`;
 }
 
@@ -132,7 +132,7 @@ function estadoHTML() {
 }
 
 function cuerpoClaude() {
-  return '<p class="fuente">Esta versión se abrió dentro de Claude, así que usa tu propia sesión: no necesitas clave.</p>';
+  return '<p class="fuente">Esta versión se abrió dentro de Claude, por lo que usa su propia sesión y no necesita clave.</p>';
 }
 
 /** HTML interno de la tarjeta (sin el contenedor, para poder repintarlo). */
@@ -140,20 +140,20 @@ export function iaInterior(modo = 'revision') {
   const dentro = enArtefacto();
   const listo = iaListo();
   if (modo === 'conexion') {
-    return `<p class="sub">La IA es opcional. Si conectas una, puedes pedir ideas de estrategia para cada cruce del DAFO. Tú decides si usas o editas cada una, y ningún puntaje cambia.</p>${cuerpoBYOK()}`;
+    return `<p class="sub">La IA es opcional. Si conecta una, puede pedir ideas de estrategia para cada cruce del DAFO. Usted decide si usa o edita cada una, y ningún puntaje cambia.</p>${cuerpoBYOK()}`;
   }
   return `<h3>Segunda opinión con IA <span class="fuente">(opcional)</span></h3>
-    <p class="sub">Los cálculos no usan inteligencia artificial: el informe sale igual con o sin esto. La IA solo comenta tu diagnóstico, no cambia ningún número.</p>
+    <p class="sub">Los cálculos no usan inteligencia artificial: el informe sale igual con o sin esto. La IA solo comenta su diagnóstico, no cambia ningún número.</p>
     ${dentro ? cuerpoClaude() : cuerpoBYOK()}
     <details id="ia-envio" class="ia-envio"><summary>Ver qué se envía</summary>
-      <p class="fuente">Se envía un resumen de lo que escribiste: rubro, comuna, factores con sus pesos, resultados, visión y estrategias. No se envía tu nombre, el nombre del negocio ni datos de contacto. Si escribiste nombres de competidores, esos sí viajan.</p>
+      <p class="fuente">Se envía un resumen de lo que escribió: rubro, comuna, factores con sus pesos, resultados, visión y estrategias. No se envía su nombre, el nombre del negocio ni datos de contacto. Si escribió nombres de competidores, esos sí viajan.</p>
       <pre id="ia-envio-txt" class="copiable" tabindex="0"></pre>
     </details>
     <div class="acciones" style="margin-top:12px">
       <button type="button" class="btn" data-act="iaPedir" id="btn-ia" ${listo && !est.pidiendo ? '' : 'disabled'}>${est.pidiendo ? 'Revisando…' : 'Pedir revisión'}</button>
       ${est.pidiendo ? '<button type="button" class="btn sec" data-act="iaCancelar">Cancelar</button>' : ''}
     </div>
-    ${!listo && !dentro ? '<p class="fuente">Conecta una IA arriba para activar el botón.</p>' : ''}
+    ${!listo && !dentro ? '<p class="fuente">Conecte una IA arriba para activar el botón.</p>' : ''}
     <div id="ia-res" aria-live="polite" style="margin-top:12px"></div>`;
 }
 
@@ -223,7 +223,7 @@ function pintarResultado() {
   if (est.pidiendo) {
     const p = document.createElement('p');
     p.className = 'fuente';
-    p.textContent = 'La IA está revisando tu diagnóstico…';
+    p.textContent = 'La IA está revisando su diagnóstico…';
     caja.append(p);
     return;
   }
@@ -232,7 +232,7 @@ function pintarResultado() {
     const d = document.createElement('div');
     d.className = 'aviso';
     const b = document.createElement('b');
-    b.textContent = `La IA no respondió (${f.corto}). Tu informe sigue igual. `;
+    b.textContent = `La IA no respondió (${f.corto}). Su informe sigue igual. `;
     d.append(b, document.createTextNode(`${f.mensaje} ${f.accion}`.trim()));
     caja.append(d);
     return;
@@ -269,7 +269,7 @@ function pintarResultado() {
   }
   const nota = document.createElement('p');
   nota.className = 'fuente';
-  nota.textContent = 'Son sugerencias para pensar, generadas por una IA que puede equivocarse. Tú conoces tu negocio mejor que nadie. No se cambió nada de tu diagnóstico.';
+  nota.textContent = 'Son sugerencias para pensar, generadas por una IA que puede equivocarse. Usted conoce su negocio mejor que nadie. No se cambió nada de su diagnóstico.';
   caja.append(lista, nota);
 }
 
@@ -339,7 +339,7 @@ function pintarSug(id) {
     return;
   }
   if (x.fallo) {
-    const d = nota('aviso', `La IA no respondió (${x.fallo.corto}). Tu diagnóstico sigue igual. ${x.fallo.mensaje} ${x.fallo.accion}`.trim());
+    const d = nota('aviso', `La IA no respondió (${x.fallo.corto}). Su diagnóstico sigue igual. ${x.fallo.mensaje} ${x.fallo.accion}`.trim());
     caja.append(d);
     return;
   }
@@ -368,7 +368,7 @@ function pintarSug(id) {
     art.append(b);
     lista.append(art);
   });
-  caja.append(lista, nota('fuente', 'Ideas generadas por una IA, que puede equivocarse. Revísalas con lo que sabes de tu negocio.'));
+  caja.append(lista, nota('fuente', 'Ideas generadas por una IA, que puede equivocarse. Revíselas con lo que sabe de su negocio.'));
 }
 
 export const accionesIA = {
@@ -389,7 +389,7 @@ export const accionesIA = {
     }
     const prompt = promptSugerencias(s, id);
     if (!prompt) {
-      est.sug[id] = { aviso: 'Elige primero los dos factores del cruce.' };
+      est.sug[id] = { aviso: 'Elija primero los dos factores del cruce.' };
       pintarSug(id);
       return;
     }

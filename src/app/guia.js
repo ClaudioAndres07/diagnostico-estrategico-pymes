@@ -13,10 +13,10 @@ let dep = { proyecto: () => null, commit: () => {}, tocar: () => {}, ir: () => {
 const mas = {}; // tipo -> ¿mostrar todas las ideas?
 
 const PREGUNTA_SEL = {
-  O: { q: '¿Qué pasa afuera de tu negocio que podría ayudarte?', a: 'Son las oportunidades. Ejemplo: más turistas que llegan a la ciudad.' },
-  A: { q: '¿Qué pasa afuera de tu negocio que podría perjudicarte?', a: 'Son las amenazas. Ejemplo: sube el precio de lo que compras.' },
-  F: { q: '¿En qué es bueno tu negocio?', a: 'Son las fortalezas: lo que haces mejor que otros.' },
-  D: { q: '¿Qué le cuesta o le falta a tu negocio?', a: 'Son las debilidades: lo que te frena.' },
+  O: { q: '¿Qué ocurre en el entorno de su negocio que podría beneficiarlo?', a: 'Son las oportunidades. Ejemplo: más turistas que llegan a la ciudad.' },
+  A: { q: '¿Qué ocurre en el entorno de su negocio que podría perjudicarlo?', a: 'Son las amenazas. Ejemplo: sube el precio de sus insumos.' },
+  F: { q: '¿En qué destaca su negocio?', a: 'Son las fortalezas: lo que hace mejor que otros.' },
+  D: { q: '¿Qué le cuesta o le falta a su negocio?', a: 'Son las debilidades: lo que limita su avance.' },
 };
 const VISIBLES = 8;
 
@@ -62,11 +62,11 @@ function cuerpoSel(s, p) {
   const chip = (texto, pressed, origen) =>
     `<button type="button" class="guia-chip ${t}" aria-pressed="${pressed}" data-act="guiaToggle" data-tipo="${t}" data-texto="${esc(texto)}" data-origen="${esc(origen || '')}" ${!pressed && lleno ? 'disabled' : ''}>${esc(texto)}</button>`;
   return `<h1 class="guia-q">${esc(PREGUNTA_SEL[t].q)}</h1>
-    <p class="guia-ayuda">${esc(PREGUNTA_SEL[t].a)} Toca las que se parecen a tu negocio.</p>
-    <p class="guia-cuenta" role="status">Elegiste ${elegidos.length} de ${MAX_POR_TIPO}${elegidos.length ? '' : '. Puedes saltar esta pregunta si no se te ocurre nada.'}</p>
+    <p class="guia-ayuda">${esc(PREGUNTA_SEL[t].a)} Seleccione las que correspondan a su negocio.</p>
+    <p class="guia-cuenta" role="status">Seleccionó ${elegidos.length} de ${MAX_POR_TIPO}${elegidos.length ? '' : '. Puede saltar esta pregunta si no corresponde ninguna.'}</p>
     <div class="guia-chips">${elegidos.map((e) => chip(e.texto, true, e.origen)).join('')}${mostradas.map((i) => chip(i.texto, false, i.origen)).join('')}</div>
     ${ideas.length > VISIBLES && !verTodas ? `<button type="button" class="btn sec mini" data-act="guiaMas" data-tipo="${t}">Ver más ideas (${ideas.length - VISIBLES})</button>` : ''}
-    <div class="guia-propio"><label for="guia-propio">¿No está la tuya? Escríbela</label><div class="guia-propio-fila"><input id="guia-propio" type="text" maxlength="160" autocomplete="off" placeholder="Escribe aquí" ${lleno ? 'disabled' : ''}><button type="button" class="btn sec" data-act="guiaPropio" data-tipo="${t}" ${lleno ? 'disabled' : ''}>Agregar</button></div></div>`;
+    <div class="guia-propio"><label for="guia-propio">¿No está en la lista? Escríbala</label><div class="guia-propio-fila"><input id="guia-propio" type="text" maxlength="160" autocomplete="off" placeholder="Escriba aquí" ${lleno ? 'disabled' : ''}><button type="button" class="btn sec" data-act="guiaPropio" data-tipo="${t}" ${lleno ? 'disabled' : ''}>Agregar</button></div></div>`;
 }
 
 function cuerpoFactor(s, p) {
@@ -79,9 +79,9 @@ function cuerpoFactor(s, p) {
   const otraImp = it.imp !== null && it.imp !== undefined && !NIVELES_IMP.some((n) => n.v === it.imp);
   return `<p class="guia-tipo"><span class="etq ${t}">${esc(TIPOS[t].nombre[0].toUpperCase() + TIPOS[t].nombre.slice(1))}</span> ${pos} de ${delTipo.length}</p>
     <h1 class="guia-q guia-factor">${esc(it.texto)}</h1>
-    <fieldset class="guia-pregunta"><legend>¿Qué tan importante es para tu negocio?</legend>
+    <fieldset class="guia-pregunta"><legend>¿Qué tan importante es para su negocio?</legend>
       <div class="guia-opciones">${NIVELES_IMP.map((n) => `<button type="button" class="guia-op" aria-pressed="${it.imp === n.v}" data-act="guiaImp" data-id="${it.id}" data-v="${n.v}"><b>${esc(n.t)}</b><small>${esc(n.d)}</small></button>`).join('')}</div>
-      ${otraImp ? `<p class="fuente">Antes le pusiste ${it.imp} de 10. Si eliges un nivel, se reemplaza.</p>` : ''}
+      ${otraImp ? `<p class="fuente">Antes le asignó ${it.imp} de 10. Si elige un nivel, se reemplaza.</p>` : ''}
     </fieldset>
     <fieldset class="guia-pregunta"><legend>${esc(cal.pregunta)}</legend>
       <div class="guia-opciones">${cal.op.map(([v, tx]) => `<button type="button" class="guia-op" aria-pressed="${it.cal === v}" data-act="guiaCal" data-id="${it.id}" data-v="${v}">${esc(tx)}</button>`).join('')}</div>
@@ -97,15 +97,15 @@ function medidorRes(titulo, sub, m, lectura) {
 function cuerpoResultado(s) {
   const r = resultadoRapido(s);
   const aviso = [];
-  if (r.totalFactores === 0) aviso.push('No elegiste ningún factor, así que todavía no hay nada que calcular. Vuelve atrás y elige algunos.');
+  if (r.totalFactores === 0) aviso.push('No seleccionó ningún factor, por lo que todavía no hay nada que calcular. Vuelva atrás y seleccione algunos.');
   else {
     if (r.sinResponder) aviso.push(`${r.sinResponder} factor(es) quedaron sin responder y no suman en el resultado.`);
-    if (r.orientativo) aviso.push(`Es un resultado orientativo: usaste ${r.totalFactores} factores y el ramo recomienda entre 10 y 20. Con más factores el resultado es más confiable.`);
+    if (r.orientativo) aviso.push(`Es un resultado orientativo: se usaron ${r.totalFactores} factores y el ramo recomienda entre 10 y 20. Con más factores el resultado es más confiable.`);
   }
-  return `<h1 class="guia-q">Tu primer resultado</h1>
-    <p class="guia-ayuda">Así queda tu negocio frente a su entorno y por dentro. Más de 2,5 es por sobre el promedio.</p>
+  return `<h1 class="guia-q">Su primer resultado</h1>
+    <p class="guia-ayuda">Así se encuentra su negocio frente a su entorno y en su interior. Más de 2,5 es por sobre el promedio.</p>
     ${aviso.map((a) => `<div class="aviso">${esc(a)}</div>`).join('')}
-    <div class="guia-res">${medidorRes('Tu entorno', 'Oportunidades y amenazas', r.mefe, lecturaMEFE(r.mefe.total))}${medidorRes('Tu negocio por dentro', 'Fortalezas y debilidades', r.mefi, lecturaMEFI(r.mefi.total))}</div>
+    <div class="guia-res">${medidorRes('Su entorno', 'Oportunidades y amenazas', r.mefe, lecturaMEFE(r.mefe.total))}${medidorRes('Su empresa', 'Fortalezas y debilidades', r.mefi, lecturaMEFI(r.mefi.total))}</div>
     <div class="guia-siguiente-pasos"><h2>¿Y ahora?</h2>
       <button type="button" class="btn" data-act="guiaProfundizar">Seguir con el diagnóstico completo →</button>
       <button type="button" class="btn sec" data-act="guiaInforme">Ver el informe</button></div>`;
@@ -126,8 +126,8 @@ export function guiaHTML(s) {
   const pct = av.enResultado ? 100 : Math.round(((av.n - 1) / av.total) * 100);
   let cuerpo;
   if (p.tipo === 'texto') cuerpo = cuerpoTexto(s, p);
-  else if (p.tipo === 'rubro') cuerpo = `<h1 class="guia-q">¿A qué se dedica tu negocio?</h1><p class="guia-ayuda">Elige lo que más se parezca.</p>${botonesElegir('rubro', s.ficha.rubro, RUBROS)}`;
-  else if (p.tipo === 'comuna') cuerpo = `<h1 class="guia-q">¿Dónde está?</h1><p class="guia-ayuda">Elige la comuna o localidad.</p>${botonesElegir('comuna', s.ficha.comuna, COMUNAS)}`;
+  else if (p.tipo === 'rubro') cuerpo = `<h1 class="guia-q">¿A qué se dedica su negocio?</h1><p class="guia-ayuda">Seleccione la opción más cercana.</p>${botonesElegir('rubro', s.ficha.rubro, RUBROS)}`;
+  else if (p.tipo === 'comuna') cuerpo = `<h1 class="guia-q">¿Dónde está?</h1><p class="guia-ayuda">Seleccione la comuna o localidad.</p>${botonesElegir('comuna', s.ficha.comuna, COMUNAS)}`;
   else if (p.tipo === 'sel') cuerpo = cuerpoSel(s, p);
   else if (p.tipo === 'factor') cuerpo = cuerpoFactor(s, p);
   else cuerpo = cuerpoResultado(s);
@@ -271,5 +271,5 @@ export function guiaTarjetaPanel(s) {
   if (s.ejemplo) return ''; // la demo ya viene completa
   const av = avance(s);
   const terminado = s.ui?.fin;
-  return `<div class="cta-continuar guia-cta"><div class="tx"><small>Modo guiado</small><b>${terminado ? 'Revisa tu primer resultado' : 'Responde de a una pregunta'}</b><small>${terminado ? 'Un resumen en una pantalla, con tus respuestas.' : `Vas en la pregunta ${av.n} de ${av.total}, quedan unos ${av.minutos} min.`}</small></div><button type="button" class="btn" data-act="guiaReanudar">${terminado ? 'Ver resultado →' : 'Continuar →'}</button></div>`;
+  return `<div class="cta-continuar guia-cta"><div class="tx"><small>Modo guiado</small><b>${terminado ? 'Revise su primer resultado' : 'Responda de a una pregunta'}</b><small>${terminado ? 'Un resumen en una pantalla, con sus respuestas.' : `Va en la pregunta ${av.n} de ${av.total}, quedan unos ${av.minutos} min.`}</small></div><button type="button" class="btn" data-act="guiaReanudar">${terminado ? 'Ver resultado →' : 'Continuar →'}</button></div>`;
 }

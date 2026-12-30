@@ -173,7 +173,7 @@ export function escenasPorQue() {
   return [
     // Lo de afuera: abre un competidor y los clientes se van.
     marco(
-      `${tienda(16, 140, 112, 156, P)}<rect x="22" y="124" width="100" height="24" rx="6" fill="${M}"/>${t(72, 142, 'TU LOCAL', 15)}
+      `${tienda(16, 140, 112, 156, P)}<rect x="22" y="124" width="100" height="24" rx="6" fill="${M}"/>${t(72, 142, 'SU LOCAL', 15)}
        ${tienda(256, 82, 130, 214, CORAL)}
        <g transform="translate(322 84) rotate(-6)"><rect x="-55" y="-22" width="110" height="40" rx="20" fill="${M}" stroke="${N}" stroke-width="3"/>${t(0, 6, 'NUEVO', 21)}</g>
        ${globo(262, 48, CORAL)}${globo(380, 52, C)}
@@ -183,12 +183,12 @@ export function escenasPorQue() {
        ${figura({ x: 244, s: 0.86, quien: CLIENTE, ropa: VERDE, camina: true, gesto: 'tranquila', giro: 8, izq: [[-30, -74], [-36, -56]], extra: bolsa(-37, -54, CORAL) })}
        <g><path d="M14 40q0-18 18-18h128q18 0 18 18v18q0 18-18 18h-60l-14 24-6-24H32q-18 0-18-18z" fill="${W}" stroke="${N}" stroke-width="3"/>${t(96, 55, '¿Y mis clientes?', 17)}</g>
        ${trazo('M158 116q50-30 90-6', N, 4)}${trazo('M234 96l15 15-20 6', N, 4)}`,
-      'Abre un local nuevo con ofertas y tus clientes caminan hacia él mientras la dueña se pregunta por ellos'
+      'Abre un local nuevo con ofertas y los clientes caminan hacia él mientras la dueña se pregunta por ellos'
     ),
     // Lo de adentro: qué haces bien y qué te falta.
     marco(
       `<rect x="130" y="66" width="140" height="230" rx="70" fill="${C}" opacity=".55"/>
-       ${t(70, 46, 'Haces bien', 19, '#146239')}${t(330, 46, 'Te falta', 19, '#a3301a')}
+       ${t(70, 46, 'Fortalezas', 19, '#146239')}${t(330, 46, 'Por mejorar', 19, '#a3301a')}
        ${trazo('M128 84q34 6 46 56M128 138q20 2 34 34M272 84q-34 6-46 56M272 138q-20 2-34 34', P, 3)}
        ${etiqueta(70, 84, 'Atención', true)}${etiqueta(70, 138, 'Calidad', true)}${etiqueta(330, 84, 'Reparto', false)}${etiqueta(330, 138, 'Redes', false)}
        ${figura({ ...duena, x: 200, s: 1.22, gesto: 'tranquila', giro: -6, izq: [[-40, -72], [-18, -66]], der: [[40, -80], [30, -104]], extra: `<rect x="-36" y="-82" width="30" height="40" rx="4" fill="${W}" stroke="${N}" stroke-width="2.5" transform="rotate(-8 -21 -62)"/>${trazo('M-30 -72h16M-29 -63h16M-28 -54h10', P, 2.5)}<circle cx="-18" cy="-66" r="6.5" fill="${DUENA.piel}"/><circle cx="44" cy="-124" r="19" fill="${W}" opacity=".85" stroke="${N}" stroke-width="5"/>${trazo('M34 -110l-5 7', N, 7)}` })}

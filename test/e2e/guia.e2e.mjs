@@ -66,12 +66,12 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await primera.click();
     await page.fill('#guia-propio', 'Oficinas nuevas en el barrio');
     await page.press('#guia-propio', 'Enter');
-    assert.match(await page.textContent('.guia-cuenta'), /Elegiste 2 de 5/);
+    assert.match(await page.textContent('.guia-cuenta'), /Seleccionó 2 de 5/);
     for (let i = 0; i < 3; i++) await page.locator('.guia-chip[aria-pressed="false"]:not([disabled])').first().click();
-    assert.match(await page.textContent('.guia-cuenta'), /Elegiste 5 de 5/);
+    assert.match(await page.textContent('.guia-cuenta'), /Seleccionó 5 de 5/);
     assert.equal(await page.locator('.guia-chip[aria-pressed="false"]:not([disabled])').count(), 0);
     for (let i = 0; i < 3; i++) await page.locator('.guia-chip[aria-pressed="true"]').last().click();
-    assert.match(await page.textContent('.guia-cuenta'), /Elegiste 2 de 5/);
+    assert.match(await page.textContent('.guia-cuenta'), /Seleccionó 2 de 5/);
     await page.click('#guia-sig');
     await esperar('sel:A');
     await page.locator('.guia-chip').first().click();

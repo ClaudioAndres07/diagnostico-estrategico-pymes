@@ -251,7 +251,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     }
     await esperar('repaso');
     assert.equal(await page.locator('.propuesta h2').count(), 1);
-    assert.match(await page.textContent('.propuesta'), /Te proponemos partir por/);
+    assert.match(await page.textContent('.propuesta'), /Estrategia que se propone priorizar/);
     assert.match(await page.textContent('.propuesta'), /No asegura el resultado/);
     await sinDesborde();
 
@@ -272,7 +272,7 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
 
     await clic('.guia-acciones [data-go="informe"]');
     await page.waitForSelector('.inf-resumen');
-    assert.match(await page.textContent('.inf-hacer'), /Te proponemos/);
+    assert.match(await page.textContent('.inf-hacer'), /Estrategia que se propone/);
     assert.equal(await page.locator('.inf-marcador .anillo').count(), 2);
     assert.equal(await page.locator('.inf-etapa').count(), 4);
     assert.equal(await page.locator('.r-doc').isVisible(), false, 'el informe técnico parte plegado');

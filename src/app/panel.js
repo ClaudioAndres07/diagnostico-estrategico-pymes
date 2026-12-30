@@ -46,9 +46,9 @@ function heroe(s, lista, actual) {
     ? ''
     : `<button type="button" class="guia-link p-guiado" data-act="guiaReanudar">${s.ui?.fin ? 'Ver mi primer resultado' : 'Prefiero responder de a una pregunta'}</button>`;
   return `<section class="p-heroe" aria-label="Qué sigue">
-    <p class="p-ceja">${!actual ? 'Diagnóstico completo' : nuevo ? 'Empieza por aquí' : 'Sigue donde quedaste'}</p>
-    <h2>${actual ? esc(actual.e.nombre) : 'Ya tienes tu resultado'}</h2>
-    <p>${!actual ? 'Puedes volver a cualquier etapa para cambiar respuestas.' : actual.e.id === 'negocio' ? 'Faltan algunos datos de tu negocio.' : `Te falta: ${esc(enLista(actual.faltan))}.`}</p>
+    <p class="p-ceja">${!actual ? 'Diagnóstico completo' : nuevo ? 'Comience aquí' : 'Continúe donde quedó'}</p>
+    <h2>${actual ? esc(actual.e.nombre) : 'Ya tiene su resultado'}</h2>
+    <p>${!actual ? 'Puede volver a cualquier etapa para cambiar respuestas.' : actual.e.id === 'negocio' ? 'Faltan algunos datos de su negocio.' : `Falta: ${esc(enLista(actual.faltan))}.`}</p>
     <div class="p-heroe-acciones">${
       actual
         ? `<button type="button" class="btn manteca grande" data-act="etapaAbrir" data-etapa="${actual.e.id}">${nuevo ? 'Comenzar' : 'Continuar'} →</button>`
@@ -75,11 +75,11 @@ function resultado(s) {
   const dentro = puntaje(s.mefi.items, ['F', 'D'], 'Por dentro', 3);
   const hay = [fuera, dentro].filter((x) => x.listos);
   const lectura = !hay.length
-    ? 'Aquí aparecen tus dos puntajes a medida que avanzas.'
+    ? 'Aquí aparecen sus dos puntajes a medida que avanza.'
     : hay.some((x) => x.listos < 6)
       ? 'Con menos de 6 factores, toma el puntaje solo como referencia.'
       : 'La raya de cada círculo marca el promedio: 2,50.';
-  return `<section class="p-resultado"><h2>Tu resultado hasta ahora</h2><div class="p-arcos">${fuera.html}${dentro.html}</div><p>${lectura.trim()}</p></section>`;
+  return `<section class="p-resultado"><h2>Su resultado hasta ahora</h2><div class="p-arcos">${fuera.html}${dentro.html}</div><p>${lectura.trim()}</p></section>`;
 }
 
 export function panelHTMLEtapas(s) {
@@ -106,15 +106,15 @@ export function panelHTMLEtapas(s) {
     <main class="p-main">
       <header class="p-cab">
         <p class="p-ruta"><button type="button" class="marca" data-go="inicio">Diagnóstico estratégico</button> · <span class="panel-negocio">${esc(s.ficha.negocio || 'Negocio sin nombre')}</span></p>
-        <h1 class="pagina-titulo">Tu diagnóstico</h1>
+        <h1 class="pagina-titulo">Su diagnóstico</h1>
         ${selectorTema()}
         <span class="guardado sr" id="guardado" role="status"></span>
       </header>
       <div class="p-arriba">${heroe(s, lista, actual)}${resultado(s)}</div>
       <h2 class="sr">Las etapas</h2>
       <div class="p-etapas">${tarjetas}</div>
-      <section class="p-datos"><h2>Tu información</h2>
-        <p>Queda guardada en este equipo. Guarda una copia para no perderla.</p>
+      <section class="p-datos"><h2>Su información</h2>
+        <p>Queda guardada en este equipo. Guarde una copia para no perderla.</p>
         <div class="acciones"><button type="button" class="btn sec" data-act="descargarRespaldo">Guardar mi copia</button><button type="button" class="btn sec" data-go="datos">Dónde quedan mis datos</button></div>
         <div id="msg-export" role="status" class="fuente"></div></section>
       <button type="button" class="guia-link" data-go="pasos">Ver los ${PASOS.length} pasos y sus tablas</button>

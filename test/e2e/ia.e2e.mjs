@@ -132,7 +132,7 @@ for (const [modo, esperado] of [['401', /no aceptó la clave/], ['429', /límite
     await page.waitForSelector('#ia-res .aviso');
     const t = await page.textContent('#ia-res');
     assert.match(t, esperado);
-    assert.match(t, /Tu informe sigue igual/);
+    assert.match(t, /Su informe sigue igual/);
     assert.ok(await page.locator('#informe-doc').count());
   });
 }
