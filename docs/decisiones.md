@@ -15,7 +15,7 @@ Las reglas siguen el material de clases N°1 a N°3 de Estrategia Empresarial. D
 | MPC | Rating 1-4; peso × rating; fortalezas del competidor = amenazas, debilidades = oportunidades | Material N°1 |
 | VRIO | Después del primer «No» no se evalúa lo siguiente (se muestra «-») | Explicación del profesor en clase |
 | VRIO a MEFI | Sostenible = fortaleza mayor (4); temporal o sin explotar = fortaleza menor (3); desventaja = debilidad menor (2) | Decisión de diseño |
-| Cadena de valor | Superior = ventaja, equivalente = paridad, inferior = desventaja | Material N°2 |
+| Cadena de valor | Superior = ventaja, equivalente = igualdad competitiva, inferior = desventaja | Material N°2 |
 | DAFO cruzado | FO ofensivas, FA defensivas, DO reordenación, DA supervivencia | Material N°3 |
 | MPEC | PA 1-4 solo en factores que afectan la elección; PTA = peso × PA; SPTA suma por alternativa; pesos idénticos a MEFE y MEFI | Material N°3 |
 | Plan de acción | Objetivo: verbo en infinitivo + para qué + cómo; meta cuantificada; responsable y plazo | Material N°2 y N°3 |

@@ -80,7 +80,7 @@ export function informeHTML(s, d = diagnostico(s)) {
   } else out.push('<p>Sin datos.</p>');
   out.push('<h3>3.2 Cadena de valor</h3>');
   if (d.cadena.evaluadas) {
-    out.push(tabla(['Actividad', 'Qué hace el negocio', 'Frente a la competencia'], d.cadena.filas.map((x) => `<tr>${td(`${esc(x.nombre)} <span class="fuente">(${x.grupo === 'primaria' ? 'primaria' : 'apoyo'})</span>`)}${td(esc(x.desc) || '–')}${td(x.efecto === 'ventaja' ? chip('good', 'Ventaja competitiva') : x.efecto === 'desventaja' ? chip('bad', 'Desventaja competitiva') : x.efecto ? chip('mid', 'Paridad') : '–')}</tr>`)));
+    out.push(tabla(['Actividad', 'Qué hace el negocio', 'Frente a la competencia'], d.cadena.filas.map((x) => `<tr>${td(`${esc(x.nombre)} <span class="fuente">(${x.grupo === 'primaria' ? 'primaria' : 'apoyo'})</span>`)}${td(esc(x.desc) || '–')}${td(x.efecto === 'ventaja' ? chip('good', 'Ventaja competitiva') : x.efecto === 'desventaja' ? chip('bad', 'Desventaja competitiva') : x.efecto ? chip('mid', 'Igualdad competitiva') : '–')}</tr>`)));
     out.push(ul([s.cadena.horizontales && `<b>Eslabones horizontales:</b> ${esc(s.cadena.horizontales)}`, s.cadena.verticales && `<b>Eslabones verticales:</b> ${esc(s.cadena.verticales)}`].filter(Boolean)));
   } else out.push('<p>Sin evaluar.</p>');
   out.push('<h3>3.3 Recursos y capacidades (VRIO)</h3>');
