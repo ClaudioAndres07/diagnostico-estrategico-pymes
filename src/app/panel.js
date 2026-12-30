@@ -1,4 +1,4 @@
-// Panel «Tu diagnóstico»: qué sigue, cuánto llevas, tu resultado y las cinco etapas en tarjetas.
+// Panel «Tu diagnóstico»: qué sigue, cuánto llevas, tu resultado y las etapas en tarjetas.
 import { esc } from './dom.js';
 import { selectorTema } from './tema.js';
 import { anillo14 } from './charts.js';
@@ -111,9 +111,9 @@ export function panelHTMLEtapas(s) {
         <span class="guardado sr" id="guardado" role="status"></span>
       </header>
       <div class="p-arriba">${heroe(s, lista, actual)}${resultado(s)}</div>
-      <h2 class="sr">Las cinco etapas</h2>
+      <h2 class="sr">Las etapas</h2>
       <div class="p-etapas">${tarjetas}</div>
-      <button type="button" class="guia-link" data-go="pasos">Ver los 14 pasos y sus tablas</button>
+      <button type="button" class="guia-link" data-go="pasos">Ver los ${PASOS.length} pasos y sus tablas</button>
     </main>
   </div>`;
 }

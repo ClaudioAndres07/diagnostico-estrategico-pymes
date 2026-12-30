@@ -9,12 +9,12 @@ import { AREAS_INTERNAS, DIMENSIONES } from '../../engine/estado.js';
 import { CALIFICACIONES } from '../../engine/matrices.js';
 import { CUADRANTES, GRUPOS_CAME, NOMBRES_FUERZAS } from '../../engine/derivar.js';
 import { ETAPAS, estadoEtapa } from '../../engine/etapas.js';
-import { objetivoTexto } from '../../engine/plan.js';
+import { PASOS, estrategiasMPEC } from '../../engine/progreso.js';
+import { CERCANIA, razones } from '../../engine/preguntas.js';
 import { fmt, porcentaje, texto } from '../../engine/util.js';
 
 const T = (v) => !!texto(v);
 const sinPunto = (t) => texto(t).replace(/[.\s]+$/, '');
-const fecha = (f) => (/^\d{4}-\d{2}-\d{2}$/.test(f) ? f.split('-').reverse().join('-') : f);
 const nada = (t = 'Sin respuestas.') => `<p class="vacio-msg">${t}</p>`;
 const lista = (items) => (items.length ? `<ul>${items.join('')}</ul>` : nada());
 const irEtapa = (id, rotulo) => `<button type="button" class="btn sec" data-act="etapaAbrir" data-etapa="${id}">${rotulo}</button>`;
@@ -41,23 +41,20 @@ function marcador(titulo, m) {
 }
 
 function quehacer(s, d) {
+  const ideas = estrategiasMPEC(s);
   const elegida = d.elegidas[0];
-  const plan = s.plan.items.find((p) => p.estId === elegida?.id) || s.plan.items.find((p) => T(objetivoTexto(p)) || p.acciones.some((a) => T(a.texto)));
-  const est = plan ? s.estrategias.find((e) => e.id === plan.estId) : elegida;
   let cuerpo;
-  if (plan) {
-    const acciones = plan.acciones.filter((a) => T(a.texto)).slice(0, 3);
-    cuerpo = `${est ? `<p class="inf-estrategia">${esc(est.nombre)}</p>` : ''}
-      ${T(plan.meta) ? `<p class="inf-meta"><b>Meta:</b> ${esc(plan.meta)}</p>` : ''}
-      ${acciones.length
-        ? `<ol class="inf-acciones">${acciones.map((a) => `<li><span>${esc(a.texto)}</span>${a.responsable || a.fecha ? `<small>${[a.responsable, a.fecha && fecha(a.fecha)].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</li>`).join('')}</ol>`
-        : `${nada('Todavía no anotas acciones.')}<div class="acciones">${irEtapa('plan', 'Anotar acciones')}</div>`}`;
-  } else if (est) {
-    cuerpo = `<p class="inf-estrategia">${esc(est.nombre)}</p><p>Falta convertirla en un plan con acciones y fechas.</p><div class="acciones">${irEtapa('plan', 'Armar mi plan')}</div>`;
+  if (elegida) {
+    const porque = razones(s, elegida.id, ideas).slice(0, 3);
+    const cerca = CERCANIA.find((c) => c.v === s.mpec.vision?.[elegida.id]);
+    cuerpo = `<p class="inf-estrategia">${esc(elegida.nombre)}</p>
+      ${porque.length ? `<p><b>Porque va primera en:</b></p><ol class="inf-acciones">${porque.map((f) => `<li><span>${esc(sinPunto(f.texto))}</span></li>`).join('')}</ol>` : ''}
+      ${T(s.ficha.vision) ? `<p class="inf-meta"><b>Tu meta a futuro:</b> ${esc(s.ficha.vision)}${cerca ? ` Dijiste que esta idea te acerca ${cerca.t.toLowerCase()}.` : ''}</p>` : ''}
+      <p class="inf-aviso">Es una propuesta para ayudarte a decidir. No asegura el resultado.</p>`;
   } else {
-    cuerpo = `<p>Todavía no eliges una estrategia.</p><div class="acciones">${irEtapa('opciones', 'Elegir mi estrategia')}</div>`;
+    cuerpo = `<p>${d.mpec.hayEmpate && d.mpec.factoresAplicados ? 'Hay un empate entre tus ideas. Elige una.' : 'Todavía no hay una estrategia propuesta.'}</p><div class="acciones">${irEtapa('opciones', 'Ver mis opciones')}</div>`;
   }
-  return `<section class="inf-hacer"><h2>Qué hacer primero</h2>${cuerpo}</section>`;
+  return `<section class="inf-hacer"><h2>Te proponemos partir por</h2>${cuerpo}</section>`;
 }
 
 function claves(d) {
@@ -137,21 +134,6 @@ function detalleOpciones(s, d) {
     <h3>Acciones anotadas</h3>${came.length ? came.map(({ g, items }) => `<p><b>${esc(g.nombre)}</b></p><ul>${items.map((x) => `<li>${esc(s.came[x.id])}<small class="fuente"> · ${esc(x.texto)}</small></li>`).join('')}</ul>`).join('') : nada()}`);
 }
 
-function detallePlan(s) {
-  const planes = s.plan.items.filter((p) => T(objetivoTexto(p)) || p.acciones.some((a) => T(a.texto)));
-  const impl = s.plan.implementacion;
-  const condiciones = [['Organización', impl.organizativo], ['Personas', impl.humano], ['Cultura', impl.cultura], ['Control', impl.control]].filter(([, v]) => T(v));
-  const n = planes.reduce((a, p) => a + p.acciones.filter((x) => T(x.texto)).length, 0);
-  return seccion('plan', planes.length ? `${n} ${n === 1 ? 'acción' : 'acciones'}` : 'Sin plan todavía',
-    `${planes.map((p) => {
-      const est = s.estrategias.find((e) => e.id === p.estId);
-      const datos = [['Qué', p.que], ['Para qué', p.paraQue], ['Cómo', p.como], ['Meta', p.meta], ['Indicador', p.indicador], ['Responsable', p.responsable], ['Plazo', p.plazo]].filter(([, v]) => T(v));
-      return `<h3>${esc(est?.nombre || 'Plan')}</h3><dl class="resumen">${datos.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-        ${lista(p.acciones.filter((a) => T(a.texto)).map((a) => `<li>${esc(a.texto)}<small class="fuente">${[a.responsable, a.fecha && fecha(a.fecha), a.recursos].filter(Boolean).map((x) => ` · ${esc(x)}`).join('')}</small></li>`))}`;
-    }).join('') || nada('Todavía no armas un plan.')}
-    ${condiciones.length ? `<h3>Para que funcione</h3><dl class="resumen">${condiciones.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}`);
-}
-
 /* ------------------------------------------------------------------ */
 /* La pantalla completa                                                */
 /* ------------------------------------------------------------------ */
@@ -183,7 +165,7 @@ export function informeVistaHTML(s) {
     </div>
     ${claves(d)}
     <h2 class="inf-h">El detalle</h2>
-    ${detalleNegocio(s)}${detalleAfuera(s, d)}${detalleAdentro(s, d)}${detalleOpciones(s, d)}${detallePlan(s)}
+    ${detalleNegocio(s)}${detalleAfuera(s, d)}${detalleAdentro(s, d)}${detalleOpciones(s, d)}
     <section class="inf-descarga" id="inf-descarga">
       <h2>Informe técnico completo</h2>
       <p>Con todas las matrices y cálculos, para el ramo, un asesor o tus socios.</p>
@@ -197,7 +179,7 @@ export function informeVistaHTML(s) {
       <p class="inf-respaldo">¿Quieres seguir en otro equipo? <button type="button" class="guia-link" data-act="descargarRespaldo">Descarga un respaldo</button> y cárgalo desde el inicio.</p>
     </section>
     ${iaTarjeta()}
-    <button type="button" class="guia-link" data-go="pasos">Ver los 14 pasos y sus tablas</button>
+    <button type="button" class="guia-link" data-go="pasos">Ver los ${PASOS.length} pasos y sus tablas</button>
   </main>`;
 }
 

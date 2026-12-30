@@ -87,7 +87,7 @@ test('MPC reproduce el ejemplo del material: 3,45 / 3,40 / 2,85', () => {
 test('VRIO: después del primer "No" no se evalúa nada más', () => {
   const r = vrio({ v: true, r: false, i: true, o: true });
   assert.deepEqual(r.celdas, { v: true, r: false, i: null, o: null });
-  assert.equal(r.resultado, 'Paridad competitiva');
+  assert.equal(r.resultado, 'Igualdad competitiva');
   assert.equal(vrio({ v: false }).resultado, 'Desventaja competitiva');
   assert.equal(vrio({ v: true, r: true, i: false }).resultado, 'Ventaja competitiva temporal');
   assert.equal(vrio({ v: true, r: true, i: true, o: false }).resultado, 'Ventaja competitiva sin explotar');

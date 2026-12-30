@@ -1,10 +1,10 @@
 // Qué le falta a cada paso para quedar completo, en lenguaje simple.
 // Cada requisito es {texto, ok}. Un paso está completo cuando todos están ok.
-import { cadena, matrizFactores, mpc, mpec, porter, resumenPerfil, vrio } from './matrices.js';
+import { cadena, matrizFactores, mpc, porter, resumenPerfil, vrio } from './matrices.js';
 import { AREAS_INTERNAS, DIMENSIONES, empresasMPC } from './estado.js';
-import { factoresMPEC } from './derivar.js';
 import { estrategiasMPEC } from './progreso.js';
 import { objetivoTexto } from './plan.js';
+import { compararIdeas } from './preguntas.js';
 import { texto } from './util.js';
 
 const T = (x) => !!texto(x);
@@ -81,11 +81,12 @@ export function requisitos(s) {
   out.came = [r(`Al menos 4 acciones (llevas ${nc})`, nc >= 4)];
 
   const sel = estrategiasMPEC(s);
-  const mp = mpec(factoresMPEC(s), sel, s.mpec.afecta, s.mpec.pa);
+  const mp = compararIdeas(s, sel);
   out.mpec = [
     r('Al menos 2 alternativas para comparar', sel.length >= 2),
-    r('Al menos un factor marcado «Sí» en ¿Afecta?', mp.factoresAplicados > 0),
-    r('Todos los puntajes de atracción puestos', mp.completa),
+    ...(s.mpec.modo === 'preguntas'
+      ? [r('Las preguntas de comparación respondidas', mp.factoresAplicados > 0 && !mp.sinResponder)]
+      : [r('Al menos un factor marcado «Sí» en ¿Afecta?', mp.factoresAplicados > 0), r('Todos los puntajes de atracción puestos', mp.completa)]),
   ];
 
   const pl = s.plan.items;

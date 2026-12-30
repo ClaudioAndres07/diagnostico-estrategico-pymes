@@ -257,7 +257,7 @@ export function cadena(actividades) {
 /**
  * Devuelve las cuatro celdas ya normalizadas: después del primer "No" no se
  * evalúa nada más y las celdas quedan en null (se muestran como "-").
- * Resultado: desventaja, paridad, ventaja temporal, ventaja sin explotar o sostenible.
+ * Resultado: desventaja, igualdad, ventaja temporal, ventaja sin explotar o sostenible.
  */
 export function vrio(it) {
   const orden = ['v', 'r', 'i', 'o'];
@@ -286,7 +286,7 @@ export function vrio(it) {
     resultado = 'Desventaja competitiva';
     tipo = 'D';
   } else if (celdas.v === true && celdas.r === false) {
-    resultado = 'Paridad competitiva';
+    resultado = 'Igualdad competitiva';
   } else if (celdas.v && celdas.r && celdas.i === false) {
     resultado = 'Ventaja competitiva temporal';
     tipo = 'F';

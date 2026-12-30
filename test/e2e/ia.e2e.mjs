@@ -26,7 +26,7 @@ const CLAVE = 'AIzaFAKEKEY-0123456789abcdef';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 const json = (status, body) => ({ status, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const RESP_OK = { candidates: [{ content: { parts: [{ text: JSON.stringify({ observaciones: [
-  { titulo: 'La meta del plan no se puede medir', detalle: 'Falta un número y una fecha.', paso: 'plan', severidad: 'alta' },
+  { titulo: 'La estrategia no se puede medir', detalle: 'Falta un número y una fecha.', paso: 'mpec', severidad: 'alta' },
   { titulo: 'Revisa el peso de la amenaza principal', detalle: 'Podría estar sobrevalorada.', paso: 'mefe', severidad: 'media' },
   { titulo: '<img src=x onerror=window.__xss=1>', detalle: '<script>window.__xss=1</script>', paso: 'nada', severidad: 'baja' },
 ] }) }] }, finishReason: 'STOP' }] };
@@ -117,9 +117,9 @@ await paso('pedir revisión: muestra observaciones validadas y sin ejecutar HTML
 });
 
 await paso('«Ir a» lleva al paso señalado', async () => {
-  await page.click('.ia-obs [data-go="plan"]');
+  await page.click('.ia-obs [data-go="mpec"]');
   await page.waitForSelector('.pagina-titulo');
-  assert.match(await page.textContent('.pagina-titulo'), /plan/i);
+  assert.match(await page.textContent('.pagina-titulo'), /MPEC/i);
   await page.evaluate(() => { location.hash = '#informe'; });
   await page.waitForSelector('#ia-card');
 });

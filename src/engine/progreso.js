@@ -1,11 +1,14 @@
 // Estado de avance de cada paso del diagnóstico.
-import { cadena, matrizFactores, mpc, mpec, porter, resumenPerfil, vrio } from './matrices.js';
+import { cadena, matrizFactores, mpc, porter, resumenPerfil, vrio } from './matrices.js';
 import { AREAS_INTERNAS, DIMENSIONES, empresasMPC } from './estado.js';
-import { factoresMPEC } from './derivar.js';
+import { compararIdeas } from './preguntas.js';
 import { texto } from './util.js';
 import { objetivoTexto } from './plan.js';
 
-export const PASOS = [
+// El recorrido llega hasta proponer estrategias. El plan de acción queda guardado para una etapa posterior.
+export const CON_PLAN = false;
+
+const TODOS_LOS_PASOS = [
   { id: 'ficha', min: 8, fase: 'Tu negocio', titulo: 'Ficha del negocio', corto: 'Ficha' },
   { id: 'pestel', min: 15, fase: 'Auditoría externa', titulo: 'Entorno general', corto: 'Entorno general' },
   { id: 'porter', min: 8, fase: 'Auditoría externa', titulo: 'Industria y competidores', corto: 'Industria' },
@@ -21,6 +24,8 @@ export const PASOS = [
   { id: 'plan', min: 12, fase: 'Resultado', titulo: 'Plan de acción', corto: 'Plan de acción' },
   { id: 'informe', min: 3, fase: 'Resultado', titulo: 'Informe del diagnóstico', corto: 'Informe' },
 ];
+
+export const PASOS = TODOS_LOS_PASOS.filter((p) => CON_PLAN || p.id !== 'plan');
 
 const T = (x) => !!texto(x);
 
@@ -71,15 +76,15 @@ export function progreso(s) {
   r.came = cm === 0 ? { estado: 'vacio', detalle: 'Sin acciones' } : cm >= 4 ? { estado: 'completo', detalle: `${cm} acciones` } : { estado: 'parcial', detalle: `${cm} acciones` };
 
   const sel = estrategiasMPEC(s);
-  const mp = mpec(factoresMPEC(s), sel, s.mpec.afecta, s.mpec.pa);
-  r.mpec = sel.length < 2 ? { estado: 'vacio', detalle: 'Necesitas al menos 2 alternativas' } : mp.completa ? { estado: 'completo', detalle: `Mejor: ${mp.ranking[0].nombre}` } : mp.factoresAplicados ? { estado: 'parcial', detalle: `${mp.pendientes} puntajes por completar` } : { estado: 'vacio', detalle: 'Sin puntajes' };
+  const mp = compararIdeas(s, sel);
+  r.mpec = sel.length < 2 ? { estado: 'vacio', detalle: 'Necesitas al menos 2 alternativas' } : mp.completa ? { estado: 'completo', detalle: `Mejor: ${mp.ranking[0].nombre}` } : mp.factoresAplicados ? { estado: 'parcial', detalle: mp.sinResponder ? `${mp.sinResponder} preguntas por responder` : `${mp.pendientes} puntajes por completar` } : { estado: 'vacio', detalle: 'Sin puntajes' };
 
   const pl = s.plan.items.filter((i) => T(objetivoTexto(i)) || i.acciones.some((a) => T(a.texto)));
   const plOk = pl.filter((i) => T(objetivoTexto(i)) && T(i.meta) && i.acciones.some((a) => T(a.texto)));
   r.plan = !pl.length ? { estado: 'vacio', detalle: 'Sin plan' } : plOk.length && plOk.length === s.plan.items.length ? { estado: 'completo', detalle: `${plOk.length} plan(es)` } : { estado: 'parcial', detalle: 'Faltan objetivo o acciones' };
 
   const baseLista = r.mefe.estado !== 'vacio' && r.mefi.estado !== 'vacio';
-  r.informe = baseLista ? { estado: Object.entries(r).filter(([k]) => k !== 'informe').every(([, v]) => v.estado === 'completo') ? 'completo' : 'parcial', detalle: 'Se arma con lo que hayas completado' } : { estado: 'vacio', detalle: 'Necesita al menos la MEFE y la MEFI' };
+  r.informe = baseLista ? { estado: Object.entries(r).filter(([k]) => k !== 'informe' && (CON_PLAN || k !== 'plan')).every(([, v]) => v.estado === 'completo') ? 'completo' : 'parcial', detalle: 'Se arma con lo que hayas completado' } : { estado: 'vacio', detalle: 'Necesita al menos la MEFE y la MEFI' };
   return r;
 }
 

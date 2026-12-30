@@ -217,6 +217,13 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .sobre li { margin-bottom: 6px; }
 .sobre-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 @media (max-width: 700px) { .sobre-dos { grid-template-columns: 1fr; } }
+/* Comparación en preguntas */
+.vision-nota { margin: 0 0 14px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2, transparent); font-size: 14px; }
+.etapa-card .guia-op.neutra { border-style: dashed; }
+.propuesta { border: 1.5px solid var(--line); border-radius: 20px; padding: 18px; margin: 0 0 12px; background: var(--surface); overflow-wrap: anywhere; }
+.propuesta h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.25; }
+.propuesta ul { padding-left: 18px; }
+
 /* Informe en tres niveles */
 .informe { box-sizing: border-box; width: 100%; max-width: 940px; margin: 0 auto; padding: 4px 16px 56px; }
 .informe h1 { font-family: var(--font-display); font-size: clamp(28px, 6vw, 40px); line-height: 1.1; margin: 8px 0 2px; overflow-wrap: anywhere; }
@@ -241,6 +248,7 @@ input[type='text'], input[type='number'], input[type='date'], select, textarea {
 .inf-acciones { list-style: none; counter-reset: a; margin: 0; padding: 0; }
 .inf-acciones li { counter-increment: a; position: relative; padding: 10px 0 10px 40px; border-top: 1px solid #33455f; overflow-wrap: anywhere; }
 .inf-acciones li::before { content: counter(a); position: absolute; left: 0; top: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--manteca); color: var(--noche); font-weight: 700; font-size: 14px; }
+.inf-aviso { font-size: 13px; color: var(--celeste); margin-top: 12px !important; }
 .inf-acciones small { display: block; color: var(--celeste); font-size: 13px; }
 .inf-claves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .inf-clave { padding: 14px; overflow-wrap: anywhere; }
