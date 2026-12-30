@@ -74,3 +74,5 @@ El recorrido termina en las estrategias y el informe. El plan de acción queda e
 - El botón «Volver» y el atrás del navegador recorren las mismas pantallas, siguiendo el patrón de GOV.UK (enlace para volver arriba en cada pregunta).
 - La encuesta final (SUS en español de Castilla y otros, 2023) no tiene servidor: la persona ve el texto completo y lo envía desde su propio correo. No incluye respuestas sobre su negocio.
 - Los respaldos se validan al cargar (forma, números e identificadores).
+- Respaldos dañados: `migrar()` repasa también cada elemento de listas y mapas; si aun así una pantalla falla, la app vuelve al inicio en vez de quedar en blanco.
+- Encuesta: se informa quién la recibe, para qué y cómo pedir su borrado. Se guarda hasta el 30 de septiembre de 2027 (decidido por Claudio).

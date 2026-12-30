@@ -63,8 +63,8 @@ function preguntas(s) {
     ${SUS.map((t, i) => `<fieldset class="guia-pregunta"><legend>${i + 1}. ${esc(t)}</legend><div class="escala n5" role="group" aria-label="${esc(t)}">${[1, 2, 3, 4, 5].map((v) => boton('encSus', `data-i="${i}" data-v="${v}"`, r.sus?.[i] === v, v)).join('')}</div></fieldset>`).join('')}
     <fieldset class="guia-pregunta"><legend>¿Qué parte te costó más? (opcional, puedes marcar varias)</legend><div class="guia-chips">${PARTES.map((t, i) => `<button type="button" class="guia-chip" aria-pressed="${!!r.partes?.[i]}" data-act="encParte" data-i="${i}">${t}</button>`).join('')}</div></fieldset>
     <fieldset class="guia-pregunta"><legend>¿Necesitaste ayuda para usarla?</legend><div class="escala n3" role="group" aria-label="Ayuda">${AYUDA.map((t) => boton('encAyuda', `data-v="${t}"`, r.ayuda === t, t)).join('')}</div></fieldset>
-    <label class="campo"><span>¿Qué no entendiste o te causó problemas? (opcional)</span><textarea rows="3" maxlength="500" data-b="encuesta.problemas" data-fid="enc-problemas">${esc(r.problemas || '')}</textarea></label>
-    <label class="campo"><span>¿Qué cambiarías o agregarías? (opcional)</span><textarea rows="3" maxlength="500" data-b="encuesta.cambios" data-fid="enc-cambios">${esc(r.cambios || '')}</textarea></label>
+    <label class="campo"><span>¿Qué no entendiste o te causó problemas? (opcional)</span><textarea rows="3" maxlength="250" data-b="encuesta.problemas" data-fid="enc-problemas">${esc(r.problemas || '')}</textarea></label>
+    <label class="campo"><span>¿Qué cambiarías o agregarías? (opcional)</span><textarea rows="3" maxlength="250" data-b="encuesta.cambios" data-fid="enc-cambios">${esc(r.cambios || '')}</textarea></label>
     ${faltan ? `<p class="aviso">Para continuar faltan ${faltan} de las 10 frases.</p>` : ''}
     <div class="acciones"><button type="button" class="btn grande" data-act="encRevisar" ${faltan ? 'disabled' : ''}>Ver lo que voy a compartir →</button></div>`;
 }
@@ -73,13 +73,20 @@ function revisar(s, { equipo, acepta }) {
   const texto = textoEnvio(s, equipo);
   const q = `subject=${encodeURIComponent(ASUNTO)}&body=${encodeURIComponent(texto)}`;
   return `<h1>Esto es lo que vas a compartir</h1>
-    <p>Va a <b>${CORREO}</b>. No incluye lo que respondiste sobre tu negocio. Al enviarlo, quien lo recibe verá tu dirección de correo.</p>
+    <p>No incluye lo que respondiste sobre tu negocio.</p>
+    <dl class="resumen">
+      <dt>Quién la recibe</dt><dd>Claudio Andrés Mena Chamorro, estudiante de Ingeniería en Administración de Empresas de la Universidad de Tarapacá, en <b>${CORREO}</b>. Verá tu dirección de correo.</dd>
+      <dt>Para qué</dt><dd>Mejorar la herramienta y estudiarla en su tesis.</dd>
+      <dt>Hasta cuándo</dt><dd>Hasta el 30 de septiembre de 2027. Después se borra.</dd>
+      <dt>Si quieres que se borre</dt><dd>Pídelo escribiendo a ese mismo correo.</dd>
+    </dl>
     <pre class="envio">${esc(texto)}</pre>
     <label class="ia-recordar"><input type="checkbox" data-act="encAceptar" ${acepta ? 'checked' : ''}> Lo revisé y acepto compartirlo</label>
     ${acepta ? `<p>Se abre tu correo con el mensaje escrito. <b>Falta que presiones «Enviar» ahí.</b></p>
       <div class="acciones"><a class="btn" href="mailto:${CORREO}?${q}">Abrir mi correo</a>
       <a class="btn sec" href="https://mail.google.com/mail/?view=cm&fs=1&to=${CORREO}&su=${encodeURIComponent(ASUNTO)}&body=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Usar Gmail</a>
       <button type="button" class="btn sec" data-act="encCopiar">Copiar texto</button></div>
+      <p class="fuente">Si en tu correo el mensaje aparece cortado, usa «Copiar texto» y pégalo completo.</p>
       <div id="msg-export" role="status" class="fuente"></div>` : ''}
     <button type="button" class="guia-link" data-act="encVolver">Cambiar respuestas</button>`;
 }

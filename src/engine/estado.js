@@ -92,7 +92,7 @@ const seguro = (v) => String(v ?? '').replace(/[^A-Za-z0-9_:-]/g, '').slice(0, 8
 function limpiar(v, clave = '', numerico = false) {
   if (Array.isArray(v)) {
     const out = v.map((x) => limpiar(x, clave, numerico));
-    return LISTAS_DE_VALORES.has(clave) ? out : out.filter(esObjeto);
+    return LISTAS_DE_VALORES.has(clave) ? out.map((x) => (x && typeof x === 'object' ? null : x)) : out.filter(esObjeto);
   }
   if (esObjeto(v)) {
     const out = {};
@@ -122,6 +122,81 @@ function forma(base, v) {
   return v === undefined ? base : v;
 }
 
+// Cada elemento de una lista: qué campos tiene y de qué tipo son. Si un campo viene con otro tipo se vacía.
+// Solo se agregan si faltan los que la app necesita para dibujar (ver IMPRESCINDIBLES).
+const T = '';
+const N = null; // número, sí/no o sin responder
+const ACCION = { id: T, texto: T, responsable: T, fecha: T, recursos: T };
+const ELEMENTOS = {
+  'ficha.competidores': { id: T, nombre: T },
+  'pestel.items': { id: T, dim: T, texto: T, val: N },
+  'mpc.factores': { id: T, texto: T, imp: N, ratings: {} },
+  'mefe.items': { id: T, tipo: T, texto: T, imp: N, cal: N },
+  'mefi.items': { id: T, tipo: T, texto: T, imp: N, cal: N },
+  'perfil.items': { id: T, area: T, texto: T, val: N },
+  'vrio.items': { id: T, tipo: T, texto: T, v: N, r: N, i: N, o: N },
+  'dafo.cruzado': { id: T, cuad: T, a: T, b: T, texto: T },
+  estrategias: { id: T, nombre: T, nivel: T, origen: T },
+  'plan.items': { id: T, estId: T, que: T, paraQue: T, como: T, meta: T, responsable: T, plazo: T, indicador: T, acciones: [ACCION] },
+};
+const IMPRESCINDIBLES = ['id', 'nombre', 'texto', 'ratings', 'acciones'];
+
+const simple = (v) => (v === null || typeof v !== 'object' ? v : null);
+const cadenaDe = (v) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
+
+function elemento(molde, x) {
+  const out = { ...x };
+  for (const [k, m] of Object.entries(molde)) {
+    if (!(k in out) && !IMPRESCINDIBLES.includes(k)) continue;
+    if (Array.isArray(m)) out[k] = (Array.isArray(out[k]) ? out[k] : []).filter(esObjeto).map((y) => elemento(m[0], y));
+    else if (esObjeto(m)) out[k] = esObjeto(out[k]) ? out[k] : {};
+    else if (m === T) out[k] = out[k] === null && k !== 'id' ? null : cadenaDe(out[k]);
+    else out[k] = out[k] === undefined ? null : simple(out[k]);
+  }
+  if (!out.id) out.id = uid();
+  return out;
+}
+
+const mapa = (v, valor) => Object.fromEntries(Object.entries(esObjeto(v) ? v : {}).map(([k, x]) => [k, valor(x)]));
+
+/** Repasa lo que hay dentro de listas y mapas, para que un archivo alterado no rompa ninguna pantalla. */
+function ordenarContenido(p) {
+  for (const [ruta, molde] of Object.entries(ELEMENTOS)) {
+    const segs = ruta.split('.');
+    const ultimo = segs.pop();
+    const padre = segs.reduce((o, k) => o[k], p);
+    padre[ultimo] = (Array.isArray(padre[ultimo]) ? padre[ultimo] : []).filter(esObjeto).map((x) => elemento(molde, x));
+  }
+  p.came = mapa(p.came, cadenaDe);
+  p.cadena.actividades = mapa(p.cadena.actividades, (a) => mapa(a, cadenaDe));
+  p.cadena.horizontales = cadenaDe(p.cadena.horizontales);
+  p.cadena.verticales = cadenaDe(p.cadena.verticales);
+  p.plan.implementacion = mapa(p.plan.implementacion, cadenaDe);
+  p.mpec.afecta = mapa(p.mpec.afecta, simple);
+  p.mpec.pa = mapa(p.mpec.pa, (f) => mapa(f, numero));
+  p.mpec.vision = mapa(p.mpec.vision, numero);
+  p.mpec.modo = cadenaDe(p.mpec.modo);
+  for (const k of ['seleccion', 'elegidas']) p.mpec[k] = (Array.isArray(p.mpec[k]) ? p.mpec[k] : []).filter((x) => typeof x === 'string');
+  if ('encuesta' in p) {
+    const e = esObjeto(p.encuesta) ? p.encuesta : {};
+    p.encuesta = {
+      ...e,
+      ...Object.fromEntries(['codigo', 'problemas', 'cambios', 'ayuda'].filter((k) => k in e).map((k) => [k, cadenaDe(e[k])])),
+    };
+    if ('sus' in e) p.encuesta.sus = Array.isArray(e.sus) ? e.sus.map(numero) : [];
+    if ('partes' in e) p.encuesta.partes = mapa(e.partes, (x) => x === true);
+  }
+  if ('uso' in p) {
+    const u = esObjeto(p.uso) ? p.uso : {};
+    p.uso = { ...u, ...('ms' in u ? { ms: mapa(u.ms, (x) => numero(x) || 0) } : {}), ...('atras' in u ? { atras: numero(u.atras) || 0 } : {}) };
+  }
+  for (const k of Object.keys(p.ficha)) {
+    if (k !== 'abell' && k !== 'competidores') p.ficha[k] = cadenaDe(p.ficha[k]);
+  }
+  p.ficha.abell = mapa(p.ficha.abell, cadenaDe);
+  return p;
+}
+
 /** Completa campos que falten (por si se importa un respaldo de una versión anterior). */
 export function migrar(entrada) {
   const limpio = limpiar(entrada);
@@ -139,7 +214,7 @@ export function migrar(entrada) {
   p.cadena = { ...base.cadena, ...(raw.cadena || {}) };
   p.ui = { ...base.ui, ...(raw.ui || {}) };
   p.v = VERSION_ESTADO;
-  return p;
+  return ordenarContenido(p);
 }
 
 /* ---- acceso por ruta: "pestel.items.@abc.val" ( @id busca por id en un arreglo ) ---- */

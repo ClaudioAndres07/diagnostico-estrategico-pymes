@@ -1,5 +1,6 @@
 // Aviso antes de empezar y la pantalla «Tus datos»: qué se guarda, dónde, y cómo guardar, cargar o borrar.
 import { esc } from './dom.js';
+import { CORREO } from './encuesta.js';
 
 const CLAVE = 'dep.aviso.v1';
 let enMemoria = false;
@@ -62,7 +63,8 @@ export function datosHTML(proyectos) {
       <dt>Por cuánto tiempo</dt><dd>Hasta que lo borres o el navegador lo elimine.</dd>
       <dt>Quién más interviene</dt><dd>GitHub, que aloja la página, y Google, de donde se descargan las letras, ven la dirección de internet de tu equipo, no tus respuestas.</dd>
       <dt>Si conectas una IA</dt><dd>Lo que le pidas se envía a la empresa que elijas. Algunos planes gratuitos permiten que esa empresa revise y use lo enviado.</dd>
-      <dt>Si envías la encuesta</dt><dd>Sale desde tu propio correo, después de que veas todo lo que dice.</dd>
+      <dt>Si envías la encuesta</dt><dd>Sale desde tu propio correo, después de que veas todo lo que dice. Se usa para mejorar la herramienta y para la tesis, se guarda hasta el 30 de septiembre de 2027 y después se borra.</dd>
+      <dt>Contacto</dt><dd>Para preguntas o para pedir que se borre tu encuesta: ${CORREO}</dd>
     </dl>
     <p class="fuente">Proyecto de tesis de Ingeniería en Administración de Empresas, Universidad de Tarapacá, a cargo de Claudio Andrés Mena Chamorro.</p>
 

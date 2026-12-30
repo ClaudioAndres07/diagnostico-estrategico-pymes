@@ -450,6 +450,15 @@ export const accionesIA = {
     escribirRecordada();
     repintar();
   },
+  iaOlvidarTodo() {
+    est.clave = {};
+    est.modelo = {};
+    est.modelos = {};
+    est.estado = {};
+    est.aviso = {};
+    est.recordar = false;
+    escribirRecordada();
+  },
   iaOlvidar() {
     const id = est.prov;
     delete est.clave[id];

@@ -2,7 +2,7 @@ import { esc } from './dom.js';
 import { cargar, datos, guardar, almacenOk, toJSONProyecto, desdeJSON } from './store.js';
 import { nuevoProyecto, leer, escribir, quitarDeLista, empresasMPC } from '../engine/estado.js';
 import { uid, texto } from '../engine/util.js';
-import { PASOS, progreso, estrategiasMPEC } from '../engine/progreso.js';
+import { PASOS, progreso, estrategiasMPEC, enRecorrido } from '../engine/progreso.js';
 import { requisitos, resumenRequisitos } from '../engine/requisitos.js';
 import { candidatosMEFE, candidatosMEFI, siguienteCombinacion, factoresDAFO, etiquetaFactor, borradorEstrategia } from '../engine/derivar.js';
 import { nuevoItemPlan, nuevaAccion } from '../engine/plan.js';
@@ -210,13 +210,30 @@ function medir(s) {
   reloj = vista === 'etapa' && s ? { id: s.id, etapa: s.ui.etapa, t: Date.now() } : null;
 }
 
-function render({ resetScroll = false } = {}) {
+/** Si un diagnóstico dañado impide dibujar una pantalla, se vuelve al inicio en vez de dejarla en blanco. */
+function render(opciones) {
+  try {
+    dibujar(opciones);
+  } catch (err) {
+    console.error(err);
+    vista = 'inicio';
+    store().activo = null;
+    reloj = null;
+    dibujar(opciones);
+    const msg = document.getElementById('msg-inicio');
+    if (msg) msg.textContent = 'No se pudo abrir ese diagnóstico porque sus datos están dañados. Puedes eliminarlo de la lista o cargar otra copia.';
+  }
+}
+
+function dibujar({ resetScroll = false } = {}) {
   iaAntesDeRender();
   const foco = guardarFoco();
   const y = window.scrollY;
   const s = activo();
   if (vista !== 'inicio' && vista !== 'datos' && !s) vista = 'inicio';
   if (vista === 'guia' && s.ui.modo !== 'guiado') vista = 'panel';
+  // Un paso apagado (plan, CAME) no se abre ni escribiendo su dirección.
+  if (Object.hasOwn(MODULOS, vista) && !enRecorrido(vista)) vista = 'panel';
   medir(s);
   // Antes de trabajar con un diagnóstico propio hay que aceptar el aviso.
   if (s && !s.ejemplo && vista !== 'inicio' && vista !== 'datos' && !avisoAceptado()) {
@@ -385,15 +402,24 @@ function inicioHTML() {
   const ps = Object.values(store().proyectos).sort((a, b) => (b.actualizado || '').localeCompare(a.actualizado || ''));
   const lista = ps
     .map((p) => {
+      try {
+        return tarjetaProyecto(p);
+      } catch (err) {
+        console.error(err);
+        return `<div class="proy" id="proy-${p.id}"><div class="info"><b>Diagnóstico dañado</b><div class="meta">No se puede abrir.</div></div><button type="button" class="btn peligro mini" data-act="pedirBorrar" data-id="${p.id}">Eliminar</button></div>`;
+      }
+    })
+    .join('');
+  return portadaHTML({ lista, cantidad: ps.length, almacen: almacenOk() });
+}
+
+function tarjetaProyecto(p) {
       const pr = progreso(p);
       const hechos = Object.values(pr).filter((x) => x.estado === 'completo').length;
       const pct = Math.round((hechos / PASOS.length) * 100);
       const f = new Date(p.actualizado).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
       return `<div class="proy" id="proy-${p.id}"><div class="info"><b>${esc(p.ficha.negocio || 'Negocio sin nombre')}</b>${p.ejemplo ? '<span class="etiqueta-ejemplo">EJEMPLO</span>' : ''}<div class="meta">${esc([p.ficha.rubro, p.ficha.comuna].filter(Boolean).join(' · '))}${p.ficha.rubro || p.ficha.comuna ? ' · ' : ''}Editado ${esc(f)}</div><div class="barra-avance" aria-label="${pct}% completo"><i style="width:${pct}%"></i></div><div class="meta">${hechos} de ${PASOS.length} pasos completos</div></div>
       <button type="button" class="btn" data-act="abrir" data-id="${p.id}">Abrir</button><button type="button" class="btn peligro mini" data-act="pedirBorrar" data-id="${p.id}">Eliminar</button></div>`;
-    })
-    .join('');
-  return portadaHTML({ lista, cantidad: ps.length, almacen: almacenOk() });
 }
 
 /* ------------------------------------------------------------------ */
@@ -590,7 +616,7 @@ const ACCIONES = {
   borrarTodo() {
     clearTimeout(timerGuardar);
     borrarAlmacen();
-    accionesIA.iaOlvidar?.();
+    accionesIA.iaOlvidarTodo?.();
     const d = store();
     d.proyectos = {};
     d.activo = null;

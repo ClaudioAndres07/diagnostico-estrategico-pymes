@@ -122,6 +122,8 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     assert.match(texto, /1:4 {2}2:2/);
     assert.match(texto, /Parte que más costó: Tus opciones/);
     assert.match(texto, /Minutos por etapa/);
+    const consentimiento = await page.textContent('.hoja');
+    for (const t of ['Universidad de Tarapacá', '30 de septiembre de 2027', 'Si quieres que se borre']) assert.ok(consentimiento.includes(t), t);
     await page.check('[data-act="encAceptar"]');
     const href = await page.getAttribute('a[href^="mailto:"]', 'href');
     assert.ok(href.startsWith('mailto:claudio.mena.chamorro@alumnos.uta.cl?'));
@@ -144,13 +146,25 @@ for (const [nombre, vista] of [['celular', { width: 375, height: 740 }], ['escri
     await page.waitForSelector('input[data-b="ficha.negocio"]');
     await page.reload();
     await page.waitForSelector('input[data-b="ficha.negocio"]');
+    for (const dañado of ['{"proyecto":{"ficha":{},"plan":{"items":[{}]}}}', '{"proyecto":{"ficha":{"competidores":[{"nombre":[]}]}}}']) {
+      await page.evaluate(() => { location.hash = '#datos'; });
+      writeFileSync(malo, dañado);
+      await page.setInputFiles('#archivo-respaldo', malo);
+      await page.waitForSelector('input[data-b="ficha.negocio"]');
+      await page.reload();
+      assert.ok((await page.textContent('#app')).length > 50, 'no queda en blanco');
+    }
+    await page.evaluate(() => { location.hash = '#plan'; });
+    await page.waitForSelector('.etapa');
+    await page.evaluate(() => localStorage.setItem('dep.ia.v1', JSON.stringify({ prov: 'anthropic', clave: { anthropic: 'sk-falsa-1', gemini: 'falsa-2' }, modelo: {} })));
+    await page.reload();
     await page.goto(base + '#toString');
     assert.ok((await page.textContent('#app')).length > 50, 'no queda en blanco');
     await page.evaluate(() => { location.hash = '#datos'; });
     await page.click('[data-act="borrarTodoPedir"]');
     await page.click('[data-act="borrarTodo"]');
     await page.waitForSelector('.pagina-portada');
-    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter((k) => k === 'dep.aviso.v1')), []);
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter((k) => k === 'dep.aviso.v1' || k === 'dep.ia.v1')), []);
     assert.equal(await page.locator('#mis').count(), 0);
   });
   await ctx.close();

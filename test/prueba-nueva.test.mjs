@@ -13,7 +13,7 @@ test('un respaldo dañado o alterado queda con una forma segura', () => {
   assert.equal(p.ficha.negocio, '5');
   assert.deepEqual(p.pestel.items, []);
   assert.deepEqual(p.estrategias, []);
-  assert.deepEqual(p.mefe.items, [{ id: 'ab', tipo: 'b', imp: null, cal: 3 }]);
+  assert.deepEqual(p.mefe.items, [{ id: 'ab', tipo: 'b', imp: null, cal: 3, texto: '' }]);
   assert.doesNotThrow(() => diagnostico(p));
 });
 
@@ -38,4 +38,16 @@ test('«No sé» queda en la lista de pendientes y la CAME no es un paso', () =>
 test('cada idea del ejemplo dice de dónde sale', () => {
   const s = proyectoEjemploCompleto();
   for (const e of s.estrategias) assert.ok(porqueIdea(s, e.id, s.estrategias).origen);
+});
+
+test('elementos de listas dañados quedan con campos seguros', () => {
+  const a = migrar({ ficha: {}, plan: { items: [{}] } });
+  assert.deepEqual(a.plan.items[0].acciones, []);
+  assert.ok(a.plan.items[0].id);
+  const b = migrar({ ficha: { competidores: [{ nombre: [] }] }, came: { x: {} }, encuesta: { codigo: 5 }, mefe: { items: [{ tipo: [] }] } });
+  assert.equal(b.ficha.competidores[0].nombre, '');
+  assert.equal(b.came.x, '');
+  assert.equal(b.encuesta.codigo, '5');
+  assert.equal(b.mefe.items[0].tipo, '');
+  for (const p of [a, b]) assert.doesNotThrow(() => diagnostico(p));
 });
